@@ -4,18 +4,20 @@
 - Project folder and local Git repository created
 - Next.js app created in `web/` (TypeScript, Tailwind CSS, ESLint, App Router, src directory)
 - Dev server verified at http://localhost:3000
+- Phase 2 design system: royal blue palette, fonts (Plus Jakarta Sans, Inter, Hind Siliguri), shadows, dark theme tokens (no toggle yet)
+- shadcn/ui installed with Button, Input, Label, Card
+- Temporary preview page at /design-system (to be deleted before launch)
 
 ## In progress
 - Project documentation and environment variable setup
 
 ## Pending
-- Design system
 - Public homepage
 - Authentication
 - Dashboard UI shell
 
 ## Known bugs
-- None
+- None. Note: a hydration warning in dev can be caused by browser extensions like ColorZilla. It is handled with suppressHydrationWarning on <body>.
 
 ## Technical decisions
 - One Next.js app in `web/` instead of separate frontend and backend folders
