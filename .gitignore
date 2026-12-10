@@ -1,0 +1,12 @@
+﻿# OS and editor files
+Thumbs.db
+.DS_Store
+.idea/
+
+# Secrets (never commit real keys)
+.env
+.env.*
+!.env.example
+
+# Allow the example env file
+!.env.example
