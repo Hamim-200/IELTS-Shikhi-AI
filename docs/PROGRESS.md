@@ -20,3 +20,8 @@
 ## Technical decisions
 - One Next.js app in `web/` instead of separate frontend and backend folders
 - Package manager: npm
+
+
+## Installed versions (Dec 2026)
+- Node 22.12.0, npm 11.21.0, Git 2.47.1
+- next 16.5.1, react / react-dom 19.3.1, tailwindcss 4.3.3, typescript 5.9
