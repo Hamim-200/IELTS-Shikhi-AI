@@ -231,3 +231,7 @@
 @utility glass {
   @apply rounded-2xl border border-white/10 bg-white/[0.06] shadow-lift backdrop-blur-md;
 }
+
+@theme inline {
+  --font-accent: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+}

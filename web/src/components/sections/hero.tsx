@@ -107,7 +107,7 @@ export function Hero() {
           </h1>
 
           <p
-            className="animate-rise mx-auto mt-5 max-w-2xl text-sm text-white/70 sm:text-base"
+                       className="animate-rise mx-auto mt-5 max-w-3xl font-accent text-xl font-medium tracking-wide text-white/75 md:text-2xl"
             style={delay(280)}
           >
             Learn English from the very first letter, then train for Listening, Reading,{" "}

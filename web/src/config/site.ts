@@ -19,6 +19,23 @@ export const siteConfig = {
     login: { label: "Log in", href: "/login" },
     register: { label: "Register", href: "/register" },
   },
+  tagline: "From the first letter to IELTS, step by step.",
+  // Shown in the footer. Update once a year.
+  copyrightYear: 2026,
+  // Shown in the footer.
+  legal: [
+    { label: "Terms of Service", href: "/terms" },
+    { label: "Privacy Policy", href: "/privacy" },
+  ],
+  // Placeholder links to the platforms' home pages. Replace with our own pages later.
+  social: [
+    { id: "facebook", label: "Facebook", href: "https://www.facebook.com" },
+    { id: "instagram", label: "Instagram", href: "https://www.instagram.com" },
+    { id: "youtube", label: "YouTube", href: "https://www.youtube.com" },
+    { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com" },
+  ],
+  disclaimer:
+    "IELTS is a trademark of the IELTS Partners (the British Council, IDP: IELTS Australia and Cambridge University Press & Assessment). IELTS Shikhi AI is an independent learning platform and is not affiliated with or endorsed by them. We help you prepare, but we cannot guarantee exam results.",
 } as const;
 
 // The hero animation: a plane flies from the origin to each destination in turn.
