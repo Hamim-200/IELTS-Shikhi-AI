@@ -28,6 +28,7 @@ export function ChoosePath() {
         id="choose-path-heading"
         tone="dark"
         gradient
+        featured
         eyebrow={choosePath.eyebrow}
         title={choosePath.title}
         description={choosePath.description}

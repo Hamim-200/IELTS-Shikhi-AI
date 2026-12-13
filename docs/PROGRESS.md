@@ -12,16 +12,16 @@
 - Temporary preview page at /design-system (to be deleted before launch)
 - Phase 3, Batch 1 (partly): navbar with mobile menu, animated hero (globe with flying plane), "opens soon" pages for Outline, Skills, Games, Pricing, Log in, Register
 - Phase 3, Batch 1 finished: footer (link columns, newsletter form UI, social icons, IELTS disclaimer), draft Terms of Service and Privacy Policy pages, accent font (Barlow Condensed) for hero subtitle and footer tagline
+- Navbar Log in / Register restyled as a two-part pill (AuthButtons component)
+- Phase 3, Batch 2 finished: animated roadmap section ("Where do you want to start?"): start node, foundation (stages 1–4), Basic English and IELTS tracks, goal node, with animated connector lines, traveling dots and hover highlighting. This replaced the planned separate 12-step and IELTS sections.
 
 ## In progress
 - Project documentation and environment variable setup
 
 ## Pending
-- Phase 3, rest of Batch 1: footer
-- Phase 3, Batch 2: choose-your-path, Basic English journey, IELTS preparation sections
-- Phase 3, Batch 3: why us, how it works, AI preview, free demo, FAQ, final call to action
 - Phase 4: Authentication
 - Phase 5: Dashboard UI shell
+- Phase 3, Batch 3: why us, how it works, AI preview, free demo, FAQ, final call to action
 
 ## Known bugs
 - None. Note: a hydration warning in dev can be caused by browser extensions like ColorZilla. It is handled with suppressHydrationWarning on <body>.
@@ -40,6 +40,9 @@
 - Extra package: simple-icons (CC0) for social brand icons, because lucide-react no longer includes brand logos
 - Next.js 16 refuses to prerender `new Date()` in a page, so the copyright year is a setting in site.ts
 - Legal text lives in src/content/legal and renders through one LegalPage template; legal pages are noindex until reviewed
+- Roadmap lines are measured from the real card positions (ResizeObserver) and drawn as SVG; on screens under 1024px they are replaced by simple vertical lines
+- Reusable pieces: Section, SectionHeading (featured/gradient options), Reveal; all homepage wording is in src/content/home.ts
+- Swiper is not installed: the roadmap replaced the card slider, so we only add it when something genuinely needs it
 
 ## Installed versions (Dec 2026)
 - Node 22.12.0, npm 11.21.0, Git 2.47.1

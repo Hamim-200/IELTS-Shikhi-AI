@@ -28,11 +28,11 @@ export function StartNode({ label, ref, ...options }: CardProps & { label: strin
     <motion.div ref={ref} {...reveal(options)} className="relative">
       <span
         aria-hidden="true"
-        className="absolute inset-0 -z-10 rounded-full bg-soft-blue/40 blur-xl motion-safe:animate-pulse"
+        className="absolute inset-0 -z-10 rounded-lg bg-soft-blue/40 blur-xl motion-safe:animate-pulse"
       />
       <Link
         href={siteConfig.auth.register.href}
-        className="relative inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-linear-to-r from-primary to-royal px-6 py-3 font-heading text-base font-semibold text-white shadow-lift outline-none transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-soft-blue focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:text-lg"
+        className="relative inline-flex items-center gap-2.5 rounded-lg border border-white/20 bg-linear-to-r from-primary to-royal px-7 py-3.5 font-heading text-base font-semibold text-white shadow-lift outline-none transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-soft-blue focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:text-lg"
       >
         <Flag className="size-4" aria-hidden="true" />
         {label}
