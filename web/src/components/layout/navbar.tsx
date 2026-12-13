@@ -112,7 +112,7 @@ export function Navbar() {
                 <AuthButtons
                   size="lg"
                   onNavigate={() => setOpen(false)}
-                  className="mt-4 grid grid-cols-2 gap-3 sm:hidden"
+                  className="mt-4 grid grid-cols-2 sm:hidden"
                 />
               </div>
             </motion.div>

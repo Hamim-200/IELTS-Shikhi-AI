@@ -1,5 +1,6 @@
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { ChoosePath } from "@/components/sections/choose-path";
 import { Hero } from "@/components/sections/hero";
 
 export default function HomePage() {
@@ -8,6 +9,7 @@ export default function HomePage() {
       <Navbar />
       <main id="main-content">
         <Hero />
+        <ChoosePath />
       </main>
       <Footer />
     </>
