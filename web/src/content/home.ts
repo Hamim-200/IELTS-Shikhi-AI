@@ -185,3 +185,66 @@ export const gap: {
     text: "Fills every gap above with a clear, step-by-step path from the first letter to IELTS.",
   },
 };
+
+
+// The features section: what is available in IELTS Shikhi AI.
+export type Feature = {
+  id: string;
+  title: string;
+  /** The big sentence on the left while this card is in front. */
+  statement: string;
+  description: string;
+  /** Tailwind gradient classes for the card. */
+  gradient: string;
+  /** Marks a feature that is planned but not available yet. */
+  soon?: boolean;
+};
+
+export const features: { eyebrow: string; lead: string; accent: string; items: Feature[] } = {
+  eyebrow: "What you get",
+  lead: "Everything you need,",
+  accent: "in one place",
+  items: [
+    {
+      id: "basic",
+      title: "Basic English Path",
+      statement: "Start from zero, even if you cannot speak a word yet.",
+      description:
+        "From the alphabet and pronunciation to grammar, tenses and professional English, with Bangla explanations that slowly give way to English.",
+      gradient: "from-blue-600 via-indigo-700 to-slate-900",
+    },
+    {
+      id: "skills",
+      title: "IELTS Skills Practice",
+      statement: "Practice every part of the IELTS exam.",
+      description:
+        "Listening, Reading, Writing Task 1 and 2, and Speaking Parts 1 to 3, organised by question type, for both Academic and General Training.",
+      gradient: "from-teal-600 via-teal-700 to-cyan-950",
+    },
+    {
+      id: "mock",
+      title: "Mock Tests & Roadmap",
+      statement: "Test yourself the way the real exam does.",
+      description:
+        "Full-length mock tests, progress tracking and a personal study roadmap that shows what to practise next.",
+      gradient: "from-orange-600 via-rose-600 to-fuchsia-900",
+    },
+    {
+      id: "ai",
+      title: "AI Feedback",
+      statement: "Know what to fix after every answer.",
+      description:
+        "Grammar correction, writing and speaking feedback and pronunciation help. These are practice estimates, not official IELTS scores.",
+      gradient: "from-violet-600 via-purple-700 to-indigo-950",
+      soon: true,
+    },
+    {
+      id: "community",
+      title: "Games & Teacher Support",
+      statement: "Learn with games, and with real teachers.",
+      description:
+        "Vocabulary and typing games make daily practice fun, and teachers can review your work and guide you.",
+      gradient: "from-emerald-600 via-green-700 to-teal-950",
+    },
+  ],
+};

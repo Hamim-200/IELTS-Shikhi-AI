@@ -1,20 +1,5 @@
-﻿# IELTS Shikhi AI
+﻿every card change in one scroll, and make the card more interactive if necessary make it small size and select nice color or gradient in box and if possible the sub heading you write in the box make it in bullet point so that the boxs look like full also remove the coming soon texts for ai
 
-A premium English learning and IELTS preparation platform. Students go from the alphabet to IELTS Band 8+ preparation, with Bangla and English support.
+after that add a FAQ section with 10 question ans make it premium and unique tye, and lastly add a review section,like programming for now use demo reviews later students when review from there personal account its automatically show there after admin approved.
 
-## Structure
-
-- `web/` - the Next.js app (UI, server code, authentication, database access)
-- `docs/` - project documentation and progress tracking
-
-## Run locally
-
-    cd web
-    npm install
-    npm run dev
-
-Then open http://localhost:3000
-
-## Status
-
-Early setup. See `docs/PROGRESS.md`.
+also set a favicon shortly after that homepage task will be finish for now 
