@@ -1,10 +1,16 @@
 import {
   ALargeSmall,
+  Compass,
+  FilePenLine,
+  Globe,
   Hash,
   Handshake,
   Languages,
+  MessageCircleWarning,
   PenLine,
+  SpellCheck,
   Target,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 
@@ -95,4 +101,87 @@ export const choosePath: {
     },
   ],
   goal: { title: "Reach your goal", text: "Speak, write and test with confidence." },
+};
+
+
+// The "gap" section: learner problems as puzzle pieces, and IELTS Shikhi AI as the piece that fills the gap.
+export type GapProblem = {
+  id: string;
+  /** The problem in one sentence. */
+  title: string;
+  /** The same problem split over three short lines, to fit on a puzzle piece. */
+  lines: [string, string, string];
+  /** How the platform helps. Only describe things we really plan to build. */
+  solution: string;
+  icon: LucideIcon;
+  /** Piece colors: [stronger, lighter]. */
+  colors: [string, string];
+};
+
+export const gap: {
+  lead: string;
+  accent: string;
+  hint: string;
+  /** Left to right on the arc: three on the left, three on the right. */
+  problems: GapProblem[];
+  bridge: { title: string; subtitle: string; text: string };
+} = {
+  lead: "Many learners want to speak English, but something stops them.",
+  accent: "IELTS Shikhi AI bridges the gap",
+  hint: "Hover or tap a piece to see how we help.",
+  problems: [
+    {
+      id: "fear",
+      title: "Fear of speaking English",
+      lines: ["Fear of", "speaking", "English"],
+      solution: "Start with simple sentences and build up step by step, with explanations in Bangla.",
+      icon: MessageCircleWarning,
+      colors: ["#7fd0a2", "#d3f0e0"],
+    },
+    {
+      id: "start",
+      title: "Don't know how to start",
+      lines: ["Don't know", "how to", "start"],
+      solution: "Begin at the alphabet. A clear path always shows you the next step.",
+      icon: Compass,
+      colors: ["#e6cf8e", "#f7efd6"],
+    },
+    {
+      id: "grammar",
+      title: "Grammar feels confusing",
+      lines: ["Grammar", "feels", "confusing"],
+      solution: "Short grammar lessons with simple Bangla explanations and practice.",
+      icon: SpellCheck,
+      colors: ["#bfc3d3", "#e8e9f0"],
+    },
+    {
+      id: "native",
+      title: "Want to speak like a native",
+      lines: ["Want to", "speak like", "a native"],
+      solution: "Work on pronunciation and vocabulary, from basic to advanced English.",
+      icon: Globe,
+      colors: ["#9fabe6", "#dbe0f7"],
+    },
+    {
+      id: "feedback",
+      title: "No one to correct my mistakes",
+      lines: ["No one to", "correct my", "mistakes"],
+      solution: "Get feedback on your writing and speaking. AI feedback is coming soon.",
+      icon: FilePenLine,
+      colors: ["#9cc4e6", "#d9eaf6"],
+    },
+    {
+      id: "score",
+      title: "Want a high IELTS score",
+      lines: ["Want a high", "IELTS", "score"],
+      solution: "Practice all four skills with full mock tests and a personal study plan.",
+      icon: Trophy,
+      colors: ["#a9dcbc", "#e2f4e9"],
+    },
+  ],
+  bridge: {
+    title: "IELTS",
+    subtitle: "Shikhi AI",
+    text: "Fills every gap above with a clear, step-by-step path from the first letter to IELTS.",
+  },
 };
