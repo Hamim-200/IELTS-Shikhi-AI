@@ -235,3 +235,18 @@
 @theme inline {
   --font-accent: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
 }
+
+
+/* Endless sideways scroll for the reviews wall */
+@theme {
+  --animate-marquee: marquee 60s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}

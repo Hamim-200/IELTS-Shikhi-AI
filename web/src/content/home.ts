@@ -1,3 +1,5 @@
+import type { Review } from "@/types/review";
+
 import {
   ALargeSmall,
   Compass,
@@ -13,6 +15,7 @@ import {
   Trophy,
   type LucideIcon,
 } from "lucide-react";
+
 
 // Text for the homepage sections. Edit wording here instead of in the components.
 
@@ -186,18 +189,16 @@ export const gap: {
   },
 };
 
-
 // The features section: what is available in IELTS Shikhi AI.
 export type Feature = {
   id: string;
   title: string;
   /** The big sentence on the left while this card is in front. */
   statement: string;
-  description: string;
-  /** Tailwind gradient classes for the card. */
-  gradient: string;
-  /** Marks a feature that is planned but not available yet. */
-  soon?: boolean;
+  /** Short bullet points that fill the card. */
+  points: string[];
+  /** Card colors: [dark base, glow at the top left, glow at the bottom right]. */
+  palette: [string, string, string];
 };
 
 export const features: { eyebrow: string; lead: string; accent: string; items: Feature[] } = {
@@ -209,42 +210,122 @@ export const features: { eyebrow: string; lead: string; accent: string; items: F
       id: "basic",
       title: "Basic English Path",
       statement: "Start from zero, even if you cannot speak a word yet.",
-      description:
-        "From the alphabet and pronunciation to grammar, tenses and professional English, with Bangla explanations that slowly give way to English.",
-      gradient: "from-blue-600 via-indigo-700 to-slate-900",
+      points: [
+        "Alphabet, pronunciation, numbers and greetings",
+        "Grammar, tenses and sentence building",
+        "Reading, listening, writing and speaking",
+        "Bangla explanations that slowly give way to English",
+      ],
+      palette: ["#14245f", "#3b6cff", "#b8892f"],
     },
     {
       id: "skills",
       title: "IELTS Skills Practice",
       statement: "Practice every part of the IELTS exam.",
-      description:
-        "Listening, Reading, Writing Task 1 and 2, and Speaking Parts 1 to 3, organised by question type, for both Academic and General Training.",
-      gradient: "from-teal-600 via-teal-700 to-cyan-950",
+      points: [
+        "Listening and Reading, by question type",
+        "Writing Task 1 and Task 2",
+        "Speaking Parts 1, 2 and 3",
+        "Academic and General Training",
+      ],
+      palette: ["#0a3d44", "#0f9488", "#2b8fd0"],
     },
     {
       id: "mock",
       title: "Mock Tests & Roadmap",
       statement: "Test yourself the way the real exam does.",
-      description:
-        "Full-length mock tests, progress tracking and a personal study roadmap that shows what to practise next.",
-      gradient: "from-orange-600 via-rose-600 to-fuchsia-900",
+      points: [
+        "Full-length mock tests",
+        "Progress tracking and insights",
+        "A personal study roadmap",
+        "Clear next steps after every test",
+      ],
+      palette: ["#4a1636", "#ea580c", "#c02672"],
     },
     {
       id: "ai",
       title: "AI Feedback",
       statement: "Know what to fix after every answer.",
-      description:
-        "Grammar correction, writing and speaking feedback and pronunciation help. These are practice estimates, not official IELTS scores.",
-      gradient: "from-violet-600 via-purple-700 to-indigo-950",
-      soon: true,
+      points: [
+        "Grammar correction",
+        "Writing and speaking feedback",
+        "Pronunciation help",
+        "Practice estimates, not official IELTS scores",
+      ],
+      palette: ["#24135c", "#7c3aed", "#1893b8"],
     },
     {
       id: "community",
       title: "Games & Teacher Support",
       statement: "Learn with games, and with real teachers.",
-      description:
-        "Vocabulary and typing games make daily practice fun, and teachers can review your work and guide you.",
-      gradient: "from-emerald-600 via-green-700 to-teal-950",
+      points: [
+        "Vocabulary games",
+        "Typing games",
+        "Teachers review your work",
+        "Guidance and feedback from real people",
+      ],
+      palette: ["#0c3b2e", "#059669", "#a3801a"],
     },
   ],
 };
+
+// The FAQ section.
+export const faq: { eyebrow: string; title: string; text: string; items: { q: string; a: string }[] } = {
+  eyebrow: "FAQ",
+  title: "Questions, answered.",
+  text: "Straight answers about how IELTS Shikhi AI works, and what it can and cannot do.",
+  items: [
+    {
+      q: "Can a complete beginner start here?",
+      a: "Yes. The Basic English path begins with the alphabet and pronunciation, then moves step by step through words, sentences and grammar. You do not need any English to begin.",
+    },
+    {
+      q: "Are the lessons in Bangla or English?",
+      a: "Both. Early lessons are explained in Bangla and English, and the Bangla support gradually fades as your English grows.",
+    },
+    {
+      q: "Which IELTS skills can I practise?",
+      a: "All four: Listening, Reading, Writing (Task 1 and Task 2) and Speaking (Parts 1, 2 and 3). Practice is organised by question type, so you can work on exactly what you need.",
+    },
+    {
+      q: "Do you cover Academic and General Training?",
+      a: "Yes. The platform is planned for both IELTS Academic and IELTS General Training, with the differences between them explained clearly.",
+    },
+    {
+      q: "How do the mock tests work?",
+      a: "Mock tests let you practise a full exam under timed conditions and see how you are progressing. The free plan includes sample mock tests, and Premium unlocks the full set.",
+    },
+    {
+      q: "Do you guarantee a band score?",
+      a: "No, and no honest course can. Your result depends on your starting level, your effort and the exam itself. We give you clear practice, feedback and a plan to prepare as well as you can.",
+    },
+    {
+      q: "Is the AI feedback an official IELTS score?",
+      a: "No. AI feedback is a practice estimate to help you spot mistakes and improve. It is not an official score and it is not given by an IELTS examiner.",
+    },
+    {
+      q: "Can teachers review my work?",
+      a: "Yes. Teachers can review the work of the students assigned to them, give feedback and follow their progress.",
+    },
+    {
+      q: "Is it free to start?",
+      a: "There will be a free plan with demo lessons, limited practice and a sample mock test, and a Premium plan with full access. Prices are not decided yet, and the platform is still being built, so registration opens soon.",
+    },
+    {
+      q: "Are you connected to the IELTS organisations?",
+      a: "No. IELTS Shikhi AI is an independent learning platform and is not affiliated with or endorsed by the owners of IELTS.",
+    },
+  ],
+};
+
+// Demo reviews. Real reviews will replace these after students submit them and an admin approves them.
+export const demoReviews: Review[] = [
+  { id: "d1", name: "Rahim A.", goal: "Basic English learner", rating: 5, demo: true, text: "I could not say one full sentence before. Starting from the alphabet with Bangla explanations made me feel safe." },
+  { id: "d2", name: "Nusrat J.", goal: "IELTS learner", rating: 5, demo: true, text: "Practising by question type finally showed me what the Reading section is really asking." },
+  { id: "d3", name: "Tanvir H.", goal: "Basic English learner", rating: 5, demo: true, text: "Short grammar lessons in simple Bangla. Tenses are not scary for me anymore." },
+  { id: "d4", name: "Mim S.", goal: "IELTS learner", rating: 4, demo: true, text: "The study roadmap tells me what to practise next, so I never waste time deciding." },
+  { id: "d5", name: "Sabbir K.", goal: "Speaking practice", rating: 5, demo: true, text: "Speaking step by step took away my fear of talking to foreigners." },
+  { id: "d6", name: "Farhana R.", goal: "Basic English learner", rating: 5, demo: true, text: "The vocabulary and typing games make daily practice something I look forward to." },
+  { id: "d7", name: "Arif M.", goal: "IELTS learner", rating: 4, demo: true, text: "Mock tests helped me get used to the time pressure before exam day." },
+  { id: "d8", name: "Tasnim B.", goal: "Writing practice", rating: 5, demo: true, text: "My teacher's feedback on Writing Task 2 was clear, kind and easy to act on." },
+];
