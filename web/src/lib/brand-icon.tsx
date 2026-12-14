@@ -1,7 +1,4 @@
 import { ImageResponse } from "next/og";
-
-// The brand icon (a white plane on royal blue), drawn at any size.
-// Used for the browser tab icon (favicon) and the phone home-screen icon.
 export function renderBrandIcon(size: number) {
   return new ImageResponse(
     (
