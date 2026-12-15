@@ -55,7 +55,7 @@ export const choosePath: {
   title: "Where do you want to start?",
   description:
     "One strong foundation. Two clear paths. Start from the first letter, or jump straight to IELTS when you are ready.",
-  startLabel: "Start your journey here",
+  startLabel: "Find Your Stage",
   foundation: {
     title: "Build your foundation",
     badge: "Stages 1–4",
@@ -89,7 +89,7 @@ export const choosePath: {
       id: "ielts",
       title: "IELTS Preparation Track",
       badge: "Academic & General Training",
-      href: "/skills",
+      href: "/outline",
       icon: Target,
       items: [
         { text: "Listening practice by question type" },
@@ -329,3 +329,45 @@ export const demoReviews: Review[] = [
   { id: "d7", name: "Arif M.", goal: "IELTS learner", rating: 4, demo: true, text: "Mock tests helped me get used to the time pressure before exam day." },
   { id: "d8", name: "Tasnim B.", goal: "Writing practice", rating: 5, demo: true, text: "My teacher's feedback on Writing Task 2 was clear, kind and easy to act on." },
 ];
+
+// The "Find your starting stage" section. The quiz itself comes later; the page shows "opens soon" for now.
+export const levelCheck: {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  description: string;
+  points: string[];
+  cta: { label: string; href: string };
+  note: string;
+  preview: { label: string; result: string; stage: number; total: number };
+} = {
+  eyebrow: "Free level check",
+  title: "Not sure where to start?",
+  accent: "Find your starting stage",
+  description:
+    "Answer a few quick questions and we will suggest the stage that fits you, so you never repeat what you already know.",
+  points: [
+    "A few short questions, about 2 minutes",
+    "Suggests one of our 12 stages, or the Path to IELTS",
+    "Free, and no account needed",
+  ],
+  cta: { label: "Find your starting stage", href: "/level-check" },
+  note: "The level check opens soon.",
+  // A sample result for the picture on the right. It is labelled as an example on the page.
+  preview: { label: "Example result", result: "You could start at", stage: 5, total: 12 },
+};
+
+// The last band before the footer: asks the visitor to start.
+export const finalCta: {
+  title: string;
+  bangla: string;
+  text: string;
+  primary: { label: string; href: string };
+  secondary: { label: string; href: string };
+} = {
+  title: "Start from your level today",
+  bangla: "আপনার লেভেল থেকে আজই শুরু করুন, বাংলা আর ইংরেজিতে।",
+  text: "From the first letter to IELTS, one clear step at a time. We help you prepare, but we cannot guarantee exam results.",
+  primary: { label: "Register", href: "/register" },
+  secondary: { label: "Find your starting stage", href: "/level-check" },
+};
