@@ -9,6 +9,7 @@ export const siteConfig = {
     "Learn English from the alphabet to advanced level and prepare for the IELTS exam, with explanations in Bangla and English.",
   // Keep this to 4 or 5 links. Each one has its own page (for now a "coming soon" page).
   nav: [
+    { label: "Home", href: "/" },
     { label: "Outline", href: "/outline" },
     { label: "Skills", href: "/skills" },
     { label: "Games", href: "/games" },

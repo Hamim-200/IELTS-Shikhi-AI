@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
@@ -12,15 +13,23 @@ import { siteConfig } from "@/config/site";
 const linkStyle =
   "rounded-full px-4 py-2 text-sm font-medium text-white/70 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-soft-blue";
 
+// True when the link points to the page we are on (or a page inside it).
+function isActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const reduceMotion = useReducedMotion();
   const panelId = useId();
+  const pathname = usePathname();
 
   // Add a glass background once the page is scrolled.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll(); // the navbar now stays mounted between pages, so check right away too
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -59,13 +68,20 @@ export function Navbar() {
           <Logo />
 
           <ul className="hidden items-center gap-1 lg:flex">
-            {siteConfig.nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={linkStyle}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+            {siteConfig.nav.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(linkStyle, active && "bg-white/10 text-white")}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
 
           <div className="flex items-center gap-2">
@@ -97,17 +113,24 @@ export function Navbar() {
             >
               <div className="mx-auto max-w-6xl px-4 pb-5 pt-1 sm:px-6">
                 <ul className="flex flex-col">
-                  {siteConfig.nav.map((item) => (
-                    <li key={item.href} className="border-b border-white/10 last:border-0">
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpen(false)}
-                        className="block py-3.5 text-base font-medium text-white/80 outline-none transition-colors hover:text-white focus-visible:text-white"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
+                  {siteConfig.nav.map((item) => {
+                    const active = isActive(pathname, item.href);
+                    return (
+                      <li key={item.href} className="border-b border-white/10 last:border-0">
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "block py-3.5 text-base font-medium text-white/80 outline-none transition-colors hover:text-white focus-visible:text-white",
+                            active && "text-white",
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
                 <AuthButtons
                   size="lg"

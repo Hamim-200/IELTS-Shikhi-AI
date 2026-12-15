@@ -15,11 +15,12 @@ const defaultMessage =
   "This page is part of a later development phase. For now, you can explore the homepage.";
 
 // A simple honest page for features that are not built yet.
+// The navbar and footer come from app/layout.tsx.
 export function ComingSoonPage({ feature, message = defaultMessage }: Props) {
   return (
     <main
       id="main-content"
-      className="relative flex min-h-screen flex-col items-center justify-center bg-navy px-4 text-white"
+      className="relative flex min-h-[70vh] flex-1 flex-col items-center justify-center bg-navy px-4 pb-16 pt-28 text-white"
     >
       <div
         aria-hidden="true"

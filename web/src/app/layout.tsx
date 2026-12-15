@@ -5,6 +5,8 @@ import {
   Hind_Siliguri,
   Barlow_Condensed,
 } from "next/font/google";
+import { Footer } from "@/components/layout/footer";
+import { Navbar } from "@/components/layout/navbar";
 import "./globals.css";
 
 // Body text (English)
@@ -48,13 +50,18 @@ export const metadata: Metadata = {
     "Learn English from the alphabet to advanced level and prepare for the IELTS exam, with explanations in Bangla and English.",
 };
 
+// The navbar and footer live here, so they stay on screen while you move between pages.
+// Only the page in the middle ({children}) changes. Pages must NOT add their own Navbar or Footer.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jakarta.variable} ${hind.variable} ${barlow.variable} h-full antialiased`}    >
+      className={`${inter.variable} ${jakarta.variable} ${hind.variable} ${barlow.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <Navbar />
         {children}
+        <Footer />
       </body>
     </html>
   );

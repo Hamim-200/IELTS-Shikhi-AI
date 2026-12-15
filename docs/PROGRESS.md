@@ -1,10 +1,11 @@
-﻿# Progress
+# Progress
 
-Last updated: December 2026
+Last updated: December 15, 2026
 
 ## Status
 
 Phase 1 (setup), Phase 2 (design system) and Phase 3 (public homepage) are finished.
+The Outline page is also built, and the navbar now stays in place between pages.
 Next: Phase 4 (authentication).
 
 ## Completed
@@ -30,13 +31,32 @@ Next: Phase 4 (authentication).
 - Reviews section: moving wall of demo reviews, clearly labelled as demo
 - Footer: link columns, newsletter form (UI only), social icons, IELTS disclaimer
 - Draft Terms of Service and Privacy Policy pages (noindex)
-- "Opens soon" pages for Outline, Skills, Games, Pricing, Log in and Register
+- "Opens soon" pages for Skills, Games, Pricing, Log in and Register
 - Favicon and home-screen icon (white plane on royal blue)
+
+### Outline page (`/outline`)
+- Dark page with the heading "Our detailed outline" and a short subtext (no back button or extra labels, the navbar covers navigation)
+- Gradient pill toggle: "The Basic English Journey" / "Path to IELTS"
+- Step-by-step list instead of boxes:
+  - Basic English: 12 stages in 3 phases (Build your foundation, Grow your core skills, Level up)
+  - Path to IELTS: 10 steps in 3 phases (Know the test, Train each module, Test and improve), for Academic and General Training
+- "On this page" side list (desktop, 1024px and up): the line is solid behind the reader and dashed ahead, and a plane flies down to the current step while scrolling. Clicking a row scrolls to that step.
+- On phones the plane moves along the list's own timeline instead
+- Finish card for each track: Basic English has a "Continue to Path to IELTS" button, and IELTS has "Get started" plus the no-guarantee line
+- All wording lives in `web/src/content/outline.ts`. It never promises a band score.
+- IELTS timings checked against the British Council and Cambridge test-format pages (December 2026)
+
+### Navigation and layout
+- Navbar and Footer now live once in `web/src/app/layout.tsx`, so they stay on screen and pages no longer seem to reload when you change routes. Pages must not add their own Navbar or Footer.
+- "Home" link added as the first navbar item (also shows in the mobile menu and footer)
+- The navbar highlights the link of the current page
+- Games route fixed: folder renamed from `src/app/game` to `src/app/games`, so it matches the `/games` link
 
 ### Reusable pieces
 - Components: Section, SectionHeading, Reveal, Scribble, AuthButtons, ComingSoonPage, LegalPage, SocialLinks, NewsletterForm
+- Outline components in `web/src/components/outline/` (toggle, side list, steps, explorer) and the `useActiveSection` hook in `web/src/hooks/`
 - The `glass` style class and the `font-accent` class (in `globals.css`)
-- All homepage wording lives in `web/src/content/home.ts`; site-wide settings and links in `web/src/config/site.ts`; legal text in `web/src/content/legal/`
+- All homepage wording lives in `web/src/content/home.ts`; Outline wording in `web/src/content/outline.ts`; site-wide settings and links in `web/src/config/site.ts`; legal text in `web/src/content/legal/`
 
 ## In progress
 - Nothing
@@ -68,10 +88,13 @@ Next: Phase 4 (authentication).
 - Terms and Privacy are demo text. Placeholders to fill: governing law, contact email, minimum age, refund rules. A lawyer must review them before launch.
 - Social links point to each platform's home page. Replace them with our own pages in `web/src/config/site.ts`.
 - AI feedback is shown without a "Coming soon" tag in the features section, but it is not built yet. The roadmap IELTS card and one puzzle caption still say "Coming soon". Decide before launch.
-- Nav links (Outline, Skills, Games, Pricing) lead to "opens soon" pages.
+- Nav links Skills, Games and Pricing still lead to "opens soon" pages. Outline is a real page now.
+- The Outline page describes the planned course. The lessons themselves are not built yet.
+- The Outline toggle always opens on Basic English. The homepage IELTS track card links to `/skills`, not to the IELTS tab of the Outline page. Decide if that should change.
 - Demo reviews and some marketing text mention features that are not built yet. Re-check all homepage wording before launch.
 - Hero facts bar (4 IELTS skills, 2 languages, 12 learning stages) comes from our plan, not from user statistics.
 - Browser extensions (for example ColorZilla) can cause a dev-only hydration warning. Handled with `suppressHydrationWarning` on `<body>`.
+- In `npm run dev`, the first visit to each page can pause while Next builds it. This is dev-only. `npm run build` then `npm start` shows the real speed.
 
 ## Technical decisions
 - One Next.js app in `web/` instead of separate frontend and backend folders; docs in `docs/`
@@ -85,6 +108,8 @@ Next: Phase 4 (authentication).
 - Next.js 16 refuses to prerender `new Date()`, so the copyright year is a setting in `site.ts`
 - Legal pages render through one LegalPage template and are `noindex` until reviewed
 - Favicon is generated by code (`src/app/icon.tsx`, `apple-icon.tsx`, `src/lib/brand-icon.tsx`)
+- Shared layout: Navbar and Footer are rendered in the root `layout.tsx`, not in each page
+- Outline side list: every row has a fixed height (36px), so the line and plane positions are calculated, not measured. The current step is the last one whose top has passed 35% of the screen height.
 - Everything respects reduced-motion settings
 
 ## Installed versions (December 2026)
