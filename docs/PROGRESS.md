@@ -72,6 +72,15 @@ Next: Phase 4 (authentication).
 - All wording in `web/src/content/games.ts`; cards in `web/src/components/games/`
 - `ComingSoonPage` now takes an optional `back` button (default: Back to home)
 
+### Phase 4, stage 1: Auth setup
+- MongoDB Atlas (free cluster) with the official `mongodb` driver (no Mongoose), shared connection in `web/src/lib/db/mongodb.ts`
+- Better Auth 1.7 with email + password and Google, config in `web/src/lib/auth/auth.ts`, API at `/api/auth/*`
+- Extra user fields: role, status (pending / approved / rejected), phone, institution, termsAcceptedAt, approvedAt
+- Safety rules on the server: nobody can register as admin or with the admin email, every new account starts "pending", users can't change their own role or approval
+- One admin account from `.env.local`, created by `npm run seed:admin`
+- `src/proxy.ts` sends signed-out visitors from /dashboard, /profile, /complete-profile and /admin to /login
+- Form rules (Zod) in `web/src/lib/validations/auth.ts`
+
 ## In progress
 - Nothing
 
@@ -129,10 +138,13 @@ Next: Phase 4 (authentication).
 - Shared layout: Navbar and Footer are rendered in the root `layout.tsx`, not in each page
 - Outline side list: every row has a fixed height (36px), so the line and plane positions are calculated, not measured. The current step is the last one whose top has passed 35% of the screen height.
 - Everything respects reduced-motion settings
+- Auth: Better Auth + MongoDB native driver. Profile photos on imgbb (key on the server only). Email through Resend.
+- New students and teachers need admin approval before they can use the dashboard. Google sign-ups pick their role on a "Complete your profile" step.
 
 ## Installed versions (December 2026)
 - Node 22.12.0, npm 11.21.0, Git 2.47.1
 - next 16.5.1, react / react-dom 19.3.1, tailwindcss 4.3.3, typescript 5.9
+- better-auth 1.7.30, mongodb 7.10.0, resend 6.45.0, zod 4.6.7, react-hook-form 7.93.0, @hookform/resolvers 7.0.20
 
 ## How to check the project
 From the `web/` folder:

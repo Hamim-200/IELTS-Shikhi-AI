@@ -11,8 +11,8 @@ export const siteConfig = {
   nav: [
     { label: "Home", href: "/" },
     { label: "Outline", href: "/outline" },
-    { label: "Skills", href: "/skills" },
     { label: "Games", href: "/games" },
+    { label: "Skills", href: "/skills" },
     { label: "Pricing", href: "/pricing" },
   ],
   // Where the Log in and Register buttons go.

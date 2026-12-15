@@ -1,0 +1,78 @@
+import { z } from "zod";
+import { PUBLIC_ROLES } from "@/lib/auth/roles";
+
+// Shared rules for the auth forms. The browser uses them for instant messages,
+// and the server checks the same rules again, because the browser can't be trusted.
+
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(2, "Please enter your full name.")
+  .max(80, "Name is too long.");
+
+export const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9][0-9\s-]{6,18}[0-9]$/, "Enter a valid contact number, for example 01712345678.");
+
+export const institutionSchema = z
+  .string()
+  .trim()
+  .min(2, "Please enter your institution name.")
+  .max(120, "Institution name is too long.");
+
+export const roleSchema = z.enum(PUBLIC_ROLES, { message: "Choose Student or Teacher." });
+
+const emailSchema = z.email("Enter a valid email address.").trim().toLowerCase();
+
+export const passwordSchema = z
+  .string()
+  .min(8, "Use at least 8 characters.")
+  .max(128, "Password is too long.")
+  .regex(/[A-Za-z]/, "Use at least one letter.")
+  .regex(/[0-9]/, "Use at least one number.");
+
+const acceptTermsSchema = z.literal(true, {
+  message: "Please agree to the Terms, Refund Policy and Privacy Policy.",
+});
+
+export const registerSchema = z
+  .object({
+    name: nameSchema,
+    email: emailSchema,
+    phone: phoneSchema,
+    institution: institutionSchema,
+    role: roleSchema,
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "Please confirm your password."),
+    acceptTerms: acceptTermsSchema,
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Please enter your password."),
+});
+
+// After "Continue with Google": Google gives name, email and photo, we ask for the rest.
+export const completeProfileSchema = z.object({
+  role: roleSchema,
+  phone: phoneSchema,
+  institution: institutionSchema,
+  acceptTerms: acceptTermsSchema,
+});
+
+// Edit profile. Email and role can't be changed here.
+export const profileSchema = z.object({
+  name: nameSchema,
+  phone: phoneSchema,
+  institution: institutionSchema,
+});
+
+export type RegisterValues = z.infer<typeof registerSchema>;
+export type LoginValues = z.infer<typeof loginSchema>;
+export type CompleteProfileValues = z.infer<typeof completeProfileSchema>;
+export type ProfileValues = z.infer<typeof profileSchema>;
