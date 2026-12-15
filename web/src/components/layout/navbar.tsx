@@ -10,8 +10,12 @@ import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 
+// Desktop links: no background. A gradient underline grows from the middle on hover,
+// and stays under the link of the page you are on.
 const linkStyle =
-  "rounded-full px-4 py-2 text-sm font-medium text-white/70 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-soft-blue";
+  "group relative px-3 py-2 text-sm font-medium text-white/70 outline-none transition-colors hover:text-white focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-soft-blue";
+const underlineStyle =
+  "absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-linear-to-r from-soft-blue via-sky-300 to-teal-300";
 
 // True when the link points to the page we are on (or a page inside it).
 function isActive(pathname: string, href: string) {
@@ -67,7 +71,7 @@ export function Navbar() {
         >
           <Logo />
 
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className="hidden items-center gap-2 lg:flex">
             {siteConfig.nav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -75,9 +79,30 @@ export function Navbar() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn(linkStyle, active && "bg-white/10 text-white")}
+                    className={cn(linkStyle, active && "text-white")}
                   >
                     {item.label}
+                    {active ? (
+                      // Slides from the old link to the new one when you change page.
+                      <motion.span
+                        layoutId="nav-underline"
+                        aria-hidden
+                        className={underlineStyle}
+                        transition={
+                          reduceMotion
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 380, damping: 32 }
+                        }
+                      />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className={cn(
+                          underlineStyle,
+                          "origin-center scale-x-0 opacity-60 transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100",
+                        )}
+                      />
+                    )}
                   </Link>
                 </li>
               );
@@ -122,11 +147,20 @@ export function Navbar() {
                           aria-current={active ? "page" : undefined}
                           onClick={() => setOpen(false)}
                           className={cn(
-                            "block py-3.5 text-base font-medium text-white/80 outline-none transition-colors hover:text-white focus-visible:text-white",
+                            "group flex items-center py-3.5 text-base font-medium text-white/75 outline-none transition-colors hover:text-white focus-visible:text-white",
                             active && "text-white",
                           )}
                         >
-                          {item.label}
+                          <span className="relative">
+                            {item.label}
+                            <span
+                              aria-hidden
+                              className={cn(
+                                "absolute inset-x-0 -bottom-1 h-0.5 origin-left rounded-full bg-linear-to-r from-soft-blue via-sky-300 to-teal-300 transition-transform duration-300",
+                                active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                              )}
+                            />
+                          </span>
                         </Link>
                       </li>
                     );
