@@ -65,6 +65,13 @@ Next: Phase 4 (authentication).
 - Custom 404 page (`app/not-found.tsx`) in the site's dark style, with Back to home and See the outline buttons
 - Wording for both sections in `web/src/content/home.ts` (`levelCheck`, `finalCta`)
 
+### Games page (`/games`)
+- Dark header "Learn English by playing", then 4 big game cards (soft gradient, coloured title, faint line drawing in the background)
+- Games: Typing Speed Test, Word Guess, Vocabulary Match, Sentence Builder. Each card says what it helps with for IELTS and shows an "Opens soon" tag
+- Each card opens its own page (`/games/typing-speed-test`, `/games/word-guess`, `/games/vocabulary-match`, `/games/sentence-builder`), "opens soon" for now, with a Back to games button
+- All wording in `web/src/content/games.ts`; cards in `web/src/components/games/`
+- `ComingSoonPage` now takes an optional `back` button (default: Back to home)
+
 ## In progress
 - Nothing
 
@@ -105,6 +112,7 @@ Next: Phase 4 (authentication).
 - In `npm run dev`, the first visit to each page can pause while Next builds it. This is dev-only. `npm run build` then `npm start` shows the real speed.
 - The level check button leads to an "opens soon" page until the quiz is built. The homepage says "The level check opens soon" next to the button.
 - The Register buttons (navbar and final call-to-action) still lead to an "opens soon" page until Phase 4.
+- Nav links Skills and Pricing still lead to "opens soon" pages. The Games page is real, but each game's own page says "opens soon" until we build it (one game at a time).
 
 ## Technical decisions
 - One Next.js app in `web/` instead of separate frontend and backend folders; docs in `docs/`
