@@ -58,10 +58,18 @@ Next: Phase 4 (authentication).
 - The `glass` style class and the `font-accent` class (in `globals.css`)
 - All homepage wording lives in `web/src/content/home.ts`; Outline wording in `web/src/content/outline.ts`; site-wide settings and links in `web/src/config/site.ts`; legal text in `web/src/content/legal/`
 
+### Homepage additions and 404
+- "Find your starting stage" section after the roadmap (`level-check-section.tsx`): short pitch, three points, button to `/level-check`, and a picture of the 12 stages with a clearly labelled example result
+- Final call-to-action band above the footer (`final-cta.tsx`): "Start from your level today", a Bangla line, Register and "Find your starting stage" buttons, and the no-guarantee line
+- `/level-check` page, "opens soon" for now (quiz questions to be added later)
+- Custom 404 page (`app/not-found.tsx`) in the site's dark style, with Back to home and See the outline buttons
+- Wording for both sections in `web/src/content/home.ts` (`levelCheck`, `finalCta`)
+
 ## In progress
 - Nothing
 
 ## Pending
+- Level check quiz: write the questions, decide how answers map to a stage (1–12 or the Path to IELTS), then build it on `/level-check`
 
 ### Phase 4: Authentication
 - Decide the database setup (MongoDB Atlas) and how Better Auth connects to it
@@ -95,6 +103,8 @@ Next: Phase 4 (authentication).
 - Hero facts bar (4 IELTS skills, 2 languages, 12 learning stages) comes from our plan, not from user statistics.
 - Browser extensions (for example ColorZilla) can cause a dev-only hydration warning. Handled with `suppressHydrationWarning` on `<body>`.
 - In `npm run dev`, the first visit to each page can pause while Next builds it. This is dev-only. `npm run build` then `npm start` shows the real speed.
+- The level check button leads to an "opens soon" page until the quiz is built. The homepage says "The level check opens soon" next to the button.
+- The Register buttons (navbar and final call-to-action) still lead to an "opens soon" page until Phase 4.
 
 ## Technical decisions
 - One Next.js app in `web/` instead of separate frontend and backend folders; docs in `docs/`
