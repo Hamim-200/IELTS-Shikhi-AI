@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { Check, X } from "lucide-react";
+import { toast } from "sonner";
 import { approveUser, rejectUser, type ApprovalResult } from "@/app/admin/approvals/actions";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { AccountStatus } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +18,16 @@ export function ApprovalActions({ userId, name, status }: Props) {
   // After a successful change, the buttons are replaced by the result for this row.
   const done = result?.ok === true;
 
+  const [confirmReject, setConfirmReject] = useState(false);
+
   const run = (action: typeof approveUser) =>
     startTransition(async () => {
-      setResult(await action(userId));
+      const next = await action(userId);
+      setResult(next);
+      // A pop-up message too, so the result is seen even after scrolling.
+      if (!next.ok) toast.error(next.message);
+      else if (next.warning) toast.warning(next.message);
+      else toast.success(next.message);
     });
 
   return (
@@ -41,7 +50,7 @@ export function ApprovalActions({ userId, name, status }: Props) {
             <button
               type="button"
               disabled={pending}
-              onClick={() => run(rejectUser)}
+              onClick={() => setConfirmReject(true)}
               aria-label={`Reject ${name}`}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-semibold text-foreground outline-none transition-colors hover:border-destructive/40 hover:text-destructive focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
             >
@@ -51,6 +60,15 @@ export function ApprovalActions({ userId, name, status }: Props) {
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={confirmReject}
+        onOpenChange={setConfirmReject}
+        title={`Reject ${name}?`}
+        description="They won't be able to use the dashboard. You can approve them later from the Not approved tab."
+        confirmLabel="Reject"
+        destructive
+        onConfirm={() => run(rejectUser)}
+      />
       {pending && <p className="text-xs text-muted-foreground">Saving...</p>}
       {result && !pending && (
         <p
