@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  Bell,
   BookOpen,
   Bot,
   CalendarDays,
@@ -96,9 +95,8 @@ export const dashboardFooterNav: DashboardNavItem[] = [
 ];
 
 // Pages without a sidebar item (opened from the top bar).
-const extraPages: DashboardNavItem[] = [
-  { label: "Notifications", slug: "notifications", icon: Bell, description: "Approvals, feedback and reminders." },
-];
+// Pages that are not in the sidebar but still open inside the dashboard. (Notifications is a dropdown now.)
+const extraPages: DashboardNavItem[] = [];
 
 export function dashboardHref(slug: string) {
   return slug ? `/dashboard/${slug}` : "/dashboard";

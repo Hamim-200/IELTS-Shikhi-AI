@@ -5,7 +5,13 @@ import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { needsProfile, requireUser } from "@/lib/auth/session";
 import type { Role } from "@/lib/auth/roles";
-import { DASHBOARD_THEME_COOKIE, parseDashboardTheme } from "@/lib/dashboard-theme";
+import { getDashboardNotifications } from "@/lib/dashboard-notifications";
+import {
+  DASHBOARD_SIDEBAR_COOKIE,
+  DASHBOARD_THEME_COOKIE,
+  parseDashboardTheme,
+  parseSidebarCollapsed,
+} from "@/lib/dashboard-theme";
 
 // Every page under /dashboard gets the sidebar and top bar.
 // The site navbar and footer are hidden here (see components/layout/site-chrome.tsx).
@@ -14,7 +20,9 @@ async function DashboardFrame({ children }: { children: ReactNode }) {
   if (needsProfile(user)) redirect("/complete-profile");
 
   const role = user.role as Role;
-  const theme = parseDashboardTheme((await cookies()).get(DASHBOARD_THEME_COOKIE)?.value);
+  const [cookieStore, notifications] = await Promise.all([cookies(), getDashboardNotifications(user)]);
+  const theme = parseDashboardTheme(cookieStore.get(DASHBOARD_THEME_COOKIE)?.value);
+  const collapsed = parseSidebarCollapsed(cookieStore.get(DASHBOARD_SIDEBAR_COOKIE)?.value);
   // Students and teachers can only use Dashboard, Profile and Help until the admin approves them.
   const locked = role !== "admin" && user.status !== "approved";
 
@@ -24,6 +32,8 @@ async function DashboardFrame({ children }: { children: ReactNode }) {
       role={role}
       locked={locked}
       initialTheme={theme}
+      initialCollapsed={collapsed}
+      notifications={notifications}
     >
       {children}
     </DashboardShell>

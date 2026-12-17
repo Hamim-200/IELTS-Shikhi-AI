@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 // Pages open to pending users too.
-const ALWAYS_OPEN = new Set(["help", "notifications"]);
+const ALWAYS_OPEN = new Set(["help"]);
 
 // Every sidebar page that isn't built yet lands here and shows "coming soon".
 // A page that belongs to another role (for example a student opening /dashboard/approvals) gives 404.
