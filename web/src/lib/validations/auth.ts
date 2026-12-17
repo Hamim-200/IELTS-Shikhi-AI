@@ -82,6 +82,12 @@ export const profileSchema = z.object({
   institution: institutionSchema,
 });
 
+// The admin has no contact number or institution, so those are optional for them.
+export const adminProfileSchema = profileSchema.extend({
+  phone: phoneSchema.optional(),
+  institution: institutionSchema.optional(),
+});
+
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type CompleteProfileValues = z.infer<typeof completeProfileSchema>;

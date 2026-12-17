@@ -76,5 +76,20 @@ export const dashboardCopy = {
     title: "Your dashboard is on its way",
     text: "We're building the dashboard now. Your lessons, practice and progress will appear here.",
   },
+  admin: {
+    title: "Review new accounts",
+    empty: "No accounts are waiting right now.",
+  },
   photoFailed: "Your account was created, but the photo couldn't be uploaded. You can add it later from Edit profile.",
+} as const;
+
+export const profileCopy = {
+  eyebrow: "Your account",
+  title: "Edit profile",
+  description: "Update your name, photo, contact number and institution.",
+  submit: "Save changes",
+  submitting: "Saving...",
+  saved: "Your profile is saved.",
+  photoFailed: "Your details are saved, but the photo couldn't be uploaded. Please try another photo.",
+  lockedNote: "To change your email or role, please contact us.",
 } as const;
