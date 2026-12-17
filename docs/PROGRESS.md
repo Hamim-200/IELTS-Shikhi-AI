@@ -81,6 +81,15 @@ Next: Phase 4 (authentication).
 - `src/proxy.ts` sends signed-out visitors from /dashboard, /profile, /complete-profile and /admin to /login
 - Form rules (Zod) in `web/src/lib/validations/auth.ts`
 
+### Phase 4, stage 2: Register and login pages
+- `/register`: split full-page layout (form + picture panel with phone illustration and slideshow), fields: photo (optional), Student/Teacher, name, email, contact number, institution, password + confirm (eye icon), agree to Terms, Refund Policy and Privacy Policy, Google sign-up
+- `/login`: email + password (eye icon), Google, returns to `?next=` or `/dashboard`
+- `/complete-profile`: Google sign-ups choose their role and add contact number and institution
+- `/dashboard`: placeholder with "Waiting for admin approval", "approved" and "not approved" notices
+- Profile photos go to imgbb through `/api/profile/avatar` (signed-in users only, JPG/PNG/WebP up to 2 MB)
+- Draft Refund Policy at `/refund` (noindex), linked from the footer and the register form
+- Forms use Zod + React Hook Form; all wording in `web/src/content/auth.ts`
+
 ## In progress
 - Nothing
 
@@ -122,6 +131,8 @@ Next: Phase 4 (authentication).
 - The level check button leads to an "opens soon" page until the quiz is built. The homepage says "The level check opens soon" next to the button.
 - The Register buttons (navbar and final call-to-action) still lead to an "opens soon" page until Phase 4.
 - Nav links Skills and Pricing still lead to "opens soon" pages. The Games page is real, but each game's own page says "opens soon" until we build it (one game at a time).
+- Refund Policy is a draft. Placeholders: refund window, payout time, contact email. Needs a lawyer before launch.
+- No "forgot password" or email verification yet (not in this phase).
 
 ## Technical decisions
 - One Next.js app in `web/` instead of separate frontend and backend folders; docs in `docs/`

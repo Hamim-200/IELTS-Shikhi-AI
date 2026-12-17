@@ -14,6 +14,7 @@ export const siteConfig = {
     { label: "Games", href: "/games" },
     { label: "Skills", href: "/skills" },
     { label: "Pricing", href: "/pricing" },
+    { label: "Refund Policy", href: "/refund" },
   ],
   // Where the Log in and Register buttons go.
   auth: {
