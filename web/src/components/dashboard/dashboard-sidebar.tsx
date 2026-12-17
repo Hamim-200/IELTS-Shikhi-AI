@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { Lock, LogOut } from "lucide-react";
+import { toast } from "sonner";
 import { DashboardBrand } from "@/components/dashboard/dashboard-brand";
 import { useSignOut } from "@/components/layout/user-menu";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Tooltip } from "@/components/ui/tooltip";
 import { dashboardFooterNav, dashboardHref, dashboardNav, type DashboardNavItem } from "@/config/dashboard-nav";
 import type { Role } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
@@ -13,73 +17,117 @@ type Props = {
   role: Role;
   /** Pending or rejected users can only open Dashboard, Profile and Help. */
   locked: boolean;
+  /** Folded to an icon rail. Names show in a tooltip on hover. */
+  collapsed?: boolean;
   onNavigate?: () => void;
 };
 
 const ALWAYS_OPEN = new Set(["", "profile", "help"]);
 
-const itemStyle =
-  "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
+function itemStyle(collapsed: boolean) {
+  return cn(
+    "group relative flex items-center rounded-xl text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+    collapsed ? "mx-auto size-11 justify-center" : "gap-3 px-3 py-2.5",
+  );
+}
 
 function isActive(pathname: string, slug: string) {
   const href = dashboardHref(slug);
   return slug === "" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLink({ item, active, locked, onNavigate }: { item: DashboardNavItem; active: boolean; locked: boolean; onNavigate?: () => void }) {
+type NavLinkProps = {
+  item: DashboardNavItem;
+  active: boolean;
+  locked: boolean;
+  collapsed: boolean;
+  onNavigate?: () => void;
+};
+
+function NavLink({ item, active, locked, collapsed, onNavigate }: NavLinkProps) {
   const Icon = item.icon;
   const content = (
     <>
-      <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-      <span className="flex-1 truncate">{item.label}</span>
-      {item.badge && (
-        <span className="rounded-md bg-highlight/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warning dark:text-highlight">
-          {item.badge}
-        </span>
-      )}
-      {locked && <Lock aria-hidden="true" className="size-3.5 text-muted-foreground/70" />}
+      <Icon
+        aria-hidden="true"
+        className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground")}
+      />
+      <span className={cn("flex-1 truncate", collapsed && "sr-only")}>{item.label}</span>
+      {item.badge &&
+        (collapsed ? (
+          // Folded: a small coloured dot on the icon, like the reference.
+          <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-full bg-highlight ring-2 ring-card" />
+        ) : (
+          <span className="rounded-md bg-highlight/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warning dark:text-highlight">
+            {item.badge}
+          </span>
+        ))}
+      {locked &&
+        (collapsed ? (
+          <Lock aria-hidden="true" className="absolute bottom-1.5 right-1.5 size-3 text-muted-foreground/80" />
+        ) : (
+          <Lock aria-hidden="true" className="size-3.5 text-muted-foreground/70" />
+        ))}
     </>
   );
 
+  const tooltip = locked ? `${item.label} (opens after approval)` : item.label;
+
   if (locked) {
     return (
-      <span
-        aria-disabled="true"
-        title="Opens after the admin approves your account"
-        className={cn(itemStyle, "cursor-not-allowed text-muted-foreground/60")}
-      >
-        {content}
-      </span>
+      <Tooltip label={tooltip} disabled={!collapsed}>
+        <button
+          type="button"
+          aria-disabled="true"
+          onClick={() =>
+            toast.info(`${item.label} is locked for now`, {
+              id: "locked-item",
+              description: "It opens once the admin approves your account. We'll email you.",
+            })
+          }
+          className={cn(itemStyle(collapsed), !collapsed && "w-full", "cursor-not-allowed text-left text-muted-foreground/60")}
+        >
+          {content}
+        </button>
+      </Tooltip>
     );
   }
 
   return (
-    <Link
-      href={dashboardHref(item.slug)}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        itemStyle,
-        active ? "bg-secondary text-secondary-foreground" : "text-foreground/75 hover:bg-muted hover:text-foreground",
-      )}
-    >
-      {content}
-    </Link>
+    <Tooltip label={tooltip} disabled={!collapsed}>
+      <Link
+        href={dashboardHref(item.slug)}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          itemStyle(collapsed),
+          active
+            ? "bg-secondary text-secondary-foreground dark:bg-primary/20"
+            : "text-foreground/75 hover:bg-muted hover:text-foreground",
+        )}
+      >
+        {content}
+      </Link>
+    </Tooltip>
   );
 }
 
 // Sidebar: logo, the role's pages, then Profile, Help and Log out at the bottom.
-export function DashboardSidebar({ role, locked, onNavigate }: Props) {
+export function DashboardSidebar({ role, locked, collapsed = false, onNavigate }: Props) {
   const pathname = usePathname();
   const { signOut, pending } = useSignOut();
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   return (
     <div className="flex h-full flex-col bg-card">
-      <div className="flex h-16 shrink-0 items-center px-5">
-        <DashboardBrand onNavigate={onNavigate} />
+      <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "px-5")}>
+        <DashboardBrand onNavigate={onNavigate} compact={collapsed} />
       </div>
 
-      <nav aria-label="Dashboard" className="flex flex-1 flex-col overflow-y-auto px-3 pb-4 pt-2">
+      <nav
+        aria-label="Dashboard"
+        className={cn("flex flex-1 flex-col overflow-y-auto overflow-x-hidden pb-4 pt-2", collapsed ? "px-2" : "px-3")}
+      >
         <ul className="space-y-1">
           {dashboardNav[role].map((item) => (
             <li key={item.slug}>
@@ -87,6 +135,7 @@ export function DashboardSidebar({ role, locked, onNavigate }: Props) {
                 item={item}
                 active={isActive(pathname, item.slug)}
                 locked={locked && !ALWAYS_OPEN.has(item.slug)}
+                collapsed={collapsed}
                 onNavigate={onNavigate}
               />
             </li>
@@ -96,19 +145,40 @@ export function DashboardSidebar({ role, locked, onNavigate }: Props) {
         <ul className="mt-auto space-y-1 border-t border-border pt-4">
           {dashboardFooterNav.map((item) => (
             <li key={item.slug}>
-              <NavLink item={item} active={isActive(pathname, item.slug)} locked={false} onNavigate={onNavigate} />
+              <NavLink
+                item={item}
+                active={isActive(pathname, item.slug)}
+                locked={false}
+                collapsed={collapsed}
+                onNavigate={onNavigate}
+              />
             </li>
           ))}
           <li>
-            <button
-              type="button"
-              onClick={() => void signOut()}
-              disabled={pending}
-              className={cn(itemStyle, "w-full text-foreground/75 hover:bg-destructive/10 hover:text-destructive disabled:opacity-60")}
-            >
-              <LogOut aria-hidden="true" className="size-[18px] shrink-0" />
-              {pending ? "Logging out..." : "Log out"}
-            </button>
+            <Tooltip label="Log out" disabled={!collapsed}>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => setConfirmLogout(true)}
+                className={cn(
+                  itemStyle(collapsed),
+                  !collapsed && "w-full",
+                  "text-foreground/75 hover:bg-destructive/10 hover:text-destructive disabled:opacity-60",
+                )}
+              >
+                <LogOut aria-hidden="true" className="size-[18px] shrink-0" />
+                <span className={cn(collapsed && "sr-only")}>{pending ? "Logging out..." : "Log out"}</span>
+              </button>
+            </Tooltip>
+            <ConfirmDialog
+              open={confirmLogout}
+              onOpenChange={setConfirmLogout}
+              title="Log out?"
+              description="You'll need to log in again to open your dashboard."
+              confirmLabel="Log out"
+              destructive
+              onConfirm={() => void signOut()}
+            />
           </li>
         </ul>
       </nav>

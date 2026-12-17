@@ -6,3 +6,10 @@ export type DashboardTheme = "light" | "dark";
 export function parseDashboardTheme(value: string | undefined): DashboardTheme {
   return value === "dark" ? "dark" : "light";
 }
+
+// The sidebar remembers if it's open or folded to icons, the same way.
+export const DASHBOARD_SIDEBAR_COOKIE = "dashboard-sidebar";
+
+export function parseSidebarCollapsed(value: string | undefined): boolean {
+  return value === "collapsed";
+}
