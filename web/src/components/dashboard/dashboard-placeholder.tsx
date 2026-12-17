@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock3, Sparkles, XCircle } from "lucide-react";
+import { ArrowRight, Clock3, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { FormAlert } from "@/components/auth/form-parts";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { dashboardCopy } from "@/content/auth";
@@ -7,7 +7,12 @@ import type { AuthUser } from "@/lib/auth/auth";
 import { roleLabels, type Role } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
-type Props = { user: AuthUser; photoFailed?: boolean };
+type Props = {
+  user: AuthUser;
+  photoFailed?: boolean;
+  /** Only for the admin: how many accounts are waiting. */
+  pendingApprovals?: number;
+};
 
 const statusStyle = {
   pending: { icon: Clock3, label: "Pending approval", badge: "bg-highlight/15 text-highlight ring-highlight/30", card: "border-highlight/40 bg-highlight/10", iconBox: "bg-highlight text-highlight-foreground" },
@@ -16,7 +21,7 @@ const statusStyle = {
 } as const;
 
 // Placeholder dashboard. The real student, teacher and admin dashboards come in a later phase.
-export function DashboardPlaceholder({ user, photoFailed }: Props) {
+export function DashboardPlaceholder({ user, photoFailed, pendingApprovals }: Props) {
   const status = (user.status ?? "pending") as keyof typeof statusStyle;
   const style = statusStyle[status] ?? statusStyle.pending;
   const copy = dashboardCopy[status] ?? dashboardCopy.pending;
@@ -41,6 +46,26 @@ export function DashboardPlaceholder({ user, photoFailed }: Props) {
 
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10 sm:px-6 sm:py-14">
         {photoFailed && <FormAlert tone="info">{dashboardCopy.photoFailed}</FormAlert>}
+
+        {role === "admin" && (
+          <Link
+            href="/admin/approvals"
+            className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-6 shadow-card transition-shadow hover:shadow-lift sm:p-8"
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
+              <ShieldCheck aria-hidden="true" className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-heading text-xl font-bold text-foreground">{dashboardCopy.admin.title}</span>
+              <span className="mt-1 block text-muted-foreground">
+                {pendingApprovals
+                  ? `${pendingApprovals} ${pendingApprovals === 1 ? "account is" : "accounts are"} waiting for you.`
+                  : dashboardCopy.admin.empty}
+              </span>
+            </span>
+            <ArrowRight aria-hidden="true" className="size-5 text-primary transition-transform group-hover:translate-x-1" />
+          </Link>
+        )}
 
         <section aria-labelledby="dashboard-status" className={cn("flex flex-col gap-4 rounded-2xl border p-6 sm:flex-row sm:items-start sm:p-8", style.card)}>
           <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl", style.iconBox)}>

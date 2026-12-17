@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placeholder";
 import { needsProfile, requireUser } from "@/lib/auth/session";
+import { countUsersByStatus } from "@/lib/db/users";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -15,7 +16,8 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
   const user = await requireUser("/dashboard");
   if (needsProfile(user)) redirect("/complete-profile");
   const { photo } = await searchParams;
-  return <DashboardPlaceholder user={user} photoFailed={photo === "failed"} />;
+  const pendingApprovals = user.role === "admin" ? (await countUsersByStatus()).pending : undefined;
+  return <DashboardPlaceholder user={user} photoFailed={photo === "failed"} pendingApprovals={pendingApprovals} />;
 }
 
 function DashboardSkeleton() {

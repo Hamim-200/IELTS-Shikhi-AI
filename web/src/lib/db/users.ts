@@ -77,5 +77,23 @@ export async function setUserStatus(userId: string, status: Exclude<AccountStatu
     { returnDocument: "after", projection: { name: 1, email: 1, role: 1, status: 1 } },
   );
   if (!updated) return null;
-  return { id: updated._id.toHexString(), name: updated.name as string, email: updated.email as string };
+  return {
+    id: updated._id.toHexString(),
+    name: updated.name as string,
+    email: updated.email as string,
+    role: updated.role as PublicRole,
+  };
+}
+
+/** How many students and teachers have each status. */
+export async function countUsersByStatus(): Promise<Record<AccountStatus, number>> {
+  const counts: Record<AccountStatus, number> = { pending: 0, approved: 0, rejected: 0 };
+  const rows = await users()
+    .aggregate<{ _id: AccountStatus; count: number }>([
+      { $match: { role: { $in: ["student", "teacher"] } } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ])
+    .toArray();
+  for (const row of rows) if (row._id in counts) counts[row._id] = row.count;
+  return counts;
 }
