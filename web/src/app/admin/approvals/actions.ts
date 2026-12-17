@@ -29,7 +29,7 @@ export async function approveUser(userId: string): Promise<ApprovalResult> {
     return {
       ok: true,
       warning: true,
-      message: `${user.name} is approved, but the email couldn't be sent. Check RESEND_API_KEY and EMAIL_FROM.`,
+      message: `${user.name} is approved, but the email couldn't be sent. Check GMAIL_USER and GMAIL_APP_PASSWORD in .env.local.`,
     };
   }
 }

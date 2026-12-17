@@ -1,5 +1,5 @@
 import "server-only";
-import { sendEmail } from "@/lib/email/resend";
+import { sendEmail } from "@/lib/email/mailer";
 import { roleLabels, type Role } from "@/lib/auth/roles";
 
 function escapeHtml(value: string) {
