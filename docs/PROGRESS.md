@@ -160,6 +160,7 @@ Next: Phase 5 (dashboard UI infrastructure).
 - Everything respects reduced-motion settings
 - Auth: Better Auth + MongoDB native driver. Profile photos on imgbb (key on the server only). Email through Resend.
 - New students and teachers need admin approval before they can use the dashboard. Google sign-ups pick their role on a "Complete your profile" step.
+- Approval emails are sent through Gmail with Nodemailer (free, about 500 a day). Resend code is kept for later, once we have our own domain.
 
 ## Installed versions (December 2026)
 - Node 22.12.0, npm 11.21.0, Git 2.47.1
@@ -175,3 +176,8 @@ npm run lint
 npm run build
 npm run dev
 ```
+
+- [x] Dashboard layout: sidebar, top bar, light/dark theme toggle (saved in a cookie)
+- [x] Sidebar items for student, teacher and admin; unbuilt pages show "coming soon"
+- [x] Approvals and Edit profile moved to /dashboard/approvals and /dashboard/profile (old links redirect)
+- [x] Navbar: eye-catching Dashboard button for signed-in users
