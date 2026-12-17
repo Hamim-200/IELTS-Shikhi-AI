@@ -36,10 +36,8 @@ export function Navbar() {
   const { data: session, isPending } = useSession();
   const user = session?.user;
 
-  // Signed-in users also get a Dashboard link with an icon.
-  const navItems: NavItem[] = user
-    ? [...siteConfig.nav, { ...siteConfig.account.dashboard, icon: LayoutDashboard }]
-    : [...siteConfig.nav];
+  // Signed-in users get a bright "Dashboard" button next to their photo instead of a plain link.
+  const navItems: NavItem[] = [...siteConfig.nav];
 
   // Add a glass background once the page is scrolled.
   useEffect(() => {
@@ -127,7 +125,10 @@ export function Navbar() {
               // Keeps the space while we check if you are signed in, so nothing jumps.
               <span aria-hidden="true" className="hidden h-9 w-32 rounded-full bg-white/[0.06] sm:block" />
             ) : user ? (
-              <UserMenu user={user} />
+              <>
+                <DashboardButton compactOnPhone className="inline-flex" />
+                <UserMenu user={user} />
+              </>
             ) : (
               <AuthButtons className="hidden sm:flex" />
             )}
@@ -188,6 +189,9 @@ export function Navbar() {
                     );
                   })}
                 </ul>
+                {user && (
+                  <DashboardButton size="lg" onNavigate={() => setOpen(false)} className="mt-4 flex w-full sm:hidden" />
+                )}
                 {!user && !isPending && (
                   <AuthButtons
                     size="lg"
@@ -201,5 +205,49 @@ export function Navbar() {
         </AnimatePresence>
       </header>
     </>
+  );
+}
+
+// The Dashboard button for signed-in users: a glowing gradient pill so it's easy to spot.
+function DashboardButton({
+  size = "md",
+  compactOnPhone = false,
+  className,
+  onNavigate,
+}: {
+  size?: "md" | "lg";
+  /** On phones show only the icon, so it fits next to the photo and menu button. */
+  compactOnPhone?: boolean;
+  className?: string;
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
+  const { href, label } = siteConfig.account.dashboard;
+  const active = isActive(pathname, href);
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group relative items-center justify-center gap-2 overflow-hidden rounded-full bg-linear-to-r from-soft-blue via-sky-400 to-teal-300 font-semibold text-navy shadow-[0_0_24px_-4px] shadow-sky-400/70 outline-none ring-1 ring-white/30 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_32px_-2px] hover:shadow-sky-300/80 focus-visible:ring-2 focus-visible:ring-white",
+        size === "lg" ? "h-12 px-6 text-base" : "h-9 px-4 text-sm",
+        compactOnPhone && "max-sm:w-9 max-sm:px-0",
+        className,
+      )}
+    >
+      {/* A soft shine that sweeps across the button every few seconds. */}
+      {!reduceMotion && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-linear-to-r from-transparent via-white/60 to-transparent"
+          animate={{ x: ["0%", "400%"] }}
+          transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 3.5 }}
+        />
+      )}
+      <LayoutDashboard aria-hidden="true" className="relative size-4" />
+      <span className={cn("relative", compactOnPhone && "max-sm:sr-only")}>{label}</span>
+    </Link>
   );
 }

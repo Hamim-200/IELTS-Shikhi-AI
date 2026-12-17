@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 // Pages that use the whole screen and have their own top bar,
@@ -13,6 +13,15 @@ export function isFullScreenPage(pathname: string) {
 
 /** Shows its children (the navbar or footer) everywhere except the full-screen pages. */
 export function SiteChrome({ children }: { children: ReactNode }) {
+  // Suspense lets pages with a changing URL part (like /dashboard/[...slug]) still build ahead of time.
+  return (
+    <Suspense fallback={null}>
+      <ChromeGate>{children}</ChromeGate>
+    </Suspense>
+  );
+}
+
+function ChromeGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return isFullScreenPage(pathname) ? null : children;
 }
