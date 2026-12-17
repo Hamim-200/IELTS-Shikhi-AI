@@ -4,11 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { LayoutDashboard, Menu, X, type LucideIcon } from "lucide-react";
 import { AuthButtons } from "@/components/layout/auth-buttons";
 import { Logo } from "@/components/layout/logo";
+import { UserMenu } from "@/components/layout/user-menu";
+import { useSession } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+
+type NavItem = { label: string; href: string; icon?: LucideIcon };
 
 // Desktop links: no background. A gradient underline grows from the middle on hover,
 // and stays under the link of the page you are on.
@@ -29,6 +33,13 @@ export function Navbar() {
   const reduceMotion = useReducedMotion();
   const panelId = useId();
   const pathname = usePathname();
+  const { data: session, isPending } = useSession();
+  const user = session?.user;
+
+  // Signed-in users also get a Dashboard link with an icon.
+  const navItems: NavItem[] = user
+    ? [...siteConfig.nav, { ...siteConfig.account.dashboard, icon: LayoutDashboard }]
+    : [...siteConfig.nav];
 
   // Add a glass background once the page is scrolled.
   useEffect(() => {
@@ -72,15 +83,17 @@ export function Navbar() {
           <Logo />
 
           <ul className="hidden items-center gap-2 lg:flex">
-            {siteConfig.nav.map((item) => {
+            {navItems.map((item) => {
               const active = isActive(pathname, item.href);
+              const Icon = item.icon;
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn(linkStyle, active && "text-white")}
+                    className={cn(linkStyle, Icon && "inline-flex items-center gap-1.5", active && "text-white")}
                   >
+                    {Icon && <Icon aria-hidden="true" className="size-4" />}
                     {item.label}
                     {active ? (
                       // Slides from the old link to the new one when you change page.
@@ -110,7 +123,14 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <AuthButtons className="hidden sm:flex" />
+            {isPending ? (
+              // Keeps the space while we check if you are signed in, so nothing jumps.
+              <span aria-hidden="true" className="hidden h-9 w-32 rounded-full bg-white/[0.06] sm:block" />
+            ) : user ? (
+              <UserMenu user={user} />
+            ) : (
+              <AuthButtons className="hidden sm:flex" />
+            )}
 
             <button
               type="button"
@@ -138,8 +158,9 @@ export function Navbar() {
             >
               <div className="mx-auto max-w-6xl px-4 pb-5 pt-1 sm:px-6">
                 <ul className="flex flex-col">
-                  {siteConfig.nav.map((item) => {
+                  {navItems.map((item) => {
                     const active = isActive(pathname, item.href);
+                    const Icon = item.icon;
                     return (
                       <li key={item.href} className="border-b border-white/10 last:border-0">
                         <Link
@@ -151,6 +172,7 @@ export function Navbar() {
                             active && "text-white",
                           )}
                         >
+                          {Icon && <Icon aria-hidden="true" className="mr-2 size-4" />}
                           <span className="relative">
                             {item.label}
                             <span
@@ -166,11 +188,13 @@ export function Navbar() {
                     );
                   })}
                 </ul>
-                <AuthButtons
-                  size="lg"
-                  onNavigate={() => setOpen(false)}
-                  className="mt-4 grid grid-cols-2 sm:hidden"
-                />
+                {!user && !isPending && (
+                  <AuthButtons
+                    size="lg"
+                    onNavigate={() => setOpen(false)}
+                    className="mt-4 grid grid-cols-2 sm:hidden"
+                  />
+                )}
               </div>
             </motion.div>
           )}

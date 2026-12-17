@@ -7,19 +7,24 @@ export const siteConfig = {
   name: "IELTS Shikhi AI",
   description:
     "Learn English from the alphabet to advanced level and prepare for the IELTS exam, with explanations in Bangla and English.",
-  // Keep this to 4 or 5 links. Each one has its own page (for now a "coming soon" page).
+  // Keep this to 5 or 6 links. Each one has its own page (for now a "coming soon" page).
   nav: [
     { label: "Home", href: "/" },
     { label: "Outline", href: "/outline" },
-    { label: "Games", href: "/games" },
     { label: "Skills", href: "/skills" },
+    { label: "Games", href: "/games" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Refund Policy", href: "/refund" },
   ],
   // Where the Log in and Register buttons go.
   auth: {
     login: { label: "Log in", href: "/login" },
     register: { label: "Register", href: "/register" },
+  },
+  // Shown in the navbar once someone is signed in.
+  account: {
+    dashboard: { label: "Dashboard", href: "/dashboard" },
+    profile: { label: "Edit profile", href: "/profile" },
+    approvals: { label: "Approvals", href: "/admin/approvals" },
   },
   tagline: "From the first letter to IELTS, step by step.",
   // Shown in the footer. Update once a year.
@@ -28,6 +33,7 @@ export const siteConfig = {
   legal: [
     { label: "Terms of Service", href: "/terms" },
     { label: "Privacy Policy", href: "/privacy" },
+    { label: "Refund Policy", href: "/refund" },
   ],
   // Placeholder links to the platforms' home pages. Replace with our own pages later.
   social: [
