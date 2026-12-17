@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock3, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { FormAlert } from "@/components/auth/form-parts";
+import { DashboardTopbar } from "@/components/dashboard/dashboard-topbar";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { dashboardCopy } from "@/content/auth";
 import type { AuthUser } from "@/lib/auth/auth";
@@ -31,8 +32,9 @@ export function DashboardPlaceholder({ user, photoFailed, pendingApprovals }: Pr
 
   return (
     <>
-      <header className="bg-navy pb-12 pt-28 text-white sm:pb-14 sm:pt-32">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 sm:px-6">
+      <header className="bg-navy bg-[radial-gradient(60%_80%_at_100%_0%,rgba(49,88,200,0.35),transparent_70%)] text-white">
+        <DashboardTopbar user={user} />
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 pb-12 pt-10 sm:px-6 sm:pb-14 sm:pt-12">
           <UserAvatar name={user.name} image={user.image} className="size-16 text-lg ring-4 ring-white/10" />
           <div className="min-w-0">
             <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Hi, {firstName}</h1>

@@ -21,7 +21,7 @@ type FieldProps = {
 export function FormField({ id, label, error, hint, className, children }: FieldProps) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={id} className="text-foreground">
+      <Label htmlFor={id} className="text-[13px] font-semibold text-foreground/90">
         {label}
       </Label>
       {children}
@@ -40,27 +40,36 @@ export function FormField({ id, label, error, hint, className, children }: Field
   );
 }
 
-const inputStyle = "h-11 rounded-xl bg-background pl-10 text-sm shadow-none";
+// Plain rounded box without an icon (login and register).
+const plainStyle =
+  "h-12 rounded-full border-input bg-transparent px-5 text-sm shadow-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-soft-blue/50 focus-visible:border-soft-blue focus-visible:ring-4 focus-visible:ring-soft-blue/15 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/15";
+
+// Box with an icon on the left (edit profile). Soft grey, turns white with a blue glow when you type.
+const inputStyle =
+  "h-11 rounded-xl border-border bg-muted/50 pl-10 text-sm shadow-none transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground/70 hover:border-primary/30 focus-visible:border-primary focus-visible:bg-card focus-visible:ring-4 focus-visible:ring-primary/10 aria-invalid:border-destructive/70 aria-invalid:bg-destructive/[0.03] aria-invalid:focus-visible:ring-destructive/10";
 
 type IconInputProps = ComponentProps<typeof Input> & {
-  icon: LucideIcon;
+  /** Leave out for the plain rounded style. */
+  icon?: LucideIcon;
   /** Pass the field's error so the box turns red and is linked to the message. */
   invalid?: boolean;
 };
 
-/** Text box with an icon on the left. */
+/** Text box, with an optional icon on the left. */
 export function IconInput({ icon: Icon, invalid, id, className, ...props }: IconInputProps) {
   return (
-    <div className="relative">
-      <Icon
-        aria-hidden="true"
-        className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-      />
+    <div className="group relative">
+      {Icon && (
+        <Icon
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
+        />
+      )}
       <Input
         id={id}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? `${id}-error` : undefined}
-        className={cn(inputStyle, className)}
+        className={cn(Icon ? inputStyle : plainStyle, className)}
         {...props}
       />
     </div>
@@ -72,13 +81,13 @@ export function PasswordInput({ className, ...props }: IconInputProps) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <IconInput {...props} type={visible ? "text" : "password"} className={cn("pr-11", className)} />
+      <IconInput {...props} type={visible ? "text" : "password"} className={cn("pr-12", className)} />
       <button
         type="button"
         onClick={() => setVisible((value) => !value)}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute right-1.5 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute right-2.5 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -108,7 +117,7 @@ export function FormAlert({ tone = "error", children }: { tone?: "error" | "succ
 /** "Or continue with" line between the form and the Google button. */
 export function AuthDivider({ label = "Or continue with" }: { label?: string }) {
   return (
-    <div className="my-6 flex items-center gap-3 text-xs font-medium text-muted-foreground">
+    <div className="my-5 flex items-center gap-3 text-xs font-medium text-muted-foreground">
       <span className="h-px flex-1 bg-border" />
       {label}
       <span className="h-px flex-1 bg-border" />
@@ -122,7 +131,7 @@ export function SubmitButton({ pending, label, pendingLabel }: { pending: boolea
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-primary to-royal px-6 text-sm font-semibold text-white shadow-card outline-none transition-[filter,transform] hover:brightness-110 focus-visible:ring-[3px] focus-visible:ring-ring/60 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-70"
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#3158c8] via-[#2449a5] to-[#3158c8] bg-[length:200%_100%] bg-left px-6 text-sm font-semibold text-white shadow-[0_10px_28px_-12px_rgba(49,88,200,0.9)] outline-none transition-[background-position,transform] duration-500 hover:bg-right focus-visible:ring-4 focus-visible:ring-soft-blue/30 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-70"
     >
       {pending && (
         <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, Mail } from "lucide-react";
 import { authErrorMessage } from "@/components/auth/auth-errors";
 import { AuthDivider, FormAlert, FormField, IconInput, PasswordInput, SubmitButton } from "@/components/auth/form-parts";
 import { GoogleButton } from "@/components/auth/google-button";
@@ -45,10 +44,10 @@ export function LoginForm() {
     <>
       <form onSubmit={(event) => void onSubmit(event).catch(() => {})} noValidate className="space-y-5">
         <FormField id="email" label="Email" error={errors.email?.message}>
-          <IconInput id="email" icon={Mail} type="email" autoComplete="email" placeholder="you@example.com" invalid={!!errors.email} {...register("email")} />
+          <IconInput id="email" type="email" autoComplete="email" placeholder="name@email.com" invalid={!!errors.email} {...register("email")} />
         </FormField>
         <FormField id="password" label="Password" error={errors.password?.message}>
-          <PasswordInput id="password" icon={Lock} autoComplete="current-password" placeholder="Your password" invalid={!!errors.password} {...register("password")} />
+          <PasswordInput id="password" autoComplete="current-password" placeholder="Your password" invalid={!!errors.password} {...register("password")} />
         </FormField>
 
         {formError && <FormAlert>{formError}</FormAlert>}

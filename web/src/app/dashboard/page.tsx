@@ -23,7 +23,7 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
 function DashboardSkeleton() {
   return (
     <>
-      <div className="h-56 bg-navy sm:h-64" />
+      <div className="h-60 bg-navy sm:h-64" />
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="h-40 animate-pulse rounded-2xl bg-muted" />
       </div>
@@ -33,7 +33,7 @@ function DashboardSkeleton() {
 
 export default function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main id="main-content" className="flex-1">
+    <main id="main-content" className="min-h-dvh flex-1 bg-background">
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent searchParams={searchParams} />
       </Suspense>

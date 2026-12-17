@@ -36,7 +36,7 @@ export function GoogleButton({ label = "Continue with Google", callbackURL = "/d
         type="button"
         onClick={onClick}
         disabled={pending}
-        className="inline-flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-border bg-card px-6 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-70"
+        className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-full border border-input bg-transparent px-6 text-sm font-semibold text-foreground outline-none transition-colors hover:border-soft-blue/50 hover:bg-foreground/5 focus-visible:ring-4 focus-visible:ring-soft-blue/15 disabled:pointer-events-none disabled:opacity-70"
       >
         <GoogleLogo />
         {pending ? "Opening Google..." : label}

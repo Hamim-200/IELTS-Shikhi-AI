@@ -20,7 +20,6 @@ async function CompleteProfileContent() {
 export default function CompleteProfilePage() {
   return (
     <AuthShell
-      eyebrow={completeProfileCopy.eyebrow}
       title={completeProfileCopy.title}
       description={completeProfileCopy.description}
     >

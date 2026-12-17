@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, Phone } from "lucide-react";
 import { FormAlert, FormField, IconInput, SubmitButton } from "@/components/auth/form-parts";
 import { RolePicker } from "@/components/auth/role-picker";
 import { TermsCheckbox } from "@/components/auth/terms-checkbox";
@@ -65,10 +64,10 @@ export function CompleteProfileForm({ name, email, image }: Props) {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField id="phone" label="Contact number" error={errors.phone?.message}>
-          <IconInput id="phone" icon={Phone} type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" invalid={!!errors.phone} {...register("phone")} />
+          <IconInput id="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" invalid={!!errors.phone} {...register("phone")} />
         </FormField>
         <FormField id="institution" label="Institution name" error={errors.institution?.message}>
-          <IconInput id="institution" icon={Building2} autoComplete="organization" placeholder="School, college or university" invalid={!!errors.institution} {...register("institution")} />
+          <IconInput id="institution" autoComplete="organization" placeholder="School or university" invalid={!!errors.institution} {...register("institution")} />
         </FormField>
       </div>
 

@@ -14,12 +14,12 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <AuthShell
-      eyebrow={registerCopy.eyebrow}
       title={registerCopy.title}
-      description={
+      description={registerCopy.description}
+      footer={
         <>
           {registerCopy.haveAccount}{" "}
-          <Link href="/login" className="font-semibold text-primary underline-offset-4 hover:underline">
+          <Link href="/login" className="font-semibold text-white underline underline-offset-4 hover:text-soft-blue">
             Log in
           </Link>
         </>

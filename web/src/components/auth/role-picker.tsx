@@ -13,22 +13,25 @@ type Props = {
   error?: string;
 };
 
-// Two cards: Student or Teacher. Admin is never offered.
+// Two plain pill buttons: Student or Teacher. Admin is never offered.
 export function RolePicker({ value, onChange, error }: Props) {
   return (
-    <fieldset aria-describedby={error ? "role-error" : undefined}>
-      <legend className="text-sm font-medium text-foreground">I am a</legend>
-      <div className="mt-1.5 grid grid-cols-2 gap-3">
+    <fieldset aria-describedby={error ? "role-error" : undefined} className="min-w-0">
+      <legend className="text-[13px] font-semibold text-foreground/90">I am a</legend>
+      <div className="mt-1.5 grid grid-cols-2 gap-2.5">
         {roleOptions.map((option) => {
           const Icon = icons[option.value];
           const checked = value === option.value;
           return (
             <label
               key={option.value}
+              title={option.hint}
               className={cn(
-                "relative flex cursor-pointer items-center gap-3 rounded-xl border bg-background px-3.5 py-3 transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
-                checked ? "border-primary bg-secondary" : "border-border hover:border-primary/40",
-                error && !value && "border-destructive/60",
+                "flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border text-sm font-medium transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-soft-blue/15",
+                checked
+                  ? "border-soft-blue bg-soft-blue/15 text-foreground"
+                  : "border-input text-muted-foreground hover:border-soft-blue/50 hover:text-foreground",
+                error && !value && "border-destructive",
               )}
             >
               <input
@@ -39,18 +42,8 @@ export function RolePicker({ value, onChange, error }: Props) {
                 onChange={() => onChange(option.value)}
                 className="sr-only"
               />
-              <span
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors",
-                  checked ? "bg-primary text-white" : "bg-muted text-muted-foreground",
-                )}
-              >
-                <Icon aria-hidden="true" className="size-4.5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-foreground">{option.label}</span>
-                <span className="block text-xs leading-snug text-muted-foreground">{option.hint}</span>
-              </span>
+              <Icon aria-hidden="true" className="size-4" />
+              {option.label}
             </label>
           );
         })}

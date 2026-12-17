@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 type Props = Omit<ComponentProps<"input">, "type"> & { error?: string };
 
-const linkStyle = "font-semibold text-primary underline-offset-4 hover:underline";
+const linkStyle = "font-medium text-foreground underline underline-offset-4 hover:text-soft-blue";
 
 // "I agree to the Terms of Service, Refund Policy and Privacy Policy." Links open in a new tab,
 // so the form isn't lost.
@@ -18,7 +18,7 @@ export function TermsCheckbox({ error, className, id = "acceptTerms", ...props }
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
-            "mt-0.5 size-4 shrink-0 cursor-pointer rounded border-border accent-primary",
+            "mt-0.5 size-4 shrink-0 cursor-pointer rounded border-border accent-[#3158c8]",
             error && "outline outline-1 outline-destructive",
           )}
           {...props}

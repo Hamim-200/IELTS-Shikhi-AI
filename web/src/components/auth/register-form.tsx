@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building2, Lock, Mail, Phone, UserRound } from "lucide-react";
 import { AvatarPicker } from "@/components/auth/avatar-picker";
 import { authErrorMessage } from "@/components/auth/auth-errors";
 import { AuthDivider, FormAlert, FormField, IconInput, PasswordInput, SubmitButton } from "@/components/auth/form-parts";
@@ -66,36 +65,39 @@ export function RegisterForm() {
 
   return (
     <>
-      <form onSubmit={(event) => void onSubmit(event).catch(() => {})} noValidate className="space-y-5">
-        <AvatarPicker file={photo} onChange={setPhoto} />
-
-        <Controller
-          control={control}
-          name="role"
-          render={({ field }) => (
-            <RolePicker value={field.value} onChange={field.onChange} error={errors.role?.message} />
-          )}
-        />
-
-        <div className="grid gap-5 sm:grid-cols-2">
+      <form onSubmit={(event) => void onSubmit(event).catch(() => {})} noValidate className="space-y-4">
+        <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
           <FormField id="name" label="Full name" error={errors.name?.message}>
-            <IconInput id="name" icon={UserRound} autoComplete="name" placeholder="Your full name" invalid={!!errors.name} {...register("name")} />
+            <IconInput id="name" autoComplete="name" placeholder="Enter your full name" invalid={!!errors.name} {...register("name")} />
           </FormField>
-          <FormField id="email" label="Email" error={errors.email?.message}>
-            <IconInput id="email" icon={Mail} type="email" autoComplete="email" placeholder="you@example.com" invalid={!!errors.email} {...register("email")} />
+          <FormField id="email" label="Email address" error={errors.email?.message}>
+            <IconInput id="email" type="email" autoComplete="email" placeholder="name@email.com" invalid={!!errors.email} {...register("email")} />
           </FormField>
           <FormField id="phone" label="Contact number" error={errors.phone?.message}>
-            <IconInput id="phone" icon={Phone} type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" invalid={!!errors.phone} {...register("phone")} />
+            <IconInput id="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" invalid={!!errors.phone} {...register("phone")} />
           </FormField>
           <FormField id="institution" label="Institution name" error={errors.institution?.message}>
-            <IconInput id="institution" icon={Building2} autoComplete="organization" placeholder="School, college or university" invalid={!!errors.institution} {...register("institution")} />
+            <IconInput id="institution" autoComplete="organization" placeholder="School or university" invalid={!!errors.institution} {...register("institution")} />
           </FormField>
-          <FormField id="password" label="Password" error={errors.password?.message} hint="At least 8 characters, with a letter and a number.">
-            <PasswordInput id="password" icon={Lock} autoComplete="new-password" placeholder="Create a password" invalid={!!errors.password} {...register("password")} />
+          <FormField id="password" label="Password" error={errors.password?.message}>
+            <PasswordInput id="password" autoComplete="new-password" placeholder="Create a password" invalid={!!errors.password} {...register("password")} />
           </FormField>
           <FormField id="confirmPassword" label="Confirm password" error={errors.confirmPassword?.message}>
-            <PasswordInput id="confirmPassword" icon={Lock} autoComplete="new-password" placeholder="Type it again" invalid={!!errors.confirmPassword} {...register("confirmPassword")} />
+            <PasswordInput id="confirmPassword" autoComplete="new-password" placeholder="Type it again" invalid={!!errors.confirmPassword} {...register("confirmPassword")} />
           </FormField>
+        </div>
+
+        <div className="grid items-end gap-x-4 gap-y-3.5 sm:grid-cols-2">
+          <Controller
+            control={control}
+            name="role"
+            render={({ field }) => (
+              <RolePicker value={field.value} onChange={field.onChange} error={errors.role?.message} />
+            )}
+          />
+          <div className="flex h-12 items-center">
+            <AvatarPicker file={photo} onChange={setPhoto} compact />
+          </div>
         </div>
 
         <TermsCheckbox error={errors.acceptTerms?.message} {...register("acceptTerms")} />
@@ -103,8 +105,6 @@ export function RegisterForm() {
         {formError && <FormAlert>{formError}</FormAlert>}
 
         <SubmitButton pending={pending} label={registerCopy.submit} pendingLabel={registerCopy.submitting} />
-
-        <p className="text-center text-xs leading-relaxed text-muted-foreground">{registerCopy.approvalNote}</p>
       </form>
 
       <AuthDivider />

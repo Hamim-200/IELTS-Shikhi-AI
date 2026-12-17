@@ -1,21 +1,12 @@
 // Wording for the register, login, complete-profile and dashboard pages.
 // Never promise a band score here.
 
-export const authShowcase = {
-  slides: [
-    {
-      title: "Start from your own level",
-      text: "Begin with the basics or go straight to IELTS practice, with explanations in Bangla and English.",
-    },
-    {
-      title: "Practice all four skills",
-      text: "Listening, Reading, Writing and Speaking, step by step, with mock tests along the way.",
-    },
-    {
-      title: "Teachers who guide you",
-      text: "Teachers can review your work and help you see what to improve next.",
-    },
-  ],
+// Left side of the login and register pages.
+export const authHero = {
+  title: "Learn English step by step,",
+  highlight: "from your first letter to IELTS.",
+  text: "Explanations in Bangla and English, practice for all four skills, and mock tests along the way. We help you prepare; we never promise a band score.",
+  tagline: "IELTS Shikhi AI. Your English learning partner.",
   // Small cards floating around the phone picture.
   chips: {
     approved: "Account approved",
@@ -25,25 +16,22 @@ export const authShowcase = {
 } as const;
 
 export const registerCopy = {
-  eyebrow: "Join IELTS Shikhi AI",
   title: "Create your account",
   haveAccount: "Already have an account?",
   submit: "Create account",
   submitting: "Creating your account...",
-  approvalNote:
-    "New student and teacher accounts are checked by our admin. You can log in right away, and your dashboard opens once you're approved.",
+  description: "Students and teachers are checked by our admin. Your dashboard opens once you're approved.",
 } as const;
 
 export const loginCopy = {
-  eyebrow: "Welcome back",
-  title: "Log in to your account",
+  title: "Welcome back",
+  description: "Continue your English journey where you left off.",
   noAccount: "New here?",
   submit: "Log in",
   submitting: "Logging in...",
 } as const;
 
 export const completeProfileCopy = {
-  eyebrow: "One last step",
   title: "Complete your profile",
   description: "Google gave us your name, email and photo. Tell us a little more to finish your account.",
   submit: "Finish",
