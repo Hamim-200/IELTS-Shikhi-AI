@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -58,6 +59,7 @@ export function RegisterForm() {
     let photoFailed = false;
     if (photo) photoFailed = !(await uploadAvatar(photo)).ok;
 
+    toast.success("Account created", { description: "The admin will check your account soon. We'll email you." });
     router.replace(photoFailed ? "/dashboard?photo=failed" : "/dashboard");
   });
 

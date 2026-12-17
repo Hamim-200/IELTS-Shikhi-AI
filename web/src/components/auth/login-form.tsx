@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,6 +38,7 @@ export function LoginForm() {
       setFormError(authErrorMessage(error));
       throw error;
     }
+    toast.success("Welcome back!");
     router.replace(next);
   });
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Mail, Phone, UserRound } from "lucide-react";
@@ -52,6 +53,7 @@ export function ProfileForm({ user }: Props) {
     );
     if (error) {
       setMessage({ tone: "error", text: authErrorMessage(error) });
+      toast.error("Couldn't save your profile", { description: authErrorMessage(error) });
       return;
     }
 
@@ -59,13 +61,14 @@ export function ProfileForm({ user }: Props) {
       const upload = await uploadAvatar(photo);
       if (!upload.ok) {
         setMessage({ tone: "info", text: profileCopy.photoFailed });
+        toast.warning("Profile saved, photo not uploaded", { description: profileCopy.photoFailed });
         router.refresh();
         return;
       }
       setPhoto(null);
     }
 
-    setMessage({ tone: "success", text: profileCopy.saved });
+    toast.success(profileCopy.saved);
     router.refresh();
   });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,6 +37,7 @@ export function CompleteProfileForm({ name, email, image }: Props) {
       throw new Error(result.error);
     }
     authClient.$store.notify("$sessionSignal");
+    toast.success("Profile complete", { description: "The admin will check your account soon. We'll email you." });
     router.replace("/dashboard");
   });
 
