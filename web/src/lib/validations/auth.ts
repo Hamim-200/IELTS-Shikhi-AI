@@ -23,6 +23,16 @@ export const institutionSchema = z
 
 export const roleSchema = z.enum(PUBLIC_ROLES, { message: "Choose Student or Teacher." });
 
+// Profile photos: JPG, PNG or WebP, up to 2 MB. Checked in the browser and again on the server.
+export const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+
+export function avatarProblem(file: { type: string; size: number }): string | null {
+  if (!(AVATAR_TYPES as readonly string[]).includes(file.type)) return "Use a JPG, PNG or WebP image.";
+  if (file.size > AVATAR_MAX_BYTES) return "The photo must be 2 MB or smaller.";
+  return null;
+}
+
 const emailSchema = z.email("Enter a valid email address.").trim().toLowerCase();
 
 export const passwordSchema = z
@@ -32,7 +42,7 @@ export const passwordSchema = z
   .regex(/[A-Za-z]/, "Use at least one letter.")
   .regex(/[0-9]/, "Use at least one number.");
 
-const acceptTermsSchema = z.literal(true, {
+const acceptTermsSchema = z.boolean().refine((value) => value, {
   message: "Please agree to the Terms, Refund Policy and Privacy Policy.",
 });
 
