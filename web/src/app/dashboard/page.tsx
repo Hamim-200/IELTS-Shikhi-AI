@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placeholder";
+import { needsProfile, requireUser } from "@/lib/auth/session";
+
+export const metadata: Metadata = {
+  title: "Dashboard",
+  robots: { index: false, follow: false },
+};
+
+type SearchParams = Promise<{ photo?: string | string[] }>;
+
+async function DashboardContent({ searchParams }: { searchParams: SearchParams }) {
+  const user = await requireUser("/dashboard");
+  if (needsProfile(user)) redirect("/complete-profile");
+  const { photo } = await searchParams;
+  return <DashboardPlaceholder user={user} photoFailed={photo === "failed"} />;
+}
+
+function DashboardSkeleton() {
+  return (
+    <>
+      <div className="h-56 bg-navy sm:h-64" />
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="h-40 animate-pulse rounded-2xl bg-muted" />
+      </div>
+    </>
+  );
+}
+
+export default function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <main id="main-content" className="flex-1">
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardContent searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
