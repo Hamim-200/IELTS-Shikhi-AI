@@ -23,8 +23,8 @@ export const siteConfig = {
   // Shown in the navbar once someone is signed in.
   account: {
     dashboard: { label: "Dashboard", href: "/dashboard" },
-    profile: { label: "Edit profile", href: "/profile" },
-    approvals: { label: "Approvals", href: "/admin/approvals" },
+    profile: { label: "Edit profile", href: "/dashboard/profile" },
+    approvals: { label: "Approvals", href: "/dashboard/approvals" },
   },
   tagline: "From the first letter to IELTS, step by step.",
   // Shown in the footer. Update once a year.

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// A simple admin page for now. The full admin dashboard comes in a later phase.
+// Admin only. The approve/reject actions live in app/admin/approvals/actions.ts.
 
 const tabLabels: Record<AccountStatus, string> = {
   pending: "Pending",
@@ -51,7 +51,7 @@ async function ApprovalsContent({ searchParams }: { searchParams: SearchParams }
         {ACCOUNT_STATUSES.map((value) => (
           <Link
             key={value}
-            href={`/admin/approvals?status=${value}`}
+            href={`/dashboard/approvals?status=${value}`}
             aria-current={value === status ? "page" : undefined}
             className={cn(
               "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
@@ -126,24 +126,12 @@ async function ApprovalsContent({ searchParams }: { searchParams: SearchParams }
   );
 }
 
-export default function ApprovalsPage({ searchParams }: { searchParams: SearchParams }) {
+export default function DashboardApprovalsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main id="main-content" className="flex-1">
-      <header className="bg-navy pb-12 pt-28 text-white sm:pb-14 sm:pt-32">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-sky-300">Admin</p>
-          <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Account approvals</h1>
-          <p className="mt-3 max-w-2xl text-white/70">
-            New students and teachers wait here until you approve them. Approved users get an email and can open their
-            dashboard.
-          </p>
-        </div>
-      </header>
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-muted" />}>
-          <ApprovalsContent searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </main>
+    <div className="mx-auto max-w-5xl">
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-muted" />}>
+        <ApprovalsContent searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }
