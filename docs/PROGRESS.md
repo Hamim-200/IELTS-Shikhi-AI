@@ -4,9 +4,8 @@ Last updated: December 15, 2026
 
 ## Status
 
-Phase 1 (setup), Phase 2 (design system) and Phase 3 (public homepage) are finished.
-The Outline page is also built, and the navbar now stays in place between pages.
-Next: Phase 4 (authentication).
+Phase 1 to 3 are finished, and Phase 4 (authentication) is built: register, login, Google, admin approval and the approval email.
+Next: Phase 5 (dashboard UI infrastructure).
 
 ## Completed
 
@@ -90,6 +89,13 @@ Next: Phase 4 (authentication).
 - Draft Refund Policy at `/refund` (noindex), linked from the footer and the register form
 - Forms use Zod + React Hook Form; all wording in `web/src/content/auth.ts`
 
+### Phase 4, stage 3: Account menu and admin approval
+- Navbar when signed in: Dashboard link with icon, photo (or initials) + first name, menu with Dashboard, Edit profile, Sign out (admin also sees Approvals)
+- `/profile` Edit profile: name, photo, contact number, institution (email and role locked)
+- `/admin/approvals` (admin only): Pending / Approved / Not approved tabs with counts, Approve and Reject buttons, checked again on the server
+- Approving sends "Your account is approved" by Resend (`web/src/lib/email/approval-email.ts`)
+- Admin dashboard shows how many accounts are waiting
+
 ## In progress
 - Nothing
 
@@ -133,6 +139,9 @@ Next: Phase 4 (authentication).
 - Nav links Skills and Pricing still lead to "opens soon" pages. The Games page is real, but each game's own page says "opens soon" until we build it (one game at a time).
 - Refund Policy is a draft. Placeholders: refund window, payout time, contact email. Needs a lawyer before launch.
 - No "forgot password" or email verification yet (not in this phase).
+- Resend sends only to the owner's own email until a domain is verified. Change EMAIL_FROM after verifying.
+- The approvals page is a simple admin page. It moves into the admin dashboard in Phase 5.
+- No "forgot password", email verification or rate limits beyond Better Auth's defaults yet.
 
 ## Technical decisions
 - One Next.js app in `web/` instead of separate frontend and backend folders; docs in `docs/`
