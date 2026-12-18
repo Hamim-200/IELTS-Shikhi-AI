@@ -181,3 +181,7 @@ npm run dev
 - [x] Sidebar items for student, teacher and admin; unbuilt pages show "coming soon"
 - [x] Approvals and Edit profile moved to /dashboard/approvals and /dashboard/profile (old links redirect)
 - [x] Navbar: eye-catching Dashboard button for signed-in users
+- [x] Dashboard sidebar folds to an icon rail (tooltips, Ctrl+B, remembered in a cookie)
+- [x] Notifications open in a dropdown with unread count (approval status for now)
+- [x] Toasts for login, register, profile, approvals and log out (sonner)
+- [x] Confirm dialogs before Log out and Reject

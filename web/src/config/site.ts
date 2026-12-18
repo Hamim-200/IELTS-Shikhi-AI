@@ -11,7 +11,7 @@ export const siteConfig = {
   nav: [
     { label: "Home", href: "/" },
     { label: "Outline", href: "/outline" },
-    { label: "Skills", href: "/skills" },
+    { label: "Level Check", href: "/level-check" },
     { label: "Games", href: "/games" },
     { label: "Pricing", href: "/pricing" },
   ],
