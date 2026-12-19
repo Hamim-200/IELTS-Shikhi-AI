@@ -190,3 +190,9 @@ npm run dev
 - [x] `/api/chat`: Zod checks, 2,000-character limit, last 12 messages, 20 messages per 10 minutes per visitor
 - [x] Helper knows plans, prices, stages and games from the content files; never promises a band score
 - [ ] Before launch: Gemini paid tier (or Privacy Policy note), and move the rate limit to MongoDB if we run on several servers
+- [x] Teacher "Typing content": upload, edit, publish and delete typing exercises (MongoDB)
+- [x] 3 demo typing exercises seeded automatically (Introducing Yourself, My Hometown, My Hobbies)
+- [x] Typing games: Read & Type (5-step learning cycle), Daily, Vocabulary, Speed, Sentence Completion, Write Your Own, Mixed
+- [x] Server-checked speed/accuracy/XP; exercises unlock one by one at 70% accuracy
+- [x] AI writing review (Gemini, JSON checked with Zod, Bangla explanations optional)
+- [x] Rewards page: XP, levels, streaks, badges, daily missions, weekly challenge, weekly leaderboard
