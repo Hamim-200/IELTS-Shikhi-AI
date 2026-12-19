@@ -76,3 +76,28 @@ export async function* streamChatReply({ system, messages, signal }: StreamOptio
     if (text) yield text;
   }
 }
+
+type JsonOptions = {
+  system: string;
+  prompt: string;
+  /** JSON Schema the answer must follow. */
+  schema: unknown;
+  signal?: AbortSignal;
+};
+
+/** Asks for one answer as JSON (used by the writing review). Returns the raw JSON text. */
+export async function generateJson({ system, prompt, schema, signal }: JsonOptions): Promise<string> {
+  const response = await getClient().models.generateContent({
+    model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    config: {
+      systemInstruction: system,
+      temperature: 0.3,
+      maxOutputTokens: 4096,
+      responseMimeType: "application/json",
+      responseJsonSchema: schema,
+      abortSignal: signal,
+    },
+  });
+  return response.text ?? "";
+}
