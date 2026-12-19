@@ -1,13 +1,13 @@
-import { cleanWord, targetWords } from "@/lib/games/typing/text";
+import { cleanWord } from "@/lib/games/typing/text";
 import type { GameMode, TypingRoundInput, TypingStats, XpLine } from "@/lib/games/typing/types";
 
 // Speed, accuracy and XP rules. Pure functions, so the server can check every round itself
 // and the numbers the student sees are the same ones that are saved.
 
-/** A student needs this accuracy to unlock the next exercise in the path. */
-export const UNLOCK_ACCURACY = 70;
 /** Rounds per exercise and mode per day that still earn XP. Stops farming one easy text. */
 export const XP_ROUNDS_PER_DAY = 3;
+/** Writing with at least this many words gets full XP. */
+export const MIN_WRITING_WORDS = 50;
 /** Faster than this is treated as a bad request. */
 const MAX_WPM = 220;
 
@@ -15,7 +15,7 @@ export function computeStats(target: string, input: TypingRoundInput): TypingSta
   const typed = input.typed.slice(0, target.length);
   const durationMs = Math.max(1000, Math.round(input.durationMs));
   let correctChars = 0;
-  const words = targetWords(target);
+  const words = target.split(" ");
   // One entry per wrong key, including mistakes fixed later with Backspace.
   const errorWords = new Map<number, number>();
   for (const index of input.troubleWords.slice(0, 2000)) {
@@ -47,7 +47,6 @@ export function computeStats(target: string, input: TypingRoundInput): TypingSta
 
   return {
     wpm,
-    rawWpm: Math.round(typed.length / 5 / minutes),
     accuracy: Math.round(((keystrokes - errorKeystrokes) / keystrokes) * 1000) / 10,
     durationMs,
     correctChars,
@@ -73,40 +72,32 @@ export function accuracyMultiplier(accuracy: number) {
 
 export type RoundXpContext = {
   mode: GameMode;
-  /** First time this exercise is finished at UNLOCK_ACCURACY or more. */
+  /** First time this passage is finished in Read & Type. */
   firstCompletion: boolean;
-  /** The Daily Challenge, finished for the first time today. */
+  /** The first Daily Challenge finished today. */
   dailyBonus: boolean;
-  /** XP-earning rounds already played today for this exercise and mode. */
+  /** XP-earning rounds already played today for this passage and mode. */
   roundsToday: number;
-  /** Best speed so far (at 90%+ accuracy). */
-  previousBestWpm: number;
-  /** The first good round today keeps the streak going. */
+  /** Streak day count, given on the first good round of the day. */
   streakDays: number;
   firstGoodRoundToday: boolean;
 };
 
 export function roundXp(stats: TypingStats, ctx: RoundXpContext): { xp: number; lines: XpLine[] } {
-  const finished = stats.completed || ctx.mode === "speed";
-  if (!finished) return { xp: 0, lines: [{ label: "Finish the text to earn XP", xp: 0 }] };
+  if (!stats.completed) return { xp: 0, lines: [{ label: "Finish the passage to earn XP", xp: 0 }] };
   if (ctx.roundsToday >= XP_ROUNDS_PER_DAY) {
-    return { xp: 0, lines: [{ label: `Practice round (XP is given for ${XP_ROUNDS_PER_DAY} rounds per text a day)`, xp: 0 }] };
+    return { xp: 0, lines: [{ label: `Practice round (XP is given ${XP_ROUNDS_PER_DAY} times per passage a day)`, xp: 0 }] };
   }
 
   const lines: XpLine[] = [];
   const words = stats.correctChars / 5;
   const base = 10 + Math.min(30, Math.round(words / 4));
   const multiplier = accuracyMultiplier(stats.accuracy);
-  lines.push({ label: `Round finished (${Math.round(words)} words)`, xp: base });
+  lines.push({ label: `Passage typed (${Math.round(words)} words)`, xp: base });
   const accuracyXp = Math.round(base * multiplier) - base;
-  if (accuracyXp !== 0) {
-    lines.push({ label: `Accuracy ${stats.accuracy}% (x${multiplier})`, xp: accuracyXp });
-  }
-  if (ctx.firstCompletion && stats.accuracy >= UNLOCK_ACCURACY) lines.push({ label: "First time finished", xp: 20 });
-  if (ctx.previousBestWpm > 0 && stats.wpm > ctx.previousBestWpm && stats.accuracy >= 90) {
-    lines.push({ label: "New personal best speed", xp: 5 });
-  }
-  if (ctx.dailyBonus && stats.accuracy >= UNLOCK_ACCURACY) {
+  if (accuracyXp !== 0) lines.push({ label: `Accuracy ${stats.accuracy}% (x${multiplier})`, xp: accuracyXp });
+  if (ctx.firstCompletion) lines.push({ label: "New passage finished", xp: 20 });
+  if (ctx.dailyBonus) {
     const subtotal = lines.reduce((sum, line) => sum + line.xp, 0);
     lines.push({ label: "Daily Challenge (double XP)", xp: subtotal });
   }
@@ -116,23 +107,15 @@ export function roundXp(stats: TypingStats, ctx: RoundXpContext): { xp: number; 
   return { xp: lines.reduce((sum, line) => sum + line.xp, 0), lines };
 }
 
-/** Sentence Completion: 3 XP per right answer, +5 when all are right. */
-export function completionXp(correct: number, total: number, roundsToday: number): { xp: number; lines: XpLine[] } {
-  if (roundsToday >= XP_ROUNDS_PER_DAY) return { xp: 0, lines: [{ label: "Practice round (daily XP limit for this text)", xp: 0 }] };
-  const lines: XpLine[] = [{ label: `${correct} of ${total} right`, xp: correct * 3 }];
-  if (total > 0 && correct === total) lines.push({ label: "All correct", xp: 5 });
-  return { xp: lines.reduce((sum, line) => sum + line.xp, 0), lines };
-}
-
 /** Writing: effort is rewarded, not the AI's score. */
-export function writingXp(wordCount: number, minWords: number, isRevision: boolean, writingsToday: number) {
-  if (writingsToday >= XP_ROUNDS_PER_DAY) return { xp: 0, lines: [{ label: "Practice (daily XP limit for this task)", xp: 0 }] };
+export function writingXp(wordCount: number, isRevision: boolean, writingsToday: number) {
+  if (writingsToday >= XP_ROUNDS_PER_DAY) return { xp: 0, lines: [{ label: "Practice (daily XP limit for this passage)", xp: 0 }] };
   const lines: XpLine[] = [
-    wordCount >= minWords
-      ? { label: `Writing task done (${wordCount} words)`, xp: 25 }
-      : { label: `Writing started (${wordCount} of ${minWords} words)`, xp: 10 },
+    wordCount >= MIN_WRITING_WORDS
+      ? { label: `Your own writing (${wordCount} words)`, xp: 25 }
+      : { label: `Short writing (${wordCount} words)`, xp: 10 },
   ];
-  if (isRevision) lines.push({ label: "Improved after feedback", xp: 10 });
+  if (isRevision) lines.push({ label: "Wrote it again after feedback", xp: 10 });
   return { xp: lines.reduce((sum, line) => sum + line.xp, 0), lines };
 }
 

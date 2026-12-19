@@ -1,34 +1,37 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, ChevronDown, PenLine, RotateCcw, Send, Sparkles } from "lucide-react";
+import { CheckCircle2, HelpCircle, KeyRound, PenLine, RotateCcw, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { submitWriting, type WritingResult } from "@/app/dashboard/games/actions";
+import { submitWriting, type WritingResult } from "@/app/games/typing-speed-test/actions";
 import { FormAlert } from "@/components/auth/form-parts";
-import { gamesCopy } from "@/content/typing-games";
+import { PassageReader } from "@/components/typing/passage-reader";
+import { defaultQuestions, gamesCopy } from "@/content/typing-games";
 import type { WritingReview } from "@/lib/ai/writing-review";
+import { MIN_WRITING_WORDS } from "@/lib/games/typing/scoring";
 import { countWords } from "@/lib/games/typing/text";
 import type { TypingExercise } from "@/lib/games/typing/types";
 import { cn } from "@/lib/utils";
 
-// The "Create" step: the student writes their own version, then gets an AI review.
+// Write Your Own: 1. read the passage, 2. write your own version (questions help, the key button
+// shows the passage as a hint), 3. get an AI review and XP.
 
-type Props = { exercise: TypingExercise; showBangla: boolean };
+type Props = { exercise: TypingExercise; label: string };
 
 type Done = Extract<WritingResult, { ok: true }>;
 
-export function WritingTask({ exercise, showBangla }: Props) {
-  const task = exercise.writingTask ?? { prompt: "Write your own version of the sample, about your own life.", minWords: 50, hints: [] };
+export function WriteGame({ exercise, label }: Props) {
+  const [step, setStep] = useState<"read" | "write">("read");
   const [text, setText] = useState("");
-  const [explainInBangla, setExplainInBangla] = useState(showBangla);
+  const [hint, setHint] = useState(false);
   const [result, setResult] = useState<Done | null>(null);
-  const [showSample, setShowSample] = useState(false);
   const [pending, startTransition] = useTransition();
   const words = countWords(text);
+  const questions = exercise.questions.length ? exercise.questions : defaultQuestions;
 
   function send() {
     startTransition(async () => {
-      const response = await submitWriting({ exerciseId: exercise.id, text, explainInBangla });
+      const response = await submitWriting({ exerciseId: exercise.id, text });
       if (!response.ok) {
         toast.error(response.error);
         return;
@@ -36,6 +39,22 @@ export function WritingTask({ exercise, showBangla }: Props) {
       setResult(response);
       toast.success(`Saved. +${response.reward.xp} XP`);
     });
+  }
+
+  if (step === "read") {
+    return (
+      <div className="space-y-5">
+        <PassageReader exercise={exercise} label={label} />
+        <button
+          type="button"
+          onClick={() => setStep("write")}
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground shadow-soft transition-[filter] hover:brightness-110"
+        >
+          <PenLine aria-hidden="true" className="size-5" />
+          {gamesCopy.startWriting}
+        </button>
+      </div>
+    );
   }
 
   if (result) {
@@ -63,82 +82,88 @@ export function WritingTask({ exercise, showBangla }: Props) {
           className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[filter] hover:brightness-110"
         >
           <RotateCcw aria-hidden="true" className="size-4" />
-          Rewrite and improve (+10 XP)
+          Improve it and send again (+10 XP)
         </button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-2xl border border-primary/20 bg-secondary p-5">
-        <h2 className="flex items-center gap-2 font-heading font-bold text-secondary-foreground">
-          <PenLine aria-hidden="true" className="size-4" />
-          Your turn
-        </h2>
-        <p className="mt-2 text-foreground">{task.prompt}</p>
-        {task.hints.length > 0 && (
-          <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
-            {task.hints.map((hint) => (
-              <li key={hint} className="flex items-start gap-2">
-                <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-                {hint}
-              </li>
-            ))}
-          </ul>
+    <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading text-xl font-bold text-foreground">Write about yourself: {exercise.title}</h2>
+          <button
+            type="button"
+            onClick={() => setHint((value) => !value)}
+            aria-pressed={hint}
+            aria-label={gamesCopy.hint}
+            title={gamesCopy.hint}
+            className={cn(
+              "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
+              hint ? "border-highlight bg-highlight text-highlight-foreground" : "border-border bg-card text-foreground hover:bg-muted",
+            )}
+          >
+            <KeyRound aria-hidden="true" className="size-4" />
+            Hint
+          </button>
+        </div>
+        {hint && (
+          <div className="rounded-2xl border border-highlight/60 bg-highlight/15 p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-foreground/70">{gamesCopy.hintNote}</p>
+            <p className="mt-2 leading-relaxed text-foreground">{exercise.passage}</p>
+          </div>
         )}
-        <button
-          type="button"
-          onClick={() => setShowSample((value) => !value)}
-          aria-expanded={showSample}
-          className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
-        >
-          {showSample ? "Hide the sample" : "Show the sample again"}
-          <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform", showSample && "rotate-180")} />
-        </button>
-        {showSample && <p className="mt-2 rounded-xl bg-card p-4 text-sm leading-relaxed text-foreground">{exercise.passage}</p>}
-        <p className="mt-3 text-xs text-muted-foreground">
-          Words to try: {exercise.vocabulary.map((item) => item.word).join(", ")}
-        </p>
+        <label htmlFor="own-writing" className="sr-only">
+          Your text
+        </label>
+        <textarea
+          id="own-writing"
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            setHint(false);
+          }}
+          rows={11}
+          maxLength={4000}
+          placeholder="Write your own version here. Use the questions on the side to help you."
+          className="w-full rounded-2xl border border-border bg-card p-4 text-base leading-relaxed text-foreground shadow-soft outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-primary/10"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className={cn("text-sm font-semibold tabular-nums", words >= MIN_WRITING_WORDS ? "text-success" : "text-muted-foreground")}>
+            {words} / {MIN_WRITING_WORDS} words
+          </span>
+          <button
+            type="button"
+            onClick={send}
+            disabled={pending || words < 5}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[filter] hover:brightness-110 disabled:opacity-60"
+          >
+            {pending ? (
+              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+            ) : (
+              <Send aria-hidden="true" className="size-4" />
+            )}
+            {pending ? "Checking…" : "Submit for AI check"}
+          </button>
+        </div>
+        <p className="text-xs text-muted-foreground">{gamesCopy.aiNote}</p>
       </section>
 
-      <label htmlFor="own-writing" className="sr-only">
-        Your text
-      </label>
-      <textarea
-        id="own-writing"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        rows={9}
-        maxLength={4000}
-        placeholder="Start writing here…"
-        className="w-full rounded-2xl border border-border bg-card p-4 text-base leading-relaxed text-foreground shadow-soft outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-primary/10"
-      />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <span className={cn("font-semibold tabular-nums", words >= task.minWords ? "text-success" : "text-muted-foreground")}>
-            {words} / {task.minWords} words
-          </span>
-          <label className="inline-flex items-center gap-2 text-muted-foreground">
-            <input type="checkbox" checked={explainInBangla} onChange={(event) => setExplainInBangla(event.target.checked)} className="size-4 accent-primary" />
-            Explain mistakes in বাংলা too
-          </label>
-        </div>
-        <button
-          type="button"
-          onClick={send}
-          disabled={pending || words < 5}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[filter] hover:brightness-110 disabled:opacity-60"
-        >
-          {pending ? (
-            <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-          ) : (
-            <Send aria-hidden="true" className="size-4" />
-          )}
-          {pending ? "Reviewing…" : "Get AI review"}
-        </button>
-      </div>
-      <p className="text-xs text-muted-foreground">{gamesCopy.aiNote}</p>
+      <aside className="h-fit rounded-3xl border border-border bg-card p-6 shadow-soft">
+        <h3 className="flex items-center gap-2 font-heading font-bold text-foreground">
+          <HelpCircle aria-hidden="true" className="size-4 text-primary" />
+          Answer these in your writing
+        </h3>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-foreground/90">
+          {questions.map((question) => (
+            <li key={question}>{question}</li>
+          ))}
+        </ol>
+        {exercise.keyWords.length > 0 && (
+          <p className="mt-4 text-xs text-muted-foreground">Try to use: {exercise.keyWords.map((item) => item.word).join(", ")}</p>
+        )}
+      </aside>
     </div>
   );
 }

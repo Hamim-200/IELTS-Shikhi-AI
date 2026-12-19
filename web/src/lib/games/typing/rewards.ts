@@ -1,17 +1,14 @@
-import { daySeed, previousDay, seededRandom } from "@/lib/games/typing/text";
+import { hashString, previousDay, seededRandom } from "@/lib/games/typing/text";
 import type { GameMode } from "@/lib/games/typing/types";
 
-// Badges, daily missions, weekly challenges and streaks. Pure rules; the database code
-// in lib/db/typing-progress.ts decides when to call them.
+// Badges, daily missions, weekly challenges and streaks. Pure rules; lib/db/typing-progress.ts uses them.
 
 /** Running totals kept on each student's progress record. */
 export type ProgressCounts = {
   roundsFinished: number;
-  exercisesFinished: number;
+  passagesFinished: number;
   perfectRounds: number;
   aceRounds: number;
-  vocabWords: number;
-  completionCorrect: number;
   writings: number;
   revisions: number;
   dailies: number;
@@ -24,11 +21,9 @@ export type ProgressCounts = {
 
 export const emptyCounts: ProgressCounts = {
   roundsFinished: 0,
-  exercisesFinished: 0,
+  passagesFinished: 0,
   perfectRounds: 0,
   aceRounds: 0,
-  vocabWords: 0,
-  completionCorrect: 0,
   writings: 0,
   revisions: 0,
   dailies: 0,
@@ -39,7 +34,7 @@ export const emptyCounts: ProgressCounts = {
   longestStreak: 0,
 };
 
-export type BadgeIcon = "footprints" | "target" | "crosshair" | "book" | "flame" | "calendar" | "pen" | "refresh" | "gauge" | "compass" | "sun" | "puzzle";
+export type BadgeIcon = "footprints" | "target" | "crosshair" | "book" | "flame" | "calendar" | "pen" | "refresh" | "gauge" | "compass" | "sun";
 
 export type Badge = {
   id: string;
@@ -51,17 +46,16 @@ export type Badge = {
 
 // Most badges reward accuracy, steady practice and writing, not only speed.
 export const BADGES: Badge[] = [
-  { id: "first-steps", title: "First Steps", description: "Finish your first exercise.", icon: "footprints", earned: (c) => c.exercisesFinished >= 1 },
-  { id: "sharp-eye", title: "Sharp Eye", description: "Finish a round with 100% accuracy.", icon: "target", earned: (c) => c.perfectRounds >= 1 },
-  { id: "accuracy-ace", title: "Accuracy Ace", description: "Finish 5 rounds with 98% accuracy or more.", icon: "crosshair", earned: (c) => c.aceRounds >= 5 },
-  { id: "word-collector", title: "Word Collector", description: "Type 50 words in Vocabulary Challenge.", icon: "book", earned: (c) => c.vocabWords >= 50 },
-  { id: "sentence-solver", title: "Sentence Solver", description: "Complete 25 sentences correctly.", icon: "puzzle", earned: (c) => c.completionCorrect >= 25 },
+  { id: "first-steps", title: "First Steps", description: "Finish your first passage.", icon: "footprints", earned: (c) => c.passagesFinished >= 1 },
+  { id: "bookworm", title: "Bookworm", description: "Finish 5 passages in Read & Type.", icon: "book", earned: (c) => c.passagesFinished >= 5 },
+  { id: "sharp-eye", title: "Sharp Eye", description: "Type a passage with 100% accuracy.", icon: "target", earned: (c) => c.perfectRounds >= 1 },
+  { id: "accuracy-ace", title: "Accuracy Ace", description: "Type 5 passages with 98% accuracy or more.", icon: "crosshair", earned: (c) => c.aceRounds >= 5 },
   { id: "steady-learner", title: "Steady Learner", description: "Practise 3 days in a row.", icon: "flame", earned: (c) => c.longestStreak >= 3 },
   { id: "week-warrior", title: "Week Warrior", description: "Practise 7 days in a row.", icon: "calendar", earned: (c) => c.longestStreak >= 7 },
-  { id: "first-draft", title: "First Draft", description: "Submit your first writing task.", icon: "pen", earned: (c) => c.writings >= 1 },
-  { id: "reviser", title: "Reviser", description: "Rewrite a task after reading the AI review.", icon: "refresh", earned: (c) => c.revisions >= 1 },
+  { id: "first-draft", title: "First Draft", description: "Write your own version for the first time.", icon: "pen", earned: (c) => c.writings >= 1 },
+  { id: "reviser", title: "Reviser", description: "Write again after reading the AI feedback.", icon: "refresh", earned: (c) => c.revisions >= 1 },
   { id: "speed-climber", title: "Speed Climber", description: "Reach 40 WPM with 90% accuracy or more.", icon: "gauge", earned: (c) => c.bestWpm >= 40 },
-  { id: "explorer", title: "Explorer", description: "Try 5 different game modes.", icon: "compass", earned: (c) => c.modesTried.length >= 5 },
+  { id: "explorer", title: "Explorer", description: "Try all 3 game modes.", icon: "compass", earned: (c) => c.modesTried.length >= 3 },
   { id: "daily-hero", title: "Daily Hero", description: "Finish 5 Daily Challenges.", icon: "sun", earned: (c) => c.dailies >= 5 },
 ];
 
@@ -77,26 +71,14 @@ export function newBadges(counts: ProgressCounts, alreadyEarned: string[]) {
 
 /** What a student did in one day or one week. Built from the activity log. */
 export type ActivitySummary = {
-  goodRounds: number; // finished typing rounds at 90%+
-  accurateRounds: number; // at 95%+
-  speedRounds: number; // speed challenge at 90%+
-  vocabWords: number;
-  completionCorrect: number;
+  goodRounds: number; // finished at 90%+
+  accurateRounds: number; // finished at 95%+
+  dailyRounds: number;
   writings: number;
-  dailyDone: boolean;
   activeDays: number;
 };
 
-export const emptySummary: ActivitySummary = {
-  goodRounds: 0,
-  accurateRounds: 0,
-  speedRounds: 0,
-  vocabWords: 0,
-  completionCorrect: 0,
-  writings: 0,
-  dailyDone: false,
-  activeDays: 0,
-};
+export const emptySummary: ActivitySummary = { goodRounds: 0, accurateRounds: 0, dailyRounds: 0, writings: 0, activeDays: 0 };
 
 export type Goal = {
   id: string;
@@ -110,19 +92,16 @@ export const MISSION_XP = 15;
 export const WEEKLY_XP = 100;
 
 // One mission always asks for accuracy. The other two change every day.
-const accuracyMission: Goal = { id: "accurate-round", title: "Finish a round with 95%+ accuracy", target: 1, xp: MISSION_XP, progress: (s) => s.accurateRounds };
+const accuracyMission: Goal = { id: "accurate-round", title: "Type a passage with 95%+ accuracy", target: 1, xp: MISSION_XP, progress: (s) => s.accurateRounds };
 const missionPool: Goal[] = [
-  { id: "two-rounds", title: "Finish 2 typing rounds at 90%+ accuracy", target: 2, xp: MISSION_XP, progress: (s) => s.goodRounds },
-  { id: "vocab-10", title: "Type 10 words in Vocabulary Challenge", target: 10, xp: MISSION_XP, progress: (s) => s.vocabWords },
-  { id: "complete-5", title: "Get 5 sentences right in Sentence Completion", target: 5, xp: MISSION_XP, progress: (s) => s.completionCorrect },
-  { id: "write-1", title: "Submit a writing task for AI review", target: 1, xp: MISSION_XP, progress: (s) => s.writings },
-  { id: "daily", title: "Finish today's Daily Challenge", target: 1, xp: MISSION_XP, progress: (s) => (s.dailyDone ? 1 : 0) },
-  { id: "speed-run", title: "Do a Speed Challenge at 90%+ accuracy", target: 1, xp: MISSION_XP, progress: (s) => s.speedRounds },
+  { id: "two-rounds", title: "Type 2 passages at 90%+ accuracy", target: 2, xp: MISSION_XP, progress: (s) => s.goodRounds },
+  { id: "daily", title: "Finish a Daily Challenge", target: 1, xp: MISSION_XP, progress: (s) => s.dailyRounds },
+  { id: "write-1", title: "Write your own version once", target: 1, xp: MISSION_XP, progress: (s) => s.writings },
 ];
 
 /** Today's 3 missions. Everyone gets the same ones on the same day. */
 export function dailyMissions(key: string): Goal[] {
-  const random = seededRandom(daySeed(key));
+  const random = seededRandom(hashString(key));
   const pool = [...missionPool];
   const picked: Goal[] = [accuracyMission];
   while (picked.length < 3 && pool.length) picked.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
@@ -130,15 +109,15 @@ export function dailyMissions(key: string): Goal[] {
 }
 
 const weeklyPool: Goal[] = [
-  { id: "week-rounds", title: "Finish 8 typing rounds at 90%+ accuracy", target: 8, xp: WEEKLY_XP, progress: (s) => s.goodRounds },
-  { id: "week-writing", title: "Submit 3 writing tasks", target: 3, xp: WEEKLY_XP, progress: (s) => s.writings },
+  { id: "week-rounds", title: "Type 8 passages at 90%+ accuracy", target: 8, xp: WEEKLY_XP, progress: (s) => s.goodRounds },
+  { id: "week-writing", title: "Write your own version 3 times", target: 3, xp: WEEKLY_XP, progress: (s) => s.writings },
   { id: "week-days", title: "Practise on 4 different days", target: 4, xp: WEEKLY_XP, progress: (s) => s.activeDays },
-  { id: "week-vocab", title: "Type 40 words in Vocabulary Challenge", target: 40, xp: WEEKLY_XP, progress: (s) => s.vocabWords },
+  { id: "week-daily", title: "Finish 4 Daily Challenges", target: 4, xp: WEEKLY_XP, progress: (s) => s.dailyRounds },
 ];
 
 /** This week's challenge (one per week). */
 export function weeklyChallenge(week: string): Goal {
-  return weeklyPool[daySeed(week) % weeklyPool.length];
+  return weeklyPool[hashString(week) % weeklyPool.length];
 }
 
 /** New streak after practising on `today`. */

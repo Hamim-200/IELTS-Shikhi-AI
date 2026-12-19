@@ -16,8 +16,8 @@ export type Game = {
   benefit: string;
   /** Shown on the game's own page until the game is built. */
   soonMessage: string;
-  /** Set when the game is live: where logged-in students play it (inside the dashboard). */
-  playHref?: string;
+  /** Set when the game is live. The game has its own folder at app/games/<slug>. */
+  live?: boolean;
 };
 
 export const gamesPage = {
@@ -40,7 +40,7 @@ export const games: Game[] = [
     benefit: "Faster, cleaner typing for timed Writing and the computer-delivered IELTS.",
     soonMessage:
       "Soon you can type English sentences here and see your speed and accuracy. For now, you can look at the other games.",
-    playHref: "/dashboard/games",
+    live: true,
   },
   {
     id: "word-guess",
@@ -70,25 +70,6 @@ export const games: Game[] = [
       "Soon you can build English sentences from mixed-up words here. For now, you can look at the other games.",
   },
 ];
-
-/** The page for a live game when the visitor isn't logged in (or not approved yet). */
-export const typingIntro = {
-  eyebrow: "Typing game",
-  title: "Read, type, learn and write",
-  description:
-    "Type real English paragraphs, learn the words in English and Bangla, then write your own version and get AI feedback.",
-  points: [
-    "7 modes: Read & Type, Daily Challenge, Vocabulary, Speed, Sentence Completion, Write Your Own, Mixed",
-    "See your speed, accuracy and the exact words you mistyped",
-    "Earn XP, badges and streaks. Careful typing earns more than fast typing",
-    "New exercises from our teachers, opened one by one",
-  ],
-  loggedOut: "Log in or create a free account to play. Your progress is saved to your dashboard.",
-  pending: "Your account is waiting for admin approval. The game opens as soon as you're approved.",
-  login: "Log in to play",
-  register: "Create an account",
-  dashboard: "Go to dashboard",
-};
 
 /** Finds a game by the slug in the web address. */
 export function getGame(slug: string) {

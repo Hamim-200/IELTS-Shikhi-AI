@@ -1,7 +1,6 @@
-import type { GameMode, TypingExercise } from "@/lib/games/typing/types";
+import type { TypingExercise } from "@/lib/games/typing/types";
 
-// The student path: exercises open one by one. The next one opens when the one before
-// is finished with enough accuracy (see UNLOCK_ACCURACY).
+// Read & Type opens passages one by one: finish one and the next opens.
 
 export type PathState = "done" | "open" | "locked";
 
@@ -17,14 +16,14 @@ export function buildPath<T extends Pick<TypingExercise, "id">>(exercises: T[], 
   });
 }
 
-/** Exercises the student may use in the other modes: everything finished plus the current one. */
-export function unlockedExercises<T extends Pick<TypingExercise, "id">>(exercises: T[], finished: string[]) {
-  return buildPath(exercises, finished)
-    .filter((item) => item.state !== "locked")
-    .map((item) => item.exercise);
+/** The passage the student should type next (the first one not finished), or the last one. */
+export function currentPassage<T extends Pick<TypingExercise, "id">>(exercises: T[], finished: string[]) {
+  return buildPath(exercises, finished).find((item) => item.state === "open")?.exercise ?? exercises.at(-1);
 }
 
-/** The page for a game mode, for example /dashboard/games/typing/vocab?exercise=my-hometown */
-export function modeHref(mode: GameMode, slug?: string) {
-  return `/dashboard/games/typing/${mode}${slug ? `?exercise=${encodeURIComponent(slug)}` : ""}`;
+export const GAME_HOME = "/games/typing-speed-test";
+
+/** Web address of a game mode, for example /games/typing-speed-test/read-type?p=my-hometown */
+export function modeHref(mode: "read-type" | "daily" | "write", slug?: string) {
+  return `${GAME_HOME}/${mode}${slug ? `?p=${encodeURIComponent(slug)}` : ""}`;
 }

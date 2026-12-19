@@ -1,69 +1,28 @@
-// Shared types and fixed lists for the typing games (server and browser).
+// Shared types for the typing games (server and browser).
 
-export const TYPING_LEVELS = ["beginner", "elementary", "intermediate", "upper-intermediate", "advanced"] as const;
-export type TypingLevel = (typeof TYPING_LEVELS)[number];
-
-export const TYPING_CATEGORIES = [
-  "Everyday English",
-  "IELTS Speaking",
-  "IELTS Writing",
-  "Grammar in use",
-  "Vocabulary builder",
-] as const;
-export type TypingCategory = (typeof TYPING_CATEGORIES)[number];
-
-/** Game modes. Each one is a page at /dashboard/games/typing/<mode>. */
-export const GAME_MODES = ["read-type", "vocab", "speed", "complete", "write", "daily", "mixed"] as const;
+/** The 3 game modes. */
+export const GAME_MODES = ["read-type", "daily", "write"] as const;
 export type GameMode = (typeof GAME_MODES)[number];
 
-export type VocabItem = {
+/** An important word with its Bangla meaning. */
+export type KeyWord = {
   word: string;
-  meaningEn: string;
-  /** Optional Bangla meaning. */
-  meaningBn?: string;
-  example?: string;
+  meaningBn: string;
 };
 
-export type Expression = {
-  phrase: string;
-  meaningEn?: string;
-  meaningBn?: string;
-};
-
-/** One sentence with a missing word or phrase, written as "___" in the sentence. */
-export type CompletionItem = {
-  sentence: string;
-  answer: string;
-  /** Other answers that are also right, for example "I'm" and "I am". */
-  alternatives?: string[];
-};
-
-export type WritingTask = {
-  prompt: string;
-  minWords: number;
-  hints: string[];
-};
-
-/** One exercise as the pages use it. Stored in the "typing_exercises" collection. */
+/** One passage uploaded by a teacher (or a demo). Stored in "typing_exercises". */
 export type TypingExercise = {
   id: string;
   slug: string;
   title: string;
-  category: TypingCategory;
-  subcategory: string;
-  level: TypingLevel;
-  /** The sample paragraph students read and type. */
+  /** The English paragraph students read and type. */
   passage: string;
-  estimatedMinutes: number;
-  vocabulary: VocabItem[];
-  expressions: Expression[];
-  grammarTips: string[];
-  objectives: string[];
-  instructions: string;
-  completions: CompletionItem[];
-  writingTask: WritingTask | null;
-  status: "draft" | "published";
-  /** Position in the student path. Demos are 1, 2, 3; new uploads go to the end. */
+  /** The Bangla meaning of the paragraph (optional). */
+  passageBn: string;
+  keyWords: KeyWord[];
+  /** Questions that help students write their own version (optional). */
+  questions: string[];
+  /** Position in Read & Type. Demos are 1, 2, 3; new uploads go to the end. */
   order: number;
   isDemo: boolean;
   createdBy: { id: string; name: string } | null;
@@ -77,13 +36,12 @@ export type TypingRoundInput = {
   durationMs: number;
   keystrokes: number;
   errorKeystrokes: number;
-  /** Word positions (in the target text) that had at least one wrong key, even if fixed later. */
+  /** Word positions that had a wrong key, one entry per wrong key (fixed or not). */
   troubleWords: number[];
 };
 
 export type TypingStats = {
   wpm: number;
-  rawWpm: number;
   accuracy: number;
   durationMs: number;
   correctChars: number;
@@ -103,6 +61,4 @@ export type RoundReward = {
   newBadges: string[];
   level: number;
   leveledUp: boolean;
-  unlockedNext: boolean;
-  personalBest: boolean;
 };

@@ -2,7 +2,6 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { db } from "@/lib/db/mongodb";
 import {
-  BADGES,
   dailyMissions,
   emptyCounts,
   emptySummary,
@@ -14,14 +13,14 @@ import {
   type Goal,
   type ProgressCounts,
 } from "@/lib/games/typing/rewards";
-import { levelFromXp, levelProgress, UNLOCK_ACCURACY } from "@/lib/games/typing/scoring";
+import { levelFromXp, levelProgress } from "@/lib/games/typing/scoring";
 import { dayKey, weekKey } from "@/lib/games/typing/text";
 import type { GameMode, RoundReward, TypingStats, XpLine } from "@/lib/games/typing/types";
 import type { WritingReview } from "@/lib/ai/writing-review";
 
-// Student progress for the games: XP, streaks, badges, missions, activity log and writing.
+// Student progress for the typing game: XP, streaks, badges, missions, results and writing.
 // Collections: "typing_progress" (one per student), "game_activity" (one per round or bonus),
-// "writing_submissions" (each writing task with its AI review).
+// "writing_submissions" (each writing with its AI review).
 
 type ProgressDoc = {
   _id: string; // the user's id
@@ -29,25 +28,23 @@ type ProgressDoc = {
   counts: ProgressCounts;
   lastActiveDay: string | null;
   badges: { id: string; at: Date }[];
-  /** Exercises finished at UNLOCK_ACCURACY or more. They unlock the next one. */
+  /** Passages finished in Read & Type. Finishing one opens the next. */
   finished: string[];
-  bests: Record<string, { wpm: number; accuracy: number }>;
   goalsDone: { day: string; ids: string[]; week: string; weekly: boolean };
   updatedAt: Date;
 };
 
-export type ActivityKind = "typing" | "completion" | "writing" | "bonus";
+export type ActivityKind = "typing" | "writing" | "bonus";
 
 type ActivityDoc = {
   userId: string;
   exerciseId: string | null;
+  exerciseTitle: string | null;
   mode: GameMode | null;
   kind: ActivityKind;
   completed: boolean;
   accuracy: number | null;
   wpm: number | null;
-  vocabWords: number;
-  correct: number;
   xp: number;
   lines: XpLine[];
   stats?: TypingStats;
@@ -89,7 +86,6 @@ function blankProgress(userId: string): ProgressDoc {
     lastActiveDay: null,
     badges: [],
     finished: [],
-    bests: {},
     goalsDone: { day: "", ids: [], week: "", weekly: false },
     updatedAt: new Date(),
   };
@@ -98,7 +94,10 @@ function blankProgress(userId: string): ProgressDoc {
 async function loadProgress(userId: string): Promise<ProgressDoc> {
   const doc = await progressCol().findOne({ _id: userId });
   if (!doc) return blankProgress(userId);
-  return { ...blankProgress(userId), ...doc, counts: { ...emptyCounts, ...doc.counts } };
+  // Old records (first version) may miss some totals; fill them with 0.
+  const counts = { ...emptyCounts, ...doc.counts } as ProgressCounts;
+  counts.modesTried = (counts.modesTried ?? []).filter((mode) => ["read-type", "daily", "write"].includes(mode));
+  return { ...blankProgress(userId), ...doc, counts };
 }
 
 export type GoalView = { id: string; title: string; target: number; value: number; xp: number; done: boolean };
@@ -110,7 +109,6 @@ export type ProgressView = {
   counts: ProgressCounts;
   badges: { id: string; at: Date }[];
   finished: string[];
-  bests: ProgressDoc["bests"];
   missions: GoalView[];
   weekly: GoalView;
   weekXp: number;
@@ -123,14 +121,11 @@ function summarize(entries: ActivityDoc[]): ActivitySummary {
     if (entry.kind === "bonus") continue;
     days.add(entry.day);
     const accuracy = entry.accuracy ?? 0;
-    if (entry.kind === "typing" && (entry.completed || entry.mode === "speed")) {
+    if (entry.kind === "typing" && entry.completed) {
       if (accuracy >= 90) summary.goodRounds++;
       if (accuracy >= 95) summary.accurateRounds++;
-      if (entry.mode === "speed" && accuracy >= 90) summary.speedRounds++;
-      if (entry.mode === "daily" && accuracy >= UNLOCK_ACCURACY) summary.dailyDone = true;
+      if (entry.mode === "daily") summary.dailyRounds++;
     }
-    summary.vocabWords += entry.vocabWords;
-    if (entry.kind === "completion") summary.completionCorrect += entry.correct;
     if (entry.kind === "writing") summary.writings++;
   }
   summary.activeDays = days.size;
@@ -142,7 +137,7 @@ function goalView(goal: Goal, summary: ActivitySummary, doneIds: string[]): Goal
   return { id: goal.id, title: goal.title, target: goal.target, value, xp: goal.xp, done: doneIds.includes(goal.id) || value >= goal.target };
 }
 
-/** Everything the games hub and the Rewards page show. */
+/** Everything the game page, the dashboard and the Rewards page show. */
 export async function getProgressView(userId: string): Promise<ProgressView> {
   await ensureIndexes();
   const today = dayKey();
@@ -153,6 +148,7 @@ export async function getProgressView(userId: string): Promise<ProgressView> {
   ]);
   const todayEntries = weekEntries.filter((entry) => entry.day === today);
   const goals = progress.goalsDone;
+  const weekly = weeklyChallenge(week);
   return {
     xp: progress.xp,
     level: levelProgress(progress.xp),
@@ -160,27 +156,32 @@ export async function getProgressView(userId: string): Promise<ProgressView> {
     counts: progress.counts,
     badges: progress.badges,
     finished: progress.finished,
-    bests: progress.bests,
     missions: dailyMissions(today).map((goal) => goalView(goal, summarize(todayEntries), goals.day === today ? goals.ids : [])),
-    weekly: goalView(weeklyChallenge(week), summarize(weekEntries), goals.week === week && goals.weekly ? [weeklyChallenge(week).id] : []),
+    weekly: goalView(weekly, summarize(weekEntries), goals.week === week && goals.weekly ? [weekly.id] : []),
     weekXp: weekEntries.reduce((sum, entry) => sum + entry.xp, 0),
   };
 }
 
 type NewActivity = Omit<ActivityDoc, "userId" | "day" | "week" | "createdAt">;
 
+export type BuildContext = {
+  progress: ProgressDoc;
+  today: string;
+  /** XP-earning rounds today for this passage, mode and kind. */
+  roundsToday: (exerciseId: string, mode: GameMode, kind: ActivityKind) => number;
+  dailyDoneToday: boolean;
+};
+
 type RecordOptions = {
   userId: string;
   /** Builds the activity once the current progress is known (XP depends on it). */
-  build: (ctx: { progress: ProgressDoc; today: string; roundsToday: (exerciseId: string, mode: GameMode | null, kind: ActivityKind) => number; dailyDoneToday: boolean }) => NewActivity;
+  build: (ctx: BuildContext) => NewActivity;
   /** Updates the running totals for this activity. */
   updateCounts: (counts: ProgressCounts, activity: NewActivity, progress: ProgressDoc) => void;
-  /** True when finishing this round can open the next exercise in the path. */
-  unlocks?: boolean;
 };
 
-/** Saves one activity, then awards streak, missions, weekly challenge and badges. */
-async function recordActivity({ userId, build, updateCounts, unlocks = false }: RecordOptions): Promise<RoundReward> {
+/** Saves one round or writing, then awards streak, missions, weekly challenge and badges. */
+export async function recordActivity({ userId, build, updateCounts }: RecordOptions): Promise<RoundReward> {
   await ensureIndexes();
   const now = new Date();
   const today = dayKey(now);
@@ -190,19 +191,17 @@ async function recordActivity({ userId, build, updateCounts, unlocks = false }: 
     activityCol().find({ userId, week }).limit(1000).toArray(),
   ]);
   const todayEntries = weekEntries.filter((entry) => entry.day === today);
-  const roundsToday = (exerciseId: string, mode: GameMode | null, kind: ActivityKind) =>
+  const roundsToday = (exerciseId: string, mode: GameMode, kind: ActivityKind) =>
     todayEntries.filter((entry) => entry.exerciseId === exerciseId && entry.mode === mode && entry.kind === kind && entry.xp > 0).length;
-  const dailyDoneToday = summarize(todayEntries).dailyDone;
+  const dailyDoneToday = summarize(todayEntries).dailyRounds > 0;
 
   const activity = build({ progress, today, roundsToday, dailyDoneToday });
   const entry: ActivityDoc = { ...activity, userId, day: today, week, createdAt: now };
 
-  // Streak: a day counts when the student finishes something with care.
+  // Streak: a day counts when the student finishes a passage at 80%+ or writes something.
   const counts: ProgressCounts = { ...progress.counts, modesTried: [...progress.counts.modesTried] };
   const countsForStreak =
-    (activity.kind === "typing" && (activity.completed || activity.mode === "speed") && (activity.accuracy ?? 0) >= 80) ||
-    (activity.kind === "completion" && activity.correct > 0) ||
-    activity.kind === "writing";
+    (activity.kind === "typing" && activity.completed && (activity.accuracy ?? 0) >= 80) || activity.kind === "writing";
   let lastActiveDay = progress.lastActiveDay;
   if (countsForStreak) {
     counts.streak = nextStreak(progress.lastActiveDay, visibleStreak(progress.lastActiveDay, counts.streak, today), today);
@@ -210,7 +209,14 @@ async function recordActivity({ userId, build, updateCounts, unlocks = false }: 
     lastActiveDay = today;
   }
   if (activity.mode && !counts.modesTried.includes(activity.mode)) counts.modesTried.push(activity.mode);
+
+  // Read & Type: finishing a passage opens the next one.
+  const finished = [...progress.finished];
+  if (activity.kind === "typing" && activity.mode === "read-type" && activity.completed && activity.exerciseId && !finished.includes(activity.exerciseId)) {
+    finished.push(activity.exerciseId);
+  }
   updateCounts(counts, activity, progress);
+  counts.passagesFinished = finished.length;
 
   // Missions and the weekly challenge, checked with this activity included.
   const bonusLines: XpLine[] = [];
@@ -234,44 +240,15 @@ async function recordActivity({ userId, build, updateCounts, unlocks = false }: 
   const totalXp = progress.xp + activity.xp + bonusXp;
   const earned = newBadges(counts, progress.badges.map((badge) => badge.id));
 
-  const finished = [...progress.finished];
-  const unlockedNext =
-    unlocks &&
-    activity.kind === "typing" &&
-    activity.exerciseId !== null &&
-    activity.completed &&
-    (activity.accuracy ?? 0) >= UNLOCK_ACCURACY &&
-    !finished.includes(activity.exerciseId);
-  if (unlockedNext && activity.exerciseId) finished.push(activity.exerciseId);
-
-  const bests = { ...progress.bests };
-  let personalBest = false;
-  if (activity.kind === "typing" && activity.exerciseId && activity.completed) {
-    const best = bests[activity.exerciseId];
-    if ((activity.accuracy ?? 0) >= 90 && (!best || (activity.wpm ?? 0) > best.wpm)) personalBest = Boolean(best);
-    bests[activity.exerciseId] = {
-      wpm: Math.max(best?.wpm ?? 0, (activity.accuracy ?? 0) >= 90 ? (activity.wpm ?? 0) : 0),
-      accuracy: Math.max(best?.accuracy ?? 0, activity.accuracy ?? 0),
-    };
-  }
-
   const inserts: ActivityDoc[] = [entry];
   if (bonusXp > 0) {
-    inserts.push({ userId, exerciseId: null, mode: null, kind: "bonus", completed: true, accuracy: null, wpm: null, vocabWords: 0, correct: 0, xp: bonusXp, lines: bonusLines, day: today, week, createdAt: now });
+    inserts.push({ userId, exerciseId: null, exerciseTitle: null, mode: null, kind: "bonus", completed: true, accuracy: null, wpm: null, xp: bonusXp, lines: bonusLines, day: today, week, createdAt: now });
   }
   await activityCol().insertMany(inserts);
   await progressCol().updateOne(
     { _id: userId },
     {
-      $set: {
-        xp: totalXp,
-        counts: { ...counts, exercisesFinished: finished.length },
-        lastActiveDay,
-        finished,
-        bests,
-        goalsDone,
-        updatedAt: now,
-      },
+      $set: { xp: totalXp, counts, lastActiveDay, finished, goalsDone, updatedAt: now },
       $push: { badges: { $each: earned.map((id) => ({ id, at: now })) } },
     },
     { upsert: true },
@@ -283,15 +260,10 @@ async function recordActivity({ userId, build, updateCounts, unlocks = false }: 
     newBadges: earned,
     level: levelFromXp(totalXp),
     leveledUp: levelFromXp(totalXp) > levelFromXp(progress.xp),
-    unlockedNext,
-    personalBest,
   };
 }
 
-export { recordActivity };
-export type { ProgressDoc };
-
-/** The last writing for an exercise, to know if a new one is a rewrite. */
+/** How many times the student wrote about this passage before (a new one is a rewrite). */
 export async function countWritings(userId: string, exerciseId: string) {
   return writingCol().countDocuments({ userId, exerciseId });
 }
@@ -306,26 +278,34 @@ export async function saveWriting(doc: Omit<WritingDoc, "createdAt">) {
   return result.insertedId.toHexString();
 }
 
-export async function latestWriting(userId: string, exerciseId: string) {
-  const doc = await writingCol().find({ userId, exerciseId }).sort({ createdAt: -1 }).limit(1).next();
-  return doc ? { text: doc.text, review: doc.review, wordCount: doc.wordCount, createdAt: doc.createdAt } : null;
-}
+export type RecentRound = {
+  exerciseId: string | null;
+  exerciseTitle: string | null;
+  mode: string | null;
+  kind: string;
+  wpm: number | null;
+  accuracy: number | null;
+  completed: boolean;
+  xp: number;
+  createdAt: Date;
+};
 
-export type RecentRound = { exerciseId: string | null; mode: GameMode | null; kind: ActivityKind; wpm: number | null; accuracy: number | null; xp: number; createdAt: Date };
-
-export async function recentActivity(userId: string, limit = 8): Promise<RecentRound[]> {
-  const docs = await activityCol()
-    .find({ userId, kind: { $ne: "bonus" } })
-    .project<RecentRound>({ _id: 0, exerciseId: 1, mode: 1, kind: 1, wpm: 1, accuracy: 1, xp: 1, createdAt: 1 })
+/** The latest rounds and writings (newest first). With `mode`, only that game mode. */
+export async function recentActivity(userId: string, limit = 10, mode?: GameMode): Promise<RecentRound[]> {
+  await ensureIndexes();
+  const filter: Record<string, unknown> = { userId, kind: { $in: ["typing", "writing"] } };
+  if (mode) filter.mode = mode;
+  return activityCol()
+    .find(filter)
+    .project<RecentRound>({ _id: 0, exerciseId: 1, exerciseTitle: 1, mode: 1, kind: 1, wpm: 1, accuracy: 1, completed: 1, xp: 1, createdAt: 1 })
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();
-  return docs;
 }
 
 export type LeaderRow = { rank: number; userId: string; name: string; image: string | null; xp: number };
 
-/** This week's top students by XP. XP already rewards accuracy, so careless speed doesn't win. Shows first names only. */
+/** This week's top students by XP. XP already rewards accuracy, so careless speed doesn't win. First names only. */
 export async function weeklyLeaderboard(limit = 10): Promise<LeaderRow[]> {
   await ensureIndexes();
   const rows = await activityCol()
@@ -351,5 +331,3 @@ export async function weeklyLeaderboard(limit = 10): Promise<LeaderRow[]> {
       return { rank: index + 1, userId: row._id, name: String(user.name ?? "Student").split(" ")[0], image: (user.image as string | null) ?? null, xp: row.xp };
     });
 }
-
-export { BADGES };

@@ -1,17 +1,16 @@
 import type { ReactNode } from "react";
-import { Award, Gauge, Sparkles, Target, Timer, TriangleAlert, Unlock } from "lucide-react";
+import { Award, Gauge, Sparkles, Target, Timer, TriangleAlert } from "lucide-react";
 import { badgeById } from "@/lib/games/typing/rewards";
-import type { RoundReward, TypingStats, VocabItem } from "@/lib/games/typing/types";
+import type { KeyWord, RoundReward, TypingStats } from "@/lib/games/typing/types";
 import { cn } from "@/lib/utils";
 
-// The "Learn" screen after a round: speed, accuracy, time, mistakes, XP and new badges.
+// Results after a round: speed, accuracy, time, mistakes, the words to practise, XP and new badges.
 
 type Props = {
   stats: TypingStats;
   reward: RoundReward;
-  /** Shows the meaning next to a mistyped word when it's in the vocabulary list. */
-  vocabulary?: VocabItem[];
-  showBangla?: boolean;
+  /** Shows the Bangla meaning next to a mistyped word when it's a key word. */
+  keyWords?: KeyWord[];
   children?: ReactNode;
 };
 
@@ -25,13 +24,13 @@ function feedback(stats: TypingStats) {
   if (stats.accuracy >= 98) return "Excellent! Almost no mistakes. Now try to type a little faster.";
   if (stats.accuracy >= 90) return "Great work. Look at the words below and type them once more in your head.";
   if (stats.accuracy >= 70) return "Well done for finishing. Slow down a little: careful typing earns more XP than fast typing.";
-  return "Keep going! Type slowly and look at each word. You need 70% accuracy to open the next exercise.";
+  return "Keep going! Type slowly and look at each word. Careful typing earns more XP.";
 }
 
-export function RoundResults({ stats, reward, vocabulary = [], showBangla = true, children }: Props) {
-  const meanings = new Map(vocabulary.map((item) => [item.word.toLowerCase(), item]));
+export function RoundResults({ stats, reward, keyWords = [], children }: Props) {
+  const meanings = new Map(keyWords.map((item) => [item.word.toLowerCase(), item]));
   const cards = [
-    { label: "Speed", value: `${stats.wpm}`, unit: "WPM", icon: Gauge, hint: `Raw ${stats.rawWpm} WPM` },
+    { label: "Speed", value: `${stats.wpm}`, unit: "WPM", icon: Gauge, hint: "Words per minute" },
     { label: "Accuracy", value: `${stats.accuracy}`, unit: "%", icon: Target, hint: stats.accuracy >= 90 ? "Very careful" : "Room to improve" },
     { label: "Time", value: seconds(stats.durationMs), unit: "", icon: Timer, hint: `${stats.correctChars}/${stats.totalChars} characters right` },
     { label: "Mistakes", value: `${stats.uncorrectedErrors + stats.correctedErrors}`, unit: "", icon: TriangleAlert, hint: `${stats.correctedErrors} fixed, ${stats.uncorrectedErrors} left` },
@@ -72,8 +71,7 @@ export function RoundResults({ stats, reward, vocabulary = [], showBangla = true
                       <span className="font-mono font-semibold text-foreground">{mistake.word}</span>
                       {meaning && (
                         <p className="text-xs text-muted-foreground">
-                          {meaning.meaningEn}
-                          {showBangla && meaning.meaningBn && <span> · {meaning.meaningBn}</span>}
+                          {meaning.meaningBn}
                         </p>
                       )}
                     </div>
@@ -106,8 +104,6 @@ export function RoundResults({ stats, reward, vocabulary = [], showBangla = true
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
             {reward.leveledUp && <Pill icon={<Sparkles className="size-3.5" />}>Level up! You&apos;re now level {reward.level}</Pill>}
-            {reward.unlockedNext && <Pill icon={<Unlock className="size-3.5" />}>Next exercise unlocked</Pill>}
-            {reward.personalBest && <Pill icon={<Gauge className="size-3.5" />}>New personal best</Pill>}
             {reward.newBadges.map((id) => (
               <Pill key={id} icon={<Award className="size-3.5" />}>
                 Badge: {badgeById(id)?.title ?? id}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight, Info } from "lucide-react";
 import { CompareTable } from "@/components/pricing/compare-table";
 import { PricingPlans } from "@/components/pricing/pricing-plans";
@@ -29,9 +30,28 @@ async function loadActiveUntil(): Promise<Partial<Record<PlanId, string>>> {
   }
 }
 
-// The navbar and footer come from app/layout.tsx.
-export default async function PricingPage({ searchParams }: { searchParams: Promise<{ checkout?: string }> }) {
+type SearchParams = Promise<{ checkout?: string }>;
+
+/** The plan cards. They read the address and the login, so they load inside <Suspense>. */
+async function PlansWithAccess({ searchParams }: { searchParams: SearchParams }) {
   const [{ checkout }, activeUntil] = await Promise.all([searchParams, loadActiveUntil()]);
+  return (
+    <>
+      {(checkout === "cancelled" || checkout === "failed") && (
+        <p role="status" className="mx-auto mb-6 flex max-w-xl items-center justify-center gap-2 rounded-xl border border-highlight/40 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+          <Info aria-hidden className="size-4 shrink-0" />
+          {checkout === "failed" ? pricingPage.failedNotice : pricingPage.cancelledNotice}
+        </p>
+      )}
+      <PricingPlans activeUntil={activeUntil} />
+    </>
+  );
+}
+
+// The navbar and footer come from app/layout.tsx.
+// The page itself is built ahead of time. Only the plan cards wait for the login check,
+// and until then they show without the "Active until" labels.
+export default function PricingPage({ searchParams }: { searchParams: SearchParams }) {
   const cta = pricingPage.cta;
 
   return (
@@ -63,13 +83,9 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
       {/* Cards overlap the dark header */}
       <section aria-label="Plans" className="relative -mt-28 pb-16 sm:pb-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          {(checkout === "cancelled" || checkout === "failed") && (
-            <p role="status" className="mx-auto mb-6 flex max-w-xl items-center justify-center gap-2 rounded-xl border border-highlight/40 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-              <Info aria-hidden className="size-4 shrink-0" />
-              {checkout === "failed" ? pricingPage.failedNotice : pricingPage.cancelledNotice}
-            </p>
-          )}
-          <PricingPlans activeUntil={activeUntil} />
+          <Suspense fallback={<PricingPlans activeUntil={{}} />}>
+            <PlansWithAccess searchParams={searchParams} />
+          </Suspense>
           <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-muted-foreground">{pricingPage.note}</p>
         </div>
       </section>

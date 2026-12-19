@@ -2,13 +2,18 @@ import "server-only";
 import { ObjectId, type WithId } from "mongodb";
 import { demoExercises } from "@/content/typing-demo-exercises";
 import { db } from "@/lib/db/mongodb";
-import type { TypingExercise } from "@/lib/games/typing/types";
+import type { KeyWord, TypingExercise } from "@/lib/games/typing/types";
 import type { ExerciseData } from "@/lib/validations/typing";
 
-// Typing exercises in MongoDB ("typing_exercises").
-// The 3 demo exercises are added once, the first time the games are opened.
+// Typing passages in MongoDB ("typing_exercises").
+// The 3 demo passages are added once, the first time the game is opened.
+// Teachers' uploads come after them, oldest first.
 
-type ExerciseDoc = Omit<TypingExercise, "id">;
+type ExerciseDoc = Omit<TypingExercise, "id"> & {
+  // Old fields from the first version. Read only, so old uploads still work.
+  vocabulary?: { word: string; meaningBn?: string }[];
+  writingTask?: { prompt?: string; questions?: string[] };
+};
 
 const exercises = () => db.collection<ExerciseDoc>("typing_exercises");
 
@@ -17,33 +22,47 @@ function toObjectId(id: string) {
 }
 
 function toExercise(doc: WithId<ExerciseDoc>): TypingExercise {
-  const { _id, ...rest } = doc;
-  return { ...rest, id: _id.toHexString() };
+  const keyWords: KeyWord[] =
+    doc.keyWords ??
+    (doc.vocabulary ?? []).filter((item) => item.meaningBn).map((item) => ({ word: item.word, meaningBn: item.meaningBn ?? "" }));
+  return {
+    id: doc._id.toHexString(),
+    slug: doc.slug,
+    title: doc.title,
+    passage: doc.passage,
+    passageBn: doc.passageBn ?? "",
+    keyWords,
+    questions: doc.questions ?? doc.writingTask?.questions ?? [],
+    order: doc.order ?? 0,
+    isDemo: Boolean(doc.isDemo),
+    createdBy: doc.createdBy ?? null,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+  };
 }
 
 let ready: Promise<void> | null = null;
 
-/** Creates the indexes and adds the demo exercises once. Runs at most once per server start. */
+/** Creates the indexes and adds the demo passages once. Runs at most once per server start. */
 export function ensureTypingSetup() {
   ready ??= (async () => {
     await Promise.all([
       exercises().createIndex({ slug: 1 }, { unique: true }),
-      exercises().createIndex({ status: 1, order: 1 }),
+      exercises().createIndex({ order: 1, createdAt: 1 }),
       exercises().createIndex({ "createdBy.id": 1, createdAt: -1 }),
     ]);
     // A flag, so demos a teacher or admin deleted on purpose don't come back.
     const meta = db.collection<{ _id: string; at: Date }>("app_meta");
-    const seeded = await meta.findOne({ _id: "typing-demos" });
-    if (seeded) return;
+    if (await meta.findOne({ _id: "typing-demos-v2" })) return;
     const now = new Date();
     for (const demo of demoExercises) {
       await exercises().updateOne(
         { slug: demo.slug },
-        { $setOnInsert: { ...demo, createdBy: null, createdAt: now, updatedAt: now } },
+        { $set: { ...demo, updatedAt: now }, $setOnInsert: { createdBy: null, createdAt: now } },
         { upsert: true },
       );
     }
-    await meta.updateOne({ _id: "typing-demos" }, { $set: { at: now } }, { upsert: true });
+    await meta.updateOne({ _id: "typing-demos-v2" }, { $set: { at: now } }, { upsert: true });
   })().catch((error) => {
     ready = null; // try again on the next request
     throw error;
@@ -51,10 +70,10 @@ export function ensureTypingSetup() {
   return ready;
 }
 
-/** Published exercises in path order (demos first, then uploads, oldest first). */
-export async function listPublishedExercises() {
+/** All passages students can play, in order (demos first, then uploads, oldest first). */
+export async function listPassages() {
   await ensureTypingSetup();
-  const docs = await exercises().find({ status: "published" }).sort({ order: 1, createdAt: 1 }).limit(500).toArray();
+  const docs = await exercises().find({}).sort({ order: 1, createdAt: 1 }).limit(500).toArray();
   return docs.map(toExercise);
 }
 
@@ -73,12 +92,6 @@ export async function getExercise(id: string) {
   return doc ? toExercise(doc) : null;
 }
 
-export async function getPublishedBySlug(slug: string) {
-  await ensureTypingSetup();
-  const doc = await exercises().findOne({ slug, status: "published" });
-  return doc ? toExercise(doc) : null;
-}
-
 function slugify(title: string) {
   const base = title
     .toLowerCase()
@@ -86,7 +99,7 @@ function slugify(title: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
-  return base || "exercise";
+  return base || "passage";
 }
 
 async function uniqueSlug(title: string) {
@@ -98,7 +111,7 @@ async function uniqueSlug(title: string) {
   return `${base}-${new ObjectId().toHexString().slice(-6)}`;
 }
 
-/** New uploads go to the end of the student path. */
+/** New uploads go to the end, so students meet them one by one after the demos. */
 export async function createExercise(data: ExerciseData, author: { id: string; name: string }) {
   await ensureTypingSetup();
   const last = await exercises().find({}, { projection: { order: 1 } }).sort({ order: -1 }).limit(1).next();
@@ -116,7 +129,7 @@ export async function createExercise(data: ExerciseData, author: { id: string; n
   return result.insertedId.toHexString();
 }
 
-/** Who may change an exercise: its teacher, or the admin. Demos: only the admin. */
+/** Who may change a passage: its teacher, or the admin. Demos: only the admin. */
 function ownerFilter(id: ObjectId, user: { id: string; role: string }) {
   return user.role === "admin" ? { _id: id } : { _id: id, "createdBy.id": user.id, isDemo: false };
 }
@@ -124,14 +137,10 @@ function ownerFilter(id: ObjectId, user: { id: string; role: string }) {
 export async function updateExercise(id: string, data: ExerciseData, user: { id: string; role: string }) {
   const _id = toObjectId(id);
   if (!_id) return false;
-  const result = await exercises().updateOne(ownerFilter(_id, user), { $set: { ...data, updatedAt: new Date() } });
-  return result.matchedCount === 1;
-}
-
-export async function setExerciseStatus(id: string, status: TypingExercise["status"], user: { id: string; role: string }) {
-  const _id = toObjectId(id);
-  if (!_id) return false;
-  const result = await exercises().updateOne(ownerFilter(_id, user), { $set: { status, updatedAt: new Date() } });
+  const result = await exercises().updateOne(ownerFilter(_id, user), {
+    $set: { ...data, updatedAt: new Date() },
+    $unset: { status: "", vocabulary: "", writingTask: "" },
+  });
   return result.matchedCount === 1;
 }
 

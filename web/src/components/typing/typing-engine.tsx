@@ -1,23 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Keyboard, Timer } from "lucide-react";
+import { Keyboard, Send, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { gamesCopy } from "@/content/typing-games";
 import { wordIndexAt } from "@/lib/games/typing/text";
 import type { TypingRoundInput } from "@/lib/games/typing/types";
 import { cn } from "@/lib/utils";
 
-// The typing box used by every typing mode.
+// The typing box used by Read & Type and the Daily Challenge.
 // Green = right, red = wrong, grey = still to type. Backspace works. Paste is off.
-// The clock starts at the first key. The round ends at the last character or when time runs out.
+// The clock starts at the first key. The round ends at the last character, or when the student presses Submit.
 
 type Props = {
   target: string;
-  /** Speed Challenge: stop after this many seconds. */
-  timeLimitSec?: number;
-  /** Tells the parent which word the student is on (Vocabulary Challenge shows its meaning). */
-  onWordChange?: (wordIndex: number) => void;
   onFinish: (round: TypingRoundInput) => void;
   /** Stop accepting keys, for example while the round is being saved. */
   disabled?: boolean;
@@ -28,7 +24,7 @@ function formatTime(ms: number) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export function TypingEngine({ target, timeLimitSec, onWordChange, onFinish, disabled }: Props) {
+export function TypingEngine({ target, onFinish, disabled }: Props) {
   const [typed, setTyped] = useState("");
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(0);
@@ -56,7 +52,6 @@ export function TypingEngine({ target, timeLimitSec, onWordChange, onFinish, dis
   }, [target]);
 
   const elapsed = startedAt ? now - startedAt : 0;
-  const limitMs = timeLimitSec ? timeLimitSec * 1000 : null;
 
   function finish(finalTyped: string, durationMs: number) {
     if (finishedRef.current) return;
@@ -71,21 +66,12 @@ export function TypingEngine({ target, timeLimitSec, onWordChange, onFinish, dis
     });
   }
 
-  // Clock: ticks while the round runs, and ends a timed round.
+  // Clock: ticks while the round runs.
   useEffect(() => {
     if (!startedAt || finished) return;
-    const id = window.setInterval(() => {
-      const time = Date.now();
-      setNow(time);
-      if (limitMs && time - startedAt >= limitMs) {
-        window.clearInterval(id);
-        finish(inputRef.current?.value ?? "", limitMs);
-      }
-    }, 200);
+    const id = window.setInterval(() => setNow(Date.now()), 200);
     return () => window.clearInterval(id);
-    // finish only uses refs, so it is safe to leave out
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startedAt, finished, limitMs]);
+  }, [startedAt, finished]);
 
   // Keep the caret in view in long texts.
   useEffect(() => {
@@ -115,7 +101,6 @@ export function TypingEngine({ target, timeLimitSec, onWordChange, onFinish, dis
       setCounters({ keystrokes, errors });
     }
     setTyped(value);
-    onWordChange?.(wordIndexAt(target, value.length));
 
     if (value.length === target.length) finish(value, time - (startedAt ?? time));
   }
@@ -129,7 +114,7 @@ export function TypingEngine({ target, timeLimitSec, onWordChange, onFinish, dis
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Stat label={limitMs ? "Time left" : "Time"} value={formatTime(limitMs ? limitMs - elapsed : elapsed)} icon />
+        <Stat label="Time" value={formatTime(elapsed)} icon />
         <Stat label="Speed" value={`${wpm} WPM`} />
         <Stat label="Accuracy" value={`${accuracy}%`} tone={accuracy >= 95 ? "good" : accuracy >= 80 ? "ok" : "bad"} />
         <Stat label="Mistakes" value={String(counters.errors)} />
@@ -201,6 +186,18 @@ export function TypingEngine({ target, timeLimitSec, onWordChange, onFinish, dis
           spellCheck={false}
           className="absolute inset-0 h-full w-full resize-none opacity-0"
         />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">Type the passage exactly. It is submitted when you reach the end.</p>
+        <button
+          type="button"
+          onClick={() => finish(typed, Date.now() - (startedAt ?? Date.now()))}
+          disabled={!typed.length || finished || disabled}
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+        >
+          <Send aria-hidden="true" className="size-4" />
+          Submit now
+        </button>
       </div>
       <p className="sr-only" aria-live="polite">
         {finished ? "Round finished." : ""}

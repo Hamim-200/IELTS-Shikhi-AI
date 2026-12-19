@@ -56,7 +56,7 @@ export function GameCard({ game }: { game: Game }) {
 
       {/* Top row: status tag and arrow */}
       <div className="absolute inset-x-7 top-7 flex items-center justify-between sm:inset-x-9 sm:top-9">
-        {game.playHref ? (
+        {game.live ? (
           <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white shadow-soft">{gamesPage.liveLabel}</span>
         ) : (
           <span className="rounded-full border border-navy/10 bg-white/70 px-3 py-1 text-xs font-semibold text-navy/70 backdrop-blur-sm">

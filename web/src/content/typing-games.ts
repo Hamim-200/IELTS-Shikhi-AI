@@ -1,101 +1,61 @@
-import type { GameMode, TypingLevel } from "@/lib/games/typing/types";
+import type { GameMode } from "@/lib/games/typing/types";
 
-// All wording for the typing games: mode cards, rules, level names and the learning cycle.
+// All wording for the typing game (/games/typing-speed-test).
 
-/** Speed Challenge length in seconds (the server uses the same number). */
-export const SPEED_SECONDS = 60;
-
-export type ModeInfo = {
-  id: GameMode;
-  title: string;
-  short: string;
-  rules: string[];
-  /** Needs an exercise picked from the path (Daily and Mixed choose their own text). */
-  needsExercise: boolean;
-};
+export type ModeInfo = { id: GameMode; title: string; short: string; steps: string[] };
 
 export const gameModes: Record<GameMode, ModeInfo> = {
   "read-type": {
     id: "read-type",
     title: "Read & Type",
-    short: "Read a meaningful paragraph, learn its words, type it, then write your own.",
-    rules: [
-      "Read the sample and the vocabulary first.",
-      "Type the paragraph exactly, with the same capitals and punctuation.",
-      "Finish with 70% accuracy or more to open the next exercise.",
-    ],
-    needsExercise: true,
-  },
-  vocab: {
-    id: "vocab",
-    title: "Vocabulary Challenge",
-    short: "Type each new word while its English and Bangla meaning is on screen.",
-    rules: ["The meaning of the current word is shown above the box.", "Every word typed fully right counts for missions and badges."],
-    needsExercise: true,
-  },
-  speed: {
-    id: "speed",
-    title: "Speed Challenge",
-    short: `Type as much as you can in ${SPEED_SECONDS} seconds. Accuracy still decides your XP.`,
-    rules: [`The clock starts at your first key and stops after ${SPEED_SECONDS} seconds.`, "Below 80% accuracy you earn very little XP."],
-    needsExercise: true,
-  },
-  complete: {
-    id: "complete",
-    title: "Sentence Completion",
-    short: "Fill the missing word in sentences from the lesson.",
-    rules: ["Type the missing word for each sentence.", "Capital letters and a final full stop don't matter."],
-    needsExercise: true,
-  },
-  write: {
-    id: "write",
-    title: "Write Your Own",
-    short: "Read a sample, then write your own version and get an AI review.",
-    rules: ["Reach the minimum number of words.", "Use words from the vocabulary list.", "Rewrite after the review for bonus XP."],
-    needsExercise: true,
+    short: "Read a passage with its key words in Bangla, then type it. Passages open one by one.",
+    steps: ["Read", "Type", "See your results"],
   },
   daily: {
     id: "daily",
     title: "Daily Challenge",
-    short: "A new exercise every day, the same for everyone. Double XP the first time.",
-    rules: ["Changes at midnight (Bangladesh time).", "Double XP for your first good round today."],
-    needsExercise: false,
+    short: "A random passage to type. See how your speed improves over time.",
+    steps: ["Type", "See your improvement"],
   },
-  mixed: {
-    id: "mixed",
-    title: "Mixed Practice",
-    short: "Random words, sentences and a short paragraph from exercises you've opened.",
-    rules: ["A new mix every time.", "Good for revision before moving on."],
-    needsExercise: false,
+  write: {
+    id: "write",
+    title: "Write Your Own",
+    short: "Read a passage, then write your own version and get AI feedback.",
+    steps: ["Read", "Write", "AI review"],
   },
 };
 
-export const modeOrder: GameMode[] = ["read-type", "daily", "vocab", "speed", "complete", "write", "mixed"];
+export const modeOrder: GameMode[] = ["read-type", "daily", "write"];
 
-export const levelLabels: Record<TypingLevel, { label: string; cefr: string }> = {
-  beginner: { label: "Beginner", cefr: "A1" },
-  elementary: { label: "Elementary", cefr: "A2" },
-  intermediate: { label: "Intermediate", cefr: "B1" },
-  "upper-intermediate": { label: "Upper-intermediate", cefr: "B2" },
-  advanced: { label: "Advanced", cefr: "C1" },
-};
-
-/** READ → UNDERSTAND → TYPE → LEARN → CREATE */
-export const cycleSteps = [
-  { id: "read", label: "Read" },
-  { id: "understand", label: "Understand" },
-  { id: "type", label: "Type" },
-  { id: "learn", label: "Learn" },
-  { id: "create", label: "Create" },
-] as const;
+/** Shown in Write Your Own when the teacher added no questions. */
+export const defaultQuestions = [
+  "Who or what is your writing about?",
+  "Where and when does it happen?",
+  "What do you like about it, and why?",
+  "Can you give one example from your own life?",
+  "How do you feel about it?",
+];
 
 export const gamesCopy = {
-  hubTitle: "Typing games",
-  hubText: "Read, understand, type, learn and create. Accuracy and steady practice earn the most XP.",
-  pathTitle: "Your exercise path",
-  pathText: "Exercises open one by one. Finish one with 70% accuracy or more to open the next.",
-  emptyPath: "No exercises yet. Your teacher's uploads will appear here.",
-  lockedHint: "Finish the exercise before this one to open it.",
+  title: "Typing Speed Test",
+  tagline: "Read, type and write real English. Learn new words with their Bangla meanings.",
+  back: { label: "Back to the game", href: "/games/typing-speed-test" },
+  allGames: { label: "All games", href: "/games" },
+  login: {
+    title: "Log in to play",
+    text: "Your speed, results and XP are saved to your account, so you need to log in first. It's free.",
+    pending: "Your account is waiting for admin approval. You can play as soon as you're approved.",
+    button: "Log in",
+    register: "Create an account",
+  },
+  empty: "No passages yet. Your teacher's passages will appear here.",
+  keyWords: "Key words",
+  showBangla: "Show Bangla meaning",
+  hideBangla: "Hide Bangla meaning",
+  startTyping: "I've read it, start typing",
+  startWriting: "I've read it, start writing",
+  hint: "Show the passage as a hint",
+  hintNote: "Hint: the passage hides again when you start typing.",
   noAi: "AI review isn't switched on yet. Your writing is saved, and your teacher can read it.",
   aiFailed: "The AI couldn't review this right now. Your writing is saved. Try again in a minute.",
   aiNote: "AI feedback can make mistakes. Practice scores are not IELTS band scores.",

@@ -8,7 +8,7 @@ import { getExercise } from "@/lib/db/typing-exercises";
 import { requireContentManager } from "@/lib/games/access";
 import { toFormValues } from "@/lib/validations/typing";
 
-export const metadata: Metadata = { title: "Edit typing exercise", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Edit typing passage", robots: { index: false, follow: false } };
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -31,7 +31,7 @@ export default function EditExercisePage(props: Props) {
     <div className="mx-auto max-w-4xl space-y-6">
       <Link href="/dashboard/typing-content" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Typing content
+        Typing passages
       </Link>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
         <EditExercise {...props} />

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Flame, Sparkles, Trophy } from "lucide-react";
 import type { ProgressView } from "@/lib/db/typing-progress";
 
-// Level, XP bar, streak and today's missions. Shown on the games hub.
+// Level, XP bar, streak and today's missions. Shown in the dashboard (Games and Rewards).
 
-export function ProgressSummary({ progress }: { progress: ProgressView }) {
+export function LevelCard({ progress }: { progress: ProgressView }) {
   const missionsDone = progress.missions.filter((mission) => mission.done).length;
   return (
     <section className="relative overflow-hidden rounded-3xl bg-navy p-6 text-white shadow-card sm:p-8">
@@ -28,7 +28,9 @@ export function ProgressSummary({ progress }: { progress: ProgressView }) {
             <Flame aria-hidden="true" className="size-6" />
           </span>
           <div>
-            <p className="font-heading text-2xl font-extrabold tabular-nums">{progress.streak} {progress.streak === 1 ? "day" : "days"}</p>
+            <p className="font-heading text-2xl font-extrabold tabular-nums">
+              {progress.streak} {progress.streak === 1 ? "day" : "days"}
+            </p>
             <p className="text-sm text-white/70">Daily streak</p>
           </div>
         </div>
@@ -37,10 +39,12 @@ export function ProgressSummary({ progress }: { progress: ProgressView }) {
             <Trophy aria-hidden="true" className="size-6" />
           </span>
           <div>
-            <p className="font-heading text-2xl font-extrabold tabular-nums">{missionsDone}/{progress.missions.length}</p>
+            <p className="font-heading text-2xl font-extrabold tabular-nums">
+              {missionsDone}/{progress.missions.length}
+            </p>
             <p className="inline-flex items-center gap-1 text-sm text-white/70">
               <Sparkles aria-hidden="true" className="size-3.5" />
-              Missions today · see rewards
+              Missions today · rewards
             </p>
           </div>
         </Link>

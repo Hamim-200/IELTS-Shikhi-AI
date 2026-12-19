@@ -1,8 +1,7 @@
 import type { TypingExercise } from "@/lib/games/typing/types";
 
-// The 3 demo exercises. They are saved to MongoDB once, the first time anyone opens the games
-// (see lib/db/typing-exercises.ts). After that, teachers' uploads appear after them in the path.
-// Editing this file later does NOT change exercises already in the database.
+// The 3 demo passages. They are saved to MongoDB automatically the first time the games open
+// (see lib/db/typing-exercises.ts). Teachers' uploads come after them.
 
 export type DemoExercise = Omit<TypingExercise, "id" | "createdBy" | "createdAt" | "updatedAt">;
 
@@ -10,154 +9,77 @@ export const demoExercises: DemoExercise[] = [
   {
     slug: "introducing-yourself",
     title: "Introducing Yourself",
-    category: "Everyday English",
-    subcategory: "About me",
-    level: "beginner",
     order: 1,
     isDemo: true,
-    status: "published",
-    estimatedMinutes: 6,
     passage:
       "Hello, my name is Rafi Ahmed. I am nineteen years old and I am from Dhaka, the capital of Bangladesh. I am a first-year student at a university, where I study business. I live with my parents and my younger sister. In my free time, I enjoy reading novels and playing cricket with my friends. I am learning English because I want to study abroad in the future. I also want to feel confident when I speak with people from other countries. Nice to meet you!",
-    instructions:
-      "Read the introduction first. Then type it exactly as you see it, with the same capital letters and punctuation. Accuracy matters more than speed, so slow down if you make mistakes.",
-    objectives: [
-      "Introduce yourself with your name, age, home and studies",
-      "Use the present simple to talk about facts and habits",
-      "Type capital letters and full stops correctly",
+    passageBn:
+      "হ্যালো, আমার নাম রাফি আহমেদ। আমার বয়স উনিশ বছর এবং আমি বাংলাদেশের রাজধানী ঢাকা থেকে এসেছি। আমি একটি বিশ্ববিদ্যালয়ের প্রথম বর্ষের ছাত্র, সেখানে আমি ব্যবসায় শিক্ষা পড়ি। আমি আমার বাবা-মা এবং ছোট বোনের সাথে থাকি। অবসর সময়ে আমি উপন্যাস পড়তে এবং বন্ধুদের সাথে ক্রিকেট খেলতে ভালোবাসি। আমি ইংরেজি শিখছি কারণ আমি ভবিষ্যতে বিদেশে পড়াশোনা করতে চাই। অন্য দেশের মানুষের সাথে কথা বলার সময় আমি আত্মবিশ্বাসী থাকতে চাই। আপনার সাথে পরিচিত হয়ে ভালো লাগলো!",
+    keyWords: [
+      { word: "capital", meaningBn: "রাজধানী" },
+      { word: "university", meaningBn: "বিশ্ববিদ্যালয়" },
+      { word: "free time", meaningBn: "অবসর সময়" },
+      { word: "enjoy", meaningBn: "উপভোগ করা / ভালোবাসা" },
+      { word: "abroad", meaningBn: "বিদেশে" },
+      { word: "confident", meaningBn: "আত্মবিশ্বাসী" },
     ],
-    vocabulary: [
-      { word: "capital", meaningEn: "the most important city of a country", meaningBn: "রাজধানী", example: "Dhaka is the capital of Bangladesh." },
-      { word: "university", meaningEn: "a place where people study for a degree", meaningBn: "বিশ্ববিদ্যালয়", example: "She studies at a university in Chattogram." },
-      { word: "enjoy", meaningEn: "to like doing something", meaningBn: "উপভোগ করা", example: "I enjoy reading novels." },
-      { word: "abroad", meaningEn: "in or to another country", meaningBn: "বিদেশে", example: "He wants to study abroad." },
-      { word: "confident", meaningEn: "sure about yourself and your abilities", meaningBn: "আত্মবিশ্বাসী", example: "Practice makes you more confident." },
+    questions: [
+      "What is your name and how old are you?",
+      "Where are you from?",
+      "What do you study or do?",
+      "Who do you live with?",
+      "What do you enjoy doing in your free time?",
+      "Why are you learning English?",
     ],
-    expressions: [
-      { phrase: "My name is ...", meaningEn: "a simple way to say your name", meaningBn: "আমার নাম ..." },
-      { phrase: "I am from ...", meaningEn: "to say where you come from", meaningBn: "আমি ... থেকে এসেছি" },
-      { phrase: "In my free time, I enjoy ...", meaningEn: "to talk about hobbies", meaningBn: "অবসর সময়ে আমি ... উপভোগ করি" },
-      { phrase: "Nice to meet you!", meaningEn: "a friendly way to end an introduction", meaningBn: "আপনার সাথে পরিচিত হয়ে ভালো লাগলো!" },
-    ],
-    grammarTips: [
-      "Use the present simple for facts: I live, I study, I enjoy.",
-      "After \"enjoy\", use the -ing form: I enjoy reading (not: I enjoy to read).",
-      "Write \"I\" with a capital letter, always, even in the middle of a sentence.",
-    ],
-    completions: [
-      { sentence: "Hello, my ___ is Rafi Ahmed.", answer: "name" },
-      { sentence: "I am ___ Dhaka, the capital of Bangladesh.", answer: "from" },
-      { sentence: "In my free time, I enjoy ___ novels.", answer: "reading" },
-      { sentence: "I want to study ___ in the future.", answer: "abroad" },
-      { sentence: "I want to feel ___ when I speak English.", answer: "confident" },
-    ],
-    writingTask: {
-      prompt:
-        "Now write your own introduction. Say your name, age, where you are from, what you study or do, who you live with, your hobbies, and why you are learning English.",
-      minWords: 60,
-      hints: ["Start with: Hello, my name is ...", "Use at least 3 words from the vocabulary list", "End with a friendly line"],
-    },
   },
   {
     slug: "my-hometown",
     title: "My Hometown",
-    category: "IELTS Speaking",
-    subcategory: "Part 1: Hometown",
-    level: "elementary",
     order: 2,
     isDemo: true,
-    status: "published",
-    estimatedMinutes: 7,
     passage:
       "I come from Sylhet, a green city in the north-east of Bangladesh. It is famous for its tea gardens, rolling hills and friendly people. My neighbourhood is quiet, but the city centre is always busy with shops, restaurants and traffic. One thing I really like about my hometown is the fresh air, especially after the rain. However, the roads can be crowded during rush hour, and public transport is not always reliable. In the future, I hope the city will have better roads and more parks for children.",
-    instructions:
-      "Read the description and notice how it moves from facts to opinions. Type it carefully. Watch the commas in lists, like \"shops, restaurants and traffic\".",
-    objectives: [
-      "Describe a place with adjectives",
-      "Give a positive point and a negative point with \"However\"",
-      "Answer IELTS Speaking Part 1 questions about your hometown",
+    passageBn:
+      "আমি বাংলাদেশের উত্তর-পূর্বের সবুজ শহর সিলেট থেকে এসেছি। শহরটি চা বাগান, ঢেউ খেলানো পাহাড় আর বন্ধুসুলভ মানুষের জন্য বিখ্যাত। আমার এলাকা শান্ত, কিন্তু শহরের কেন্দ্র সবসময় দোকান, রেস্টুরেন্ট আর যানবাহনে ব্যস্ত থাকে। আমার শহরের যে জিনিসটা আমার সবচেয়ে ভালো লাগে তা হলো বিশুদ্ধ বাতাস, বিশেষ করে বৃষ্টির পরে। তবে ব্যস্ত সময়ে রাস্তায় ভিড় হয়, আর গণপরিবহন সবসময় নির্ভরযোগ্য নয়। ভবিষ্যতে আমি আশা করি শহরে আরও ভালো রাস্তা আর শিশুদের জন্য আরও পার্ক হবে।",
+    keyWords: [
+      { word: "famous", meaningBn: "বিখ্যাত" },
+      { word: "neighbourhood", meaningBn: "পাড়া / এলাকা" },
+      { word: "crowded", meaningBn: "ভিড়পূর্ণ" },
+      { word: "rush hour", meaningBn: "অফিস যাওয়া-আসার ব্যস্ত সময়" },
+      { word: "reliable", meaningBn: "নির্ভরযোগ্য" },
+      { word: "However", meaningBn: "তবে / তবুও" },
     ],
-    vocabulary: [
-      { word: "famous", meaningEn: "known by many people", meaningBn: "বিখ্যাত", example: "Sylhet is famous for its tea." },
-      { word: "neighbourhood", meaningEn: "the area around your home", meaningBn: "পাড়া / এলাকা", example: "My neighbourhood is very quiet." },
-      { word: "crowded", meaningEn: "full of people", meaningBn: "ভিড়পূর্ণ", example: "The market is crowded on Fridays." },
-      { word: "rush hour", meaningEn: "the busy time when people travel to or from work", meaningBn: "ব্যস্ত সময় (অফিস যাওয়া-আসার সময়)", example: "Avoid the roads during rush hour." },
-      { word: "reliable", meaningEn: "something you can trust to work well", meaningBn: "নির্ভরযোগ্য", example: "The bus service is not very reliable." },
+    questions: [
+      "Where is your hometown?",
+      "What is it famous for?",
+      "What do you like most about it?",
+      "What problem does it have?",
+      "What would you like to change in the future?",
     ],
-    expressions: [
-      { phrase: "I come from ...", meaningBn: "আমি ... থেকে এসেছি" },
-      { phrase: "It is famous for ...", meaningBn: "এটি ... এর জন্য বিখ্যাত" },
-      { phrase: "One thing I really like about ... is ...", meaningBn: "... এর যে জিনিসটা আমার সবচেয়ে ভালো লাগে তা হলো ..." },
-      { phrase: "However, ...", meaningEn: "to add a different or opposite idea", meaningBn: "তবে, ..." },
-    ],
-    grammarTips: [
-      "Use \"However,\" at the start of a sentence, followed by a comma, to show a contrast.",
-      "Use \"will\" for hopes about the future: I hope the city will have more parks.",
-      "In British English it is \"neighbourhood\" and \"centre\". IELTS accepts British or American spelling, but use one style.",
-    ],
-    completions: [
-      { sentence: "Sylhet is ___ for its tea gardens.", answer: "famous" },
-      { sentence: "My ___ is quiet and green.", answer: "neighbourhood", alternatives: ["neighborhood"] },
-      { sentence: "The roads can be ___ during rush hour.", answer: "crowded" },
-      { sentence: "___, public transport is not always reliable.", answer: "However" },
-      { sentence: "I hope the city ___ have more parks.", answer: "will" },
-    ],
-    writingTask: {
-      prompt:
-        "Describe your own hometown. Where is it? What is it famous for? What do you like about it, and what would you like to change?",
-      minWords: 70,
-      hints: ["Use \"It is famous for ...\"", "Give one good point and one problem with \"However\"", "Finish with a hope for the future using \"will\""],
-    },
   },
   {
     slug: "my-hobbies",
     title: "My Hobbies",
-    category: "IELTS Speaking",
-    subcategory: "Part 2: Free time",
-    level: "intermediate",
     order: 3,
     isDemo: true,
-    status: "published",
-    estimatedMinutes: 8,
     passage:
       "I have several hobbies, but photography is the one I am most passionate about. I started taking photos about three years ago, when my uncle gave me his old camera. At first, I only took pictures of my family, but gradually I became interested in street photography. On weekends, I usually wander around old Dhaka and capture everyday moments, such as rickshaw pullers resting or children playing cricket in narrow lanes. This hobby has taught me to be patient and to notice small details. It also helps me relax after a stressful week of classes.",
-    instructions:
-      "Read the passage and find the past simple verbs (started, gave, took). Type the passage without rushing. Your accuracy decides most of your XP.",
-    objectives: [
-      "Talk about a hobby: how it started, what you do and why you like it",
-      "Use the past simple and present simple together",
-      "Prepare for an IELTS Speaking Part 2 cue card about free time",
+    passageBn:
+      "আমার কয়েকটি শখ আছে, তবে ছবি তোলাই আমার সবচেয়ে প্রিয়। প্রায় তিন বছর আগে, যখন আমার চাচা আমাকে তাঁর পুরনো ক্যামেরাটি দেন, তখন থেকে আমি ছবি তোলা শুরু করি। প্রথমে আমি শুধু পরিবারের ছবি তুলতাম, কিন্তু ধীরে ধীরে রাস্তার জীবনের ছবি তোলায় আগ্রহী হয়ে উঠি। ছুটির দিনে আমি সাধারণত পুরান ঢাকায় ঘুরে বেড়াই আর প্রতিদিনের মুহূর্তগুলো ক্যামেরায় ধরে রাখি, যেমন রিকশাচালকদের বিশ্রাম বা সরু গলিতে শিশুদের ক্রিকেট খেলা। এই শখ আমাকে ধৈর্যশীল হতে এবং ছোট ছোট জিনিস খেয়াল করতে শিখিয়েছে। ক্লাসের চাপের একটি সপ্তাহের পর এটি আমাকে আরাম পেতেও সাহায্য করে।",
+    keyWords: [
+      { word: "passionate", meaningBn: "গভীর আগ্রহী" },
+      { word: "gradually", meaningBn: "ধীরে ধীরে" },
+      { word: "wander", meaningBn: "ঘুরে বেড়ানো" },
+      { word: "capture", meaningBn: "(ছবিতে) ধরে রাখা" },
+      { word: "patient", meaningBn: "ধৈর্যশীল" },
+      { word: "stressful", meaningBn: "চাপপূর্ণ" },
     ],
-    vocabulary: [
-      { word: "passionate", meaningEn: "having very strong feelings of liking something", meaningBn: "গভীর আগ্রহী / অনুরাগী", example: "She is passionate about music." },
-      { word: "gradually", meaningEn: "slowly, over a period of time", meaningBn: "ধীরে ধীরে", example: "My English improved gradually." },
-      { word: "wander", meaningEn: "to walk around slowly without a fixed plan", meaningBn: "ঘুরে বেড়ানো", example: "We wandered around the old town." },
-      { word: "capture", meaningEn: "to record something in a photo or film", meaningBn: "ধারণ করা (ছবিতে)", example: "He captured the sunset on camera." },
-      { word: "patient", meaningEn: "able to wait calmly", meaningBn: "ধৈর্যশীল", example: "Photography teaches you to be patient." },
+    questions: [
+      "What is your favourite hobby?",
+      "When and how did you start it?",
+      "What do you usually do for this hobby?",
+      "What has this hobby taught you?",
+      "How does it make you feel?",
     ],
-    expressions: [
-      { phrase: "... is the one I am most passionate about", meaningBn: "... নিয়েই আমি সবচেয়ে বেশি আগ্রহী" },
-      { phrase: "At first, ... but gradually ...", meaningEn: "to show how something changed", meaningBn: "প্রথমে ... কিন্তু ধীরে ধীরে ..." },
-      { phrase: "This hobby has taught me to ...", meaningBn: "এই শখ আমাকে ... শিখিয়েছে" },
-      { phrase: "It helps me relax", meaningBn: "এটা আমাকে আরাম পেতে সাহায্য করে" },
-    ],
-    grammarTips: [
-      "Past simple for finished actions: I started, my uncle gave, I took.",
-      "Present simple for habits: On weekends, I usually wander ... ",
-      "\"Has taught me\" is the present perfect: the learning started in the past and is still true now.",
-    ],
-    completions: [
-      { sentence: "Photography is the hobby I am most ___ about.", answer: "passionate" },
-      { sentence: "My uncle ___ me his old camera.", answer: "gave" },
-      { sentence: "At first I took family photos, but ___ I became interested in street photography.", answer: "gradually" },
-      { sentence: "On weekends, I usually ___ around old Dhaka.", answer: "wander" },
-      { sentence: "This hobby has ___ me to be patient.", answer: "taught" },
-    ],
-    writingTask: {
-      prompt:
-        "Describe a hobby you enjoy. Say what it is, how and when you started it, what you usually do, and why it is important to you.",
-      minWords: 90,
-      hints: ["Use the past simple for how it started", "Use the present simple for what you usually do", "Try \"This hobby has taught me to ...\""],
-    },
   },
 ];

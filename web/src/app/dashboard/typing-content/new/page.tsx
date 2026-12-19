@@ -6,7 +6,7 @@ import { ExerciseForm } from "@/components/typing/exercise-form";
 import { requireContentManager } from "@/lib/games/access";
 import { toFormValues } from "@/lib/validations/typing";
 
-export const metadata: Metadata = { title: "New typing exercise", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "New typing passage", robots: { index: false, follow: false } };
 
 async function NewExercise() {
   await requireContentManager();
@@ -19,9 +19,9 @@ export default function NewExercisePage() {
       <div>
         <Link href="/dashboard/typing-content" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
           <ArrowLeft aria-hidden="true" className="size-4" />
-          Typing content
+          Typing passages
         </Link>
-        <h1 className="mt-2 font-heading text-2xl font-bold text-foreground">New typing exercise</h1>
+        <h1 className="mt-2 font-heading text-2xl font-bold text-foreground">New typing passage</h1>
       </div>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
         <NewExercise />

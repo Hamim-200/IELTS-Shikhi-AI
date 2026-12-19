@@ -3,45 +3,38 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import { saveTypingRound } from "@/app/dashboard/games/actions";
+import { saveTypingRound } from "@/app/games/typing-speed-test/actions";
 import { RoundResults } from "@/components/typing/round-results";
 import { TypingEngine } from "@/components/typing/typing-engine";
-import type { GameMode, RoundReward, TypingRoundInput, TypingStats, VocabItem } from "@/lib/games/typing/types";
+import type { KeyWord, RoundReward, TypingRoundInput, TypingStats } from "@/lib/games/typing/types";
 
 // One typing round: the typing box, then saving, then the results.
-// Used by Read & Type, Daily, Speed, Vocabulary and Mixed.
+// Used by Read & Type and the Daily Challenge.
 
 export type SavedRound = { stats: TypingStats; reward: RoundReward };
 
 type Props = {
   exerciseId: string;
-  mode: Exclude<GameMode, "complete" | "write">;
+  mode: "read-type" | "daily";
   target: string;
-  seed?: number;
-  timeLimitSec?: number;
-  vocabulary?: VocabItem[];
-  showBangla?: boolean;
-  /** Shown above the typing box (Vocabulary Challenge uses it for the current word). */
-  renderTop?: (wordIndex: number) => ReactNode;
+  keyWords?: KeyWord[];
+  /** Buttons under the results, for example "Next passage". Gets the saved round. */
+  resultActions?: (round: SavedRound) => ReactNode;
   /** Called after the round is saved. */
   onSaved?: (round: SavedRound) => void;
-  /** Extra buttons under the results, for example "Next: write your own". */
-  resultActions?: ReactNode;
-  /** Hide the results here because the parent shows them (Read & Type "Learn" step). */
-  hideResults?: boolean;
 };
 
-export function TypingRound({ exerciseId, mode, target, seed, timeLimitSec, vocabulary, showBangla, renderTop, onSaved, resultActions, hideResults }: Props) {
+export function TypingRound({ exerciseId, mode, target, keyWords, resultActions, onSaved }: Props) {
   const [round, setRound] = useState(0);
-  const [wordIndex, setWordIndex] = useState(0);
   const [saved, setSaved] = useState<SavedRound | null>(null);
   const [pending, startTransition] = useTransition();
 
   function handleFinish(input: TypingRoundInput) {
     startTransition(async () => {
-      const result = await saveTypingRound({ ...input, exerciseId, mode, seed });
+      const result = await saveTypingRound({ ...input, exerciseId, mode });
       if (!result.ok) {
         toast.error(result.error);
+        setRound((value) => value + 1);
         return;
       }
       setSaved({ stats: result.stats, reward: result.reward });
@@ -52,30 +45,28 @@ export function TypingRound({ exerciseId, mode, target, seed, timeLimitSec, voca
 
   function restart() {
     setSaved(null);
-    setWordIndex(0);
     setRound((value) => value + 1);
   }
 
-  if (saved && !hideResults) {
+  if (saved) {
     return (
-      <RoundResults stats={saved.stats} reward={saved.reward} vocabulary={vocabulary} showBangla={showBangla}>
+      <RoundResults stats={saved.stats} reward={saved.reward} keyWords={keyWords}>
+        {resultActions?.(saved)}
         <button
           type="button"
           onClick={restart}
           className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
         >
           <RotateCcw aria-hidden="true" className="size-4" />
-          Try again
+          Type it again
         </button>
-        {resultActions}
       </RoundResults>
     );
   }
 
   return (
     <div className="space-y-4">
-      {renderTop?.(wordIndex)}
-      <TypingEngine key={round} target={target} timeLimitSec={timeLimitSec} onWordChange={setWordIndex} onFinish={handleFinish} disabled={pending} />
+      <TypingEngine key={round} target={target} onFinish={handleFinish} disabled={pending} />
       {pending && (
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
           <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />

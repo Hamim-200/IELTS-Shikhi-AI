@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { AutoRefresh } from "@/components/pricing/auto-refresh";
 import { getSession } from "@/lib/auth/session";
@@ -48,12 +48,21 @@ async function loadView(sessionId: string | undefined, userId: string): Promise<
   }
 }
 
-export default async function PaymentSuccessPage({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
-  const { session_id } = await searchParams;
-  const session = await getSession();
-  if (!session) redirect(`/login?next=${encodeURIComponent("/pricing")}`);
+type SearchParams = Promise<{ session_id?: string }>;
 
-  const view = await loadView(session_id, session.user.id);
+// The result depends on the address and the login, so it loads inside <Suspense>.
+export default function PaymentSuccessPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={<main id="main-content" className="flex min-h-[70vh] flex-1 bg-navy" />}>
+      <PaymentResult searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function PaymentResult({ searchParams }: { searchParams: SearchParams }) {
+  const [{ session_id }, session] = await Promise.all([searchParams, getSession()]);
+  // Not logged in: show "not found" with a link back to Pricing, instead of redirecting.
+  const view: View = session ? await loadView(session_id, session.user.id) : { kind: "missing" };
   const text = successPage;
 
   const icon =

@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth/session";
-import { createExercise, deleteExercise, setExerciseStatus, updateExercise } from "@/lib/db/typing-exercises";
+import { createExercise, deleteExercise, updateExercise } from "@/lib/db/typing-exercises";
 import { canManageContent } from "@/lib/games/access";
 import { exerciseFormSchema, toExerciseData } from "@/lib/validations/typing";
 
-// Teacher and admin actions for typing exercises. Every action checks the role again on the server.
+// Teacher and admin actions for typing passages. Every action checks the role again on the server.
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -17,19 +17,19 @@ async function manager() {
 
 function refresh() {
   revalidatePath("/dashboard/typing-content");
-  revalidatePath("/dashboard/games", "layout");
+  revalidatePath("/games/typing-speed-test", "layout");
 }
 
 export async function saveExerciseAction(id: string | null, input: unknown): Promise<Result> {
   const user = await manager();
-  if (!user) return { ok: false, error: "Only approved teachers can upload typing exercises." };
+  if (!user) return { ok: false, error: "Only approved teachers can upload typing passages." };
   const parsed = exerciseFormSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const data = toExerciseData(parsed.data);
 
   if (id) {
     const ok = await updateExercise(id, data, { id: user.id, role: String(user.role) });
-    if (!ok) return { ok: false, error: "You can only edit your own exercises." };
+    if (!ok) return { ok: false, error: "You can only edit your own passages." };
     refresh();
     return { ok: true, id };
   }
@@ -38,20 +38,11 @@ export async function saveExerciseAction(id: string | null, input: unknown): Pro
   return { ok: true, id: newId };
 }
 
-export async function setExerciseStatusAction(id: string, status: "draft" | "published"): Promise<Result> {
-  const user = await manager();
-  if (!user || (status !== "draft" && status !== "published")) return { ok: false, error: "Not allowed." };
-  const ok = await setExerciseStatus(id, status, { id: user.id, role: String(user.role) });
-  if (!ok) return { ok: false, error: "You can only change your own exercises." };
-  refresh();
-  return { ok: true };
-}
-
 export async function deleteExerciseAction(id: string): Promise<Result> {
   const user = await manager();
   if (!user) return { ok: false, error: "Not allowed." };
   const ok = await deleteExercise(id, { id: user.id, role: String(user.role) });
-  if (!ok) return { ok: false, error: "You can only delete your own exercises." };
+  if (!ok) return { ok: false, error: "You can only delete your own passages." };
   refresh();
   return { ok: true };
 }

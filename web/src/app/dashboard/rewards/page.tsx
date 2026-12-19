@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import {
   BookOpen,
@@ -11,18 +10,15 @@ import {
   Footprints,
   Gauge,
   PenLine,
-  Puzzle,
   RefreshCw,
   Sun,
   Target,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
-import { ProgressSummary } from "@/components/typing/progress-summary";
+import { LevelCard } from "@/components/typing/level-card";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { gameModes } from "@/content/typing-games";
-import { listPublishedExercises } from "@/lib/db/typing-exercises";
-import { getProgressView, recentActivity, weeklyLeaderboard, type GoalView } from "@/lib/db/typing-progress";
+import { getProgressView, weeklyLeaderboard, type GoalView } from "@/lib/db/typing-progress";
 import { requirePlayer } from "@/lib/games/access";
 import { BADGES, type BadgeIcon } from "@/lib/games/typing/rewards";
 import { cn } from "@/lib/utils";
@@ -41,11 +37,9 @@ const badgeIcons: Record<BadgeIcon, LucideIcon> = {
   gauge: Gauge,
   compass: Compass,
   sun: Sun,
-  puzzle: Puzzle,
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Dhaka" });
-const timeFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
 
 function GoalRow({ goal }: { goal: GoalView }) {
   const percent = Math.round((goal.value / goal.target) * 100);
@@ -72,27 +66,12 @@ function GoalRow({ goal }: { goal: GoalView }) {
 
 async function Rewards() {
   const user = await requirePlayer("/dashboard/rewards");
-  const [progress, leaders, recent, exercises] = await Promise.all([
-    getProgressView(user.id),
-    weeklyLeaderboard(10),
-    recentActivity(user.id, 8),
-    listPublishedExercises(),
-  ]);
-  const titles = new Map(exercises.map((exercise) => [exercise.id, exercise.title]));
+  const [progress, leaders] = await Promise.all([getProgressView(user.id), weeklyLeaderboard(10)]);
   const earned = new Map(progress.badges.map((badge) => [badge.id, badge.at]));
-  const c = progress.counts;
-  const bests = [
-    { label: "Best speed", value: `${c.bestWpm} WPM`, hint: "at 90%+ accuracy" },
-    { label: "Best accuracy", value: `${c.bestAccuracy}%`, hint: "in a finished round" },
-    { label: "Longest streak", value: `${c.longestStreak} ${c.longestStreak === 1 ? "day" : "days"}`, hint: `now ${progress.streak}` },
-    { label: "Exercises finished", value: String(c.exercisesFinished), hint: `of ${exercises.length}` },
-    { label: "Words typed right", value: String(c.vocabWords), hint: "Vocabulary Challenge" },
-    { label: "Writing tasks", value: String(c.writings), hint: `${c.revisions} rewrites` },
-  ];
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <ProgressSummary progress={progress} />
+      <LevelCard progress={progress} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
@@ -115,19 +94,6 @@ async function Rewards() {
           </p>
         </section>
       </div>
-
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <h2 className="font-heading text-lg font-bold text-foreground">Personal bests</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-          {bests.map((best) => (
-            <li key={best.label} className="rounded-xl bg-muted/50 p-3">
-              <p className="font-heading text-xl font-extrabold tabular-nums text-foreground">{best.value}</p>
-              <p className="text-sm font-medium text-foreground">{best.label}</p>
-              <p className="text-xs text-muted-foreground">{best.hint}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
         <h2 className="font-heading text-lg font-bold text-foreground">
@@ -153,7 +119,7 @@ async function Rewards() {
         </ul>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div>
         <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
           <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
             <Trophy aria-hidden="true" className="size-5 text-highlight" />
@@ -179,46 +145,16 @@ async function Rewards() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <h2 className="font-heading text-lg font-bold text-foreground">Recent practice</h2>
-          {recent.length === 0 ? (
-            <p className="mt-4 text-sm text-muted-foreground">
-              Nothing yet.{" "}
-              <Link href="/dashboard/games" className="font-semibold text-primary">
-                Start your first exercise
-              </Link>
-              .
-            </p>
-          ) : (
-            <ul className="mt-4 divide-y divide-border text-sm">
-              {recent.map((item, i) => (
-                <li key={i} className="flex items-center justify-between gap-3 py-2">
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium text-foreground">{(item.exerciseId && titles.get(item.exerciseId)) || "Mixed practice"}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {item.mode ? gameModes[item.mode].title : ""} · {timeFormat.format(item.createdAt)}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-right text-xs text-muted-foreground">
-                    {item.wpm !== null && `${item.wpm} WPM · `}
-                    {item.accuracy !== null && `${item.accuracy}% · `}
-                    <span className="font-semibold text-success">+{item.xp} XP</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
       </div>
 
       <section className="rounded-2xl border border-primary/20 bg-secondary p-5 text-sm text-secondary-foreground">
         <h2 className="font-heading text-base font-bold">How XP works</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Every finished round: 10 XP plus up to 30 for its length. Accuracy multiplies it: 98%+ ×1.5, 95%+ ×1.25, 90%+ ×1, 80%+ ×0.6, below 80% ×0.25.</li>
-          <li>First time you finish an exercise: +20. Daily Challenge: double XP. New personal best speed (90%+ accuracy): +5.</li>
-          <li>Writing your own text: +25 (or +10 if it&apos;s shorter than asked). Rewriting after the AI review: +10.</li>
+          <li>Every finished passage: 10 XP plus up to 30 for its length. Accuracy multiplies it: 98%+ ×1.5, 95%+ ×1.25, 90%+ ×1, 80%+ ×0.6, below 80% ×0.25.</li>
+          <li>First time you finish a passage in Read &amp; Type: +20. Your first Daily Challenge of the day: double XP.</li>
+          <li>Write Your Own: +25 (or +10 if it&apos;s under 50 words). Writing it again after the AI review: +10.</li>
           <li>Each daily mission: +15. Weekly challenge: +100. Streak bonus: +2 XP per streak day (up to +20) on your first good round of the day.</li>
-          <li>XP is given for 3 rounds per text and mode each day, so practising many texts beats repeating one.</li>
+          <li>XP is given 3 times per passage and mode each day, so new passages beat repeating one.</li>
         </ul>
       </section>
     </div>
