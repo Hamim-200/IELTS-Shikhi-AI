@@ -185,3 +185,8 @@ npm run dev
 - [x] Notifications open in a dropdown with unread count (approval status for now)
 - [x] Toasts for login, register, profile, approvals and log out (sonner)
 - [x] Confirm dialogs before Log out and Reject
+- [x] AI provider chosen: Google Gemini (free tier for development), isolated in `src/lib/ai/provider.ts`
+- [x] Floating AI helper "Shikhi Buddy" on every page (hidden on login/register/complete-profile): reminder bubble once per visit, streaming answers, Bangla or English, quick questions
+- [x] `/api/chat`: Zod checks, 2,000-character limit, last 12 messages, 20 messages per 10 minutes per visitor
+- [x] Helper knows plans, prices, stages and games from the content files; never promises a band score
+- [ ] Before launch: Gemini paid tier (or Privacy Policy note), and move the rate limit to MongoDB if we run on several servers
