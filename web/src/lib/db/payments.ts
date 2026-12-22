@@ -144,3 +144,39 @@ export async function getPaymentResult(userId: string, checkoutId: string) {
     expiresAt: (access?.expiresAt as Date | undefined) ?? null,
   };
 }
+
+// ---------- For the admin's Subscriptions page ----------
+
+/** Opens a plan without an online payment, for example after a bank or cash payment. Time left is kept. */
+export async function grantPlan(userId: string, planId: PlanId, months: number) {
+  await ensureIndexes();
+  const now = new Date();
+  const current = await planAccess().findOne({ userId, planId });
+  const from = current?.expiresAt instanceof Date && current.expiresAt > now ? current.expiresAt : now;
+  const expiresAt = new Date(from);
+  const day = expiresAt.getUTCDate();
+  expiresAt.setUTCMonth(expiresAt.getUTCMonth() + months);
+  if (expiresAt.getUTCDate() !== day) expiresAt.setUTCDate(0); // 31 August + 6 months = 28 February
+  await planAccess().updateOne(
+    { userId, planId },
+    { $set: { expiresAt, startedAt: current?.startedAt ?? now, updatedAt: now }, $setOnInsert: { checkoutIds: [], createdAt: now } },
+    { upsert: true },
+  );
+}
+
+export async function removePlan(userId: string, planId: PlanId) {
+  const now = new Date();
+  const result = await planAccess().updateOne({ userId, planId, expiresAt: { $gt: now } }, { $set: { expiresAt: now, updatedAt: now } });
+  return result.matchedCount === 1;
+}
+
+export type PaymentRow = { id: string; userId: string; planId: PlanId; amount: number; status: PaymentStatus; createdAt: Date };
+export async function listPayments(limit = 200): Promise<PaymentRow[]> {
+  const docs = await payments().find({}).sort({ createdAt: -1 }).limit(limit).toArray();
+  return docs.filter((doc) => isPlanId(doc.planId)).map((doc) => ({ id: doc.checkoutId, userId: doc.userId, planId: doc.planId, amount: doc.amount, status: doc.status, createdAt: doc.createdAt }));
+}
+
+export async function listActivePlans(): Promise<{ userId: string; planId: PlanId; expiresAt: Date }[]> {
+  const docs = await planAccess().find({ expiresAt: { $gt: new Date() } }).sort({ expiresAt: 1 }).limit(1000).toArray();
+  return docs.filter((doc) => isPlanId(doc.planId)).map((doc) => ({ userId: doc.userId, planId: doc.planId, expiresAt: doc.expiresAt }));
+}
