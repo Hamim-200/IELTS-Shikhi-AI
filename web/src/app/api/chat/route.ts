@@ -3,6 +3,8 @@ import { CHAT_LIMITS, chatbot } from "@/content/chatbot";
 import { isAiConfigured, streamChatReply } from "@/lib/ai/provider";
 import { checkRateLimit } from "@/lib/ai/rate-limit";
 import { buildSystemPrompt } from "@/lib/ai/system-prompt";
+import { getSession } from "@/lib/auth/session";
+import { fromOurSite, readJson, TOO_BIG, visitorAddress } from "@/lib/security/request";
 
 // POST /api/chat: the floating AI helper sends the conversation here,
 // and the reply streams back as plain text, a few words at a time.
@@ -23,15 +25,13 @@ function errorResponse(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
 
-function visitorKey(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip") || "local";
-}
-
 export async function POST(request: Request) {
+  if (!fromOurSite(request)) return errorResponse(chatbot.errors.generic, 403);
   if (!isAiConfigured()) return errorResponse(chatbot.errors.notConfigured, 503);
 
-  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  const body = await readJson(request, 1_000_000);
+  if (body === TOO_BIG) return errorResponse(chatbot.errors.tooLong, 413);
+  const parsed = bodySchema.safeParse(body);
   if (!parsed.success) return errorResponse(chatbot.errors.generic, 400);
 
   // Keep only the last few messages, and the AI must answer a learner's message.
@@ -41,11 +41,12 @@ export async function POST(request: Request) {
   if (!last || last.role !== "user") return errorResponse(chatbot.errors.generic, 400);
   if (last.content.length > CHAT_LIMITS.maxMessageLength) return errorResponse(chatbot.errors.tooLong, 400);
 
-  const allowed = checkRateLimit(
-    visitorKey(request),
-    CHAT_LIMITS.rateLimit,
-    CHAT_LIMITS.rateWindowMinutes * 60_000,
-  );
+  // Everyone gets their own limit. Visitors without an account also share one for the whole day,
+  // so nobody can use up the AI budget by pretending to be many visitors.
+  const user = (await getSession())?.user;
+  const allowed =
+    (await checkRateLimit(`chat:${user?.id ?? visitorAddress(request)}`, CHAT_LIMITS.rateLimit, CHAT_LIMITS.rateWindowMinutes * 60_000)) &&
+    (Boolean(user) || (await checkRateLimit("chat:visitors", CHAT_LIMITS.visitorsPerDay, 86_400_000)));
   if (!allowed) return errorResponse(chatbot.errors.busy, 429);
 
   const reply = streamChatReply({ system: buildSystemPrompt(), messages, signal: request.signal });
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
   }
 
   const encoder = new TextEncoder();
-  const body = new ReadableStream<Uint8Array>({
+  const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
         if (!first.done) controller.enqueue(encoder.encode(first.value));
@@ -79,7 +80,7 @@ export async function POST(request: Request) {
     },
   });
 
-  return new Response(body, {
+  return new Response(stream, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",

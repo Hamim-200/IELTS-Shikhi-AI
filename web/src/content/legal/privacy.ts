@@ -42,7 +42,8 @@ export const privacy: LegalDocument = {
       id: "ai",
       title: "4. AI features",
       paragraphs: [
-        "When you use AI feedback, your writing, or the text of your speaking, may be sent to an AI service provider so it can produce the feedback. We will name the provider on this page when we choose one, and we will send only what is needed for the feedback.",
+        "When you use AI feedback, your writing, or the text of your speaking, may be sent to an AI service provider so it can produce the feedback. In the Speaking partner, your voice recordings are sent too, so the AI can hear you. Our AI provider is Google (Gemini). We send only what is needed for the feedback.",
+        "Recordings from a conversation are not kept. Recordings from a speaking test are saved with your report so you can listen again. You can delete a report and its recordings at any time.",
       ],
     },
     {

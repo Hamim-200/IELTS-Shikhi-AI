@@ -1,10 +1,14 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { APIError } from "better-auth/api";
+import { after } from "next/server";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { bearer } from "better-auth/plugins";
 import { mongoClient, db } from "@/lib/db/mongodb";
-import { institutionSchema, phoneSchema, roleSchema } from "@/lib/validations/auth";
+import { sendResetEmail } from "@/lib/email/reset-email";
+import { checkRateLimit } from "@/lib/ai/rate-limit";
+import { institutionSchema, nameSchema, passwordSchema, phoneSchema, photoSchema, roleSchema } from "@/lib/validations/auth";
 
 const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
@@ -22,6 +26,45 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     autoSignIn: true,
+    // A new password signs the account out everywhere.
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, token }) => {
+      // The admin's password only changes with "npm run seed:admin", so their mailbox can't open the whole site.
+      if ("role" in user && user.role === "admin") return;
+      // Sent after the answer: waiting for the email would show which addresses have an account.
+      after(() => sendResetEmail(user.email, token).catch((error) => console.error("Password email failed:", error)));
+    },
+  },
+
+  // How often one internet address may try. Counted in the database, so it also works on hosting with many servers.
+  rateLimit: {
+    storage: "database",
+    customRules: {
+      // A whole classroom can share one address.
+      "/sign-in/email": { window: 60, max: 20 },
+      "/sign-up/email": { window: 60, max: 20 },
+      "/request-password-reset": { window: 60, max: 5 },
+    },
+  },
+
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const tooMany = (message: string) => new APIError("TOO_MANY_REQUESTS", { message });
+      const email = String(ctx.body?.email ?? "").trim().toLowerCase().slice(0, 254);
+
+      // Also a limit for each account, because attackers can guess from many addresses.
+      if (ctx.path === "/sign-in/email" && !(await checkRateLimit(`login:${email}`, 20, 15 * 60_000))) {
+        throw tooMany("Too many tries for this account. Please wait 15 minutes, or choose a new password.");
+      }
+      if (ctx.path === "/request-password-reset" && !(await checkRateLimit(`reset:${email}`, 3, 60 * 60_000))) {
+        throw tooMany("We've already sent several emails. Check your inbox and spam folder, or try again in an hour.");
+      }
+
+      // The forms check this too, but a form can be skipped.
+      const password = ctx.path === "/sign-up/email" ? ctx.body?.password : ctx.path === "/reset-password" || ctx.path === "/change-password" ? ctx.body?.newPassword : undefined;
+      const checked = password === undefined ? null : passwordSchema.safeParse(password);
+      if (checked && !checked.success) throw new APIError("BAD_REQUEST", { message: checked.error.issues[0].message });
+    }),
   },
 
   // Google is switched on only when both keys are in .env.local.
@@ -70,6 +113,11 @@ export const auth = betterAuth({
 
           if (ctx?.path === "/sign-up/email") {
             // Check the extra fields again on the server.
+            const name = nameSchema.safeParse(user.name);
+            if (!name.success) throw new APIError("BAD_REQUEST", { message: name.error.issues[0].message });
+            data.name = name.data;
+            // A photo is uploaded after this. An address from outside isn't accepted.
+            data.image = null;
             const role = roleSchema.safeParse(user.role);
             const phone = phoneSchema.safeParse(user.phone);
             const institution = institutionSchema.safeParse(user.institution);
@@ -106,6 +154,12 @@ export const auth = betterAuth({
           }
 
           const data: Record<string, unknown> = { ...user };
+          if (data.name !== undefined && !nameSchema.safeParse(data.name).success) {
+            throw new APIError("BAD_REQUEST", { message: "Enter a name with 2 to 80 characters." });
+          }
+          if (data.image && !photoSchema.safeParse(data.image).success) {
+            throw new APIError("BAD_REQUEST", { message: "Upload the photo from Edit profile." });
+          }
           if (data.phone !== undefined && !phoneSchema.safeParse(data.phone).success) {
             throw new APIError("BAD_REQUEST", { message: "Enter a valid contact number." });
           }
@@ -120,7 +174,8 @@ export const auth = betterAuth({
   },
 
   // nextCookies must stay last: it lets server actions set the login cookie.
-  plugins: [nextCookies()],
+  // bearer: the mobile app signs in with a token instead of a cookie.
+  plugins: [bearer(), nextCookies()],
 });
 
 export type Session = typeof auth.$Infer.Session;

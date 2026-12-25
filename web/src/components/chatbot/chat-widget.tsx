@@ -12,8 +12,8 @@ import { useChat } from "@/components/chatbot/use-chat";
 // a small reminder bubble once per visit, and the chat panel.
 // It lives once in app/layout.tsx, so the chat stays open while you change pages.
 
-// Pages where the helper would get in the way of a form.
-const HIDDEN_ON = ["/login", "/register", "/complete-profile"];
+// Pages where the helper would get in the way of a form, a test or a spoken conversation.
+const HIDDEN_ON = ["/login", "/register", "/forgot-password", "/reset-password", "/complete-profile", "/level-check", "/dashboard/speaking"];
 const REMINDER_SEEN_KEY = "shikhi-chat-reminder-seen";
 
 export function ChatWidget() {
@@ -35,9 +35,12 @@ function FloatingChat() {
 
   const hidden = HIDDEN_ON.some((page) => pathname === page || pathname.startsWith(`${page}/`));
 
+  // During a lesson the button stays, but the reminder would cover "Continue".
+  const inLesson = pathname.startsWith("/dashboard/lessons/");
+
   // Show the reminder once per browser tab, a few seconds after the first page opens.
   useEffect(() => {
-    if (hidden) return;
+    if (hidden || inLesson) return;
     let seen = false;
     try {
       seen = sessionStorage.getItem(REMINDER_SEEN_KEY) === "1";
@@ -56,8 +59,9 @@ function FloatingChat() {
     return () => {
       clearTimeout(showTimer);
       clearTimeout(hideTimer);
+      setShowReminder(false);
     };
-  }, [hidden]);
+  }, [hidden, inLesson]);
 
   // Escape closes the panel.
   useEffect(() => {

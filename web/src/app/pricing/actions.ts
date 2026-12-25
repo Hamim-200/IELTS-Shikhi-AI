@@ -45,7 +45,7 @@ export async function startCheckout(planId: unknown): Promise<CheckoutResult> {
           quantity: 1,
           price_data: {
             currency: CURRENCY,
-            // Stripe counts in the smallest unit (poisha), so ৳2,000 is 200000.
+            // Stripe counts in the smallest unit (poisha), so ৳5,000 is 500000.
             unit_amount: plan.price * 100,
             product_data: {
               name: `${plan.name} (${ACCESS_MONTHS} months)`,

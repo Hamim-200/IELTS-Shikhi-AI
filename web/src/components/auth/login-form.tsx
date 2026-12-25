@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,6 +52,9 @@ export function LoginForm() {
         <FormField id="password" label="Password" error={errors.password?.message}>
           <PasswordInput id="password" autoComplete="current-password" placeholder="Your password" invalid={!!errors.password} {...register("password")} />
         </FormField>
+        <p className="text-right text-xs">
+          <Link href="/forgot-password" className="font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot your password?</Link>
+        </p>
 
         {formError && <FormAlert>{formError}</FormAlert>}
 

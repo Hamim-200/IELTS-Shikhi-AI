@@ -1,11 +1,12 @@
 # Progress
 
-Last updated: December 15, 2026
+Last updated: December 22, 2026
 
 ## Status
 
 Phase 1 to 3 are finished, and Phase 4 (authentication) is built: register, login, Google, admin approval and the approval email.
-Next: Phase 5 (dashboard UI infrastructure).
+Phase 5 is built: every sidebar page for students, teachers and the admin works.
+Next: level check quiz and the three remaining games.
 
 ## Completed
 
@@ -196,3 +197,20 @@ npm run dev
 - [x] Server-checked speed/accuracy/XP; exercises unlock one by one at 70% accuracy
 - [x] AI writing review (Gemini, JSON checked with Zod, Bangla explanations optional)
 - [x] Rewards page: XP, levels, streaks, badges, daily missions, weekly challenge, weekly leaderboard
+
+### Phase 5: Dashboards and learning content (December 22, 2026)
+- [x] Student: learning path, lessons with quizzes, practice, timed mock tests, AI tutor, vocabulary reviews, progress, teacher feedback, schedule, help
+- [x] Teacher: students and reports, courses, lessons, question bank, submissions, feedback, schedule
+- [x] Admin: students, teachers, courses, lessons, question bank, mock exams, reviews, subscriptions, analytics, site settings, support messages
+- [x] Content written for this project (nothing copied): 33 lessons, 15 practice sets, 1 full mock test, 64 words. Files in `web/src/content/learning/`
+- [x] The content is added to MongoDB once, when a lesson, practice or test page first opens (`ensureLearningSetup` in `lib/db/learning.ts`). After that, edit it in the dashboard. To add more built-in items, add them to the content files and change `CONTENT_VERSION`.
+- [x] Answers are marked on the server and never sent to the browser before submitting
+- [x] Paid plans are checked for every lesson, practice set and test (`lib/learning/access.ts`). Site settings has an "Open access" switch that opens everything.
+- [x] Listening uses the browser's own voices (no audio files). Best in Chrome or Edge with an English voice installed.
+- [x] Fonts are stored in `web/src/app/fonts`, so the site builds without internet
+- [x] Approved student reviews replace the demo reviews on the homepage once there are four
+- [ ] A Bangla and an IELTS teacher should read all content before real students use it
+- [ ] Mock test Reading passages are 480 to 650 words, shorter than in the real test. The pricing page promises 10 mock tests; there is 1 so far.
+- [ ] Not built yet: level check quiz, Word Guess, Vocabulary Match, Sentence Builder, newsletter, forgot password
+
+New collections: lessons, practice_sets, mock_exams, learning_progress, practice_attempts, mock_attempts, courses, schedule_events, submissions, submission_audio, notifications, reviews, support_messages, site_settings.

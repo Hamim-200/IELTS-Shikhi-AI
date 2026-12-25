@@ -104,7 +104,7 @@ export async function submitWriting(input: unknown): Promise<WritingResult> {
     countWritingsToday(player.user.id),
     countWritings(player.user.id, exercise.id),
   ]);
-  if (writingsToday >= 12 || !checkRateLimit(`writing:${player.user.id}`, 6, 60 * 60_000)) {
+  if (writingsToday >= 12 || !(await checkRateLimit(`writing:${player.user.id}`, 6, 60 * 60_000))) {
     return fail("You've sent a lot of writing today. Take a break and try again later.");
   }
 

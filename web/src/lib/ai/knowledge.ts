@@ -65,8 +65,8 @@ ABOUT IELTS SHIKHI AI
 ${siteConfig.name} is an independent online platform for Bangla speakers. ${siteConfig.description}
 Tagline: ${siteConfig.tagline}
 Roles: Student, Teacher, Admin. New student and teacher accounts are checked and approved by the admin before full access.
-Status: the platform is new and still being built. Accounts, the Outline page, Pricing and payments work. Lessons, the level check quiz and the games are being added step by step, so some pages still say "opens soon". If asked whether a lesson or feature is ready, say it may still be on the way and suggest checking that page.
-Main pages: ${pages}. Also: Log in (/login), Register (/register), Dashboard (/dashboard), Level check (/level-check, opens soon), Terms (/terms), Privacy (/privacy), Refund policy (/refund).
+Status: the platform is new and still being built. Accounts, the Outline page, the level check, Pricing and payments work. Lessons and the games are being added step by step, so some pages still say "opens soon". If asked whether a lesson or feature is ready, say it may still be on the way and suggest checking that page.
+Main pages: ${pages}. Also: Log in (/login), Register (/register), Dashboard (/dashboard), Level check (/level-check: free, 12 to 24 questions, about 10 minutes, estimates a CEFR level from A1 to C1 and suggests a starting stage), Terms (/terms), Privacy (/privacy), Refund policy (/refund).
 
 LEARNING TRACKS (from the Outline page)
 ${outlineFacts()}

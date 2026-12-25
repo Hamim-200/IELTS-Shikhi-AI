@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 // Pages that use the whole screen and have their own top bar,
 // so the site navbar and footer are hidden there.
-const FULL_SCREEN_PAGES = ["/login", "/register", "/complete-profile", "/dashboard"];
+const FULL_SCREEN_PAGES = ["/login", "/register", "/forgot-password", "/reset-password", "/complete-profile", "/dashboard"];
 
 export function isFullScreenPage(pathname: string) {
   return FULL_SCREEN_PAGES.some((page) => pathname === page || pathname.startsWith(`${page}/`));

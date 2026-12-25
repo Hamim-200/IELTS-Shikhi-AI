@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Clock3, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { FormAlert } from "@/components/auth/form-parts";
@@ -13,6 +14,8 @@ type Props = {
   photoFailed?: boolean;
   /** Only for the admin: how many accounts are waiting. */
   pendingApprovals?: number;
+  /** The live widgets for this role. */
+  children?: ReactNode;
 };
 
 const statusStyle = {
@@ -21,8 +24,8 @@ const statusStyle = {
   approved: { icon: Sparkles, label: "Approved", badge: "bg-success/10 text-success ring-success/30", card: "border-primary/20 bg-secondary", iconBox: "bg-primary text-primary-foreground" },
 } as const;
 
-// Dashboard home. The real widgets (progress, next lesson, etc.) come later.
-export function DashboardHome({ user, photoFailed, pendingApprovals }: Props) {
+// Dashboard home. The widgets for each role are in components/learning/home-widgets.tsx.
+export function DashboardHome({ user, photoFailed, pendingApprovals, children }: Props) {
   const role = (user.role ?? "student") as Role;
   const status = role === "admin" ? "approved" : ((user.status ?? "pending") as keyof typeof statusStyle);
   const style = statusStyle[status] ?? statusStyle.pending;
@@ -77,8 +80,10 @@ export function DashboardHome({ user, photoFailed, pendingApprovals }: Props) {
         </Link>
       )}
 
-      {/* Status (students and teachers) */}
-      {role !== "admin" && (
+      {children}
+
+      {/* Status, until the account is approved */}
+      {role !== "admin" && status !== "approved" && (
         <section aria-labelledby="dashboard-status" className={cn("flex flex-col gap-4 rounded-2xl border p-6 sm:flex-row sm:items-start", style.card)}>
           <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl", style.iconBox)}>
             <Icon aria-hidden="true" className="size-6" />

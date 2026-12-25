@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe/stripe";
+import { readBody, TOO_BIG } from "@/lib/security/request";
 import { closeCheckoutSession, confirmCheckoutSession } from "@/lib/payments/confirm";
 
 // Stripe calls this address after a payment, even if the student closed the browser.
@@ -15,7 +16,9 @@ export async function POST(request: Request) {
   if (!signature) return new Response("Missing signature", { status: 400 });
 
   // The raw text is needed: the signature is checked against the exact bytes Stripe sent.
-  const body = await request.text();
+  const bytes = await readBody(request, 1_000_000);
+  if (bytes === TOO_BIG) return new Response("Too big", { status: 413 });
+  const body = Buffer.from(bytes);
 
   let event: Stripe.Event;
   try {

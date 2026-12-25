@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,8 @@ const swatches = [
 ];
 
 export default function DesignSystemPage() {
+  // Only for us while developing. Visitors get "page not found".
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className="mx-auto w-full max-w-5xl space-y-12 px-4 py-10 sm:px-6">
       <header className="space-y-2">

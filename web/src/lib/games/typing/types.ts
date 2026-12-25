@@ -61,4 +61,6 @@ export type RoundReward = {
   newBadges: string[];
   level: number;
   leveledUp: boolean;
+  /** Days in a row, with today included. */
+  streak: number;
 };

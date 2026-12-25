@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { outlinePage, outlineTracks, type OutlineTrackId } from "@/content/outline";
 import { useActiveSection } from "@/hooks/use-active-section";
@@ -19,6 +19,17 @@ export function OutlineExplorer() {
   const ids = useMemo(() => rows.map((row) => row.id), [rows]);
   const indexOf = useMemo(() => new Map(ids.map((id, i) => [id, i])), [ids]);
   const active = useActiveSection(ids);
+
+  // Links like /outline#ielts-step-01 open the other track first.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id.startsWith("ielts-")) return;
+    const frame = requestAnimationFrame(() => {
+      setTrackId("ielts");
+      setTimeout(() => scrollToSection(id), 400); // after the tracks have changed places
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const continueToIelts = () => {
     setTrackId("ielts");

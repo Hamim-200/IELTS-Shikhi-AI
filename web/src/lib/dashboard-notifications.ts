@@ -1,10 +1,11 @@
 import "server-only";
 import type { AuthUser } from "@/lib/auth/auth";
+import { listNotifications } from "@/lib/db/platform";
 import { countUsersByStatus } from "@/lib/db/users";
 
 // What the bell in the dashboard top bar shows.
-// For now it is built from the account itself. Teacher feedback, reminders and so on come later
-// (they'll need a "notifications" collection in MongoDB).
+// Account notices are built from the account itself. The rest (feedback, courses, schedule)
+// comes from the "notifications" collection, see notify() in lib/db/platform.ts.
 
 export type DashboardNotification = {
   /** Changes when the message changes, so a new message shows as unread again. */
@@ -35,11 +36,14 @@ export async function getDashboardNotifications(user: AuthUser): Promise<Dashboa
   }
 
   if (user.status === "approved") {
+    for (const item of await listNotifications(user.id)) {
+      list.push({ id: item._id, title: item.title, body: item.body, href: item.href, tone: "info", date: item.createdAt.toISOString() });
+    }
     const approvedAt = (user as { approvedAt?: Date | string | null }).approvedAt;
     list.push({
       id: "approved",
       title: "Your account is approved",
-      body: "Welcome! Lessons and practice open here as we add them.",
+      body: "Welcome! Start from your dashboard.",
       tone: "success",
       date: approvedAt ? new Date(approvedAt).toISOString() : undefined,
     });

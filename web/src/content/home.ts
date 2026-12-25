@@ -330,7 +330,7 @@ export const demoReviews: Review[] = [
   { id: "d8", name: "Tasnim B.", goal: "Writing practice", rating: 5, demo: true, text: "My teacher's feedback on Writing Task 2 was clear, kind and easy to act on." },
 ];
 
-// The "Find your starting stage" section. The quiz itself comes later; the page shows "opens soon" for now.
+// The "Find your starting stage" section. The questions are in content/level-check.ts.
 export const levelCheck: {
   eyebrow: string;
   title: string;
@@ -347,12 +347,12 @@ export const levelCheck: {
   description:
     "Answer a few quick questions and we will suggest the stage that fits you, so you never repeat what you already know.",
   points: [
-    "A few short questions, about 2 minutes",
-    "Suggests one of our 12 stages, or the Path to IELTS",
+    "12 to 24 short questions, about 10 minutes",
+    "Shows your level from A1 to C1 and the stage to start from",
     "Free, and no account needed",
   ],
   cta: { label: "Find your starting stage", href: "/level-check" },
-  note: "The level check opens soon.",
+  note: "A practice estimate, not an official test.",
   // A sample result for the picture on the right. It is labelled as an example on the page.
   preview: { label: "Example result", result: "You could start at", stage: 5, total: 12 },
 };
