@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Inbox } from "lucide-react";
-import { ChatMarkdown } from "@/components/chatbot/chat-markdown";
+import { toBlocks, toPieces, toSections } from "@/lib/learning/rich-text";
 import { cn } from "@/lib/utils";
 
 // Small building blocks shared by the dashboard pages.
@@ -93,21 +93,28 @@ export function Stats({ items }: { items: { label: string; value: ReactNode; hin
   );
 }
 
+/** One line of lesson text with bold and italics. */
+function Inline({ text }: { text: string }) {
+  return toPieces(text).map((piece, index) => {
+    if (piece.bold) return <strong key={index} className="font-semibold">{piece.text}</strong>;
+    return piece.italic ? <em key={index}>{piece.text}</em> : <Fragment key={index}>{piece.text}</Fragment>;
+  });
+}
+
 /** Lesson text: "## Heading" plus lists, bold and italics. */
 export function Prose({ text, lang }: { text: string; lang?: string }) {
   return (
     <div lang={lang} className="space-y-5 leading-relaxed text-foreground">
-      {text.split(/^## /m).map((part, index) => {
-        if (!part.trim()) return null;
-        if (index === 0) return <ChatMarkdown key={index} text={part} />;
-        const [title, ...rest] = part.split("\n");
-        return (
-          <section key={index}>
-            <h3 className="mb-2 font-heading text-base font-bold">{title}</h3>
-            <ChatMarkdown text={rest.join("\n")} />
-          </section>
-        );
-      })}
+      {toSections(text).map((section, index) => (
+        <section key={index} className="space-y-2">
+          {section.title && <h3 className="font-heading text-base font-bold">{section.title}</h3>}
+          {toBlocks(section.text).map((block, b) => {
+            if (block.type === "p") return <p key={b}>{block.items.map((item, i) => <Fragment key={i}>{i > 0 && <br />}<Inline text={item} /></Fragment>)}</p>;
+            const List = block.type;
+            return <List key={b} className={cn("space-y-1 pl-5 marker:text-primary", block.type === "ul" ? "list-disc" : "list-decimal marker:font-semibold")}>{block.items.map((item, i) => <li key={i}><Inline text={item} /></li>)}</List>;
+          })}
+        </section>
+      ))}
     </div>
   );
 }

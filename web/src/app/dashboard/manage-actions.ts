@@ -9,12 +9,14 @@ import { deleteLesson, deleteMock, deleteSet, getMock, listSets, saveLesson, sav
 import { grantPlan, removePlan } from "@/lib/db/payments";
 import { notify, replyTicket, saveSettings, setReviewStatus, type ReviewStatus } from "@/lib/db/platform";
 import { actionUser } from "@/lib/learning/access";
-import { SKILLS, TFNG, type ActionResult } from "@/lib/learning/types";
+import { EVENT_KINDS, SKILLS, TFNG, eventKinds, type ActionResult } from "@/lib/learning/types";
 import { normalizeAnswer } from "@/lib/learning/grading";
 
 // What teachers and the admin manage. Every action checks the role again on the server.
 
 const denied: ActionResult = { ok: false, error: "You're not allowed to do this." };
+/** The browser can send anything, so an id is always turned into text before the database sees it. */
+const itemId = (id: unknown) => (id ? String(id) : null);
 const refresh = () => revalidatePath("/dashboard", "layout");
 const bad = (error: z.ZodError): ActionResult => ({ ok: false, error: error.issues[0]?.message ?? "Please check the form." });
 const stepIds = new Set(outlineTracks.flatMap((track) => track.phases.flatMap((phase) => phase.steps.map((step) => step.id))));
@@ -72,7 +74,7 @@ export async function saveLessonAction(id: string | null, data: FormData): Promi
   const quiz = readQuestions(data);
   if (!quiz.ok) return quiz.error;
   const mistakes = parsed.data.mistakes.split("\n").map((line) => line.split("=>").map((part) => part.trim())).filter((parts) => parts[0] && parts[1]).slice(0, 12).map(([wrong, right, whyBn = ""]) => ({ wrong, right, whyBn }));
-  const saved = await saveLesson(id, { ...parsed.data, mistakes, quiz: quiz.list }, user);
+  const saved = await saveLesson(itemId(id), { ...parsed.data, mistakes, quiz: quiz.list }, user);
   if (!saved) return { ok: false, error: "You can only edit your own lessons." };
   refresh();
   return { ok: true, message: "Lesson saved", id: saved };
@@ -110,7 +112,7 @@ export async function saveSetAction(id: string | null, data: FormData): Promise<
   const open = parsed.data.skill === "writing" || parsed.data.skill === "speaking";
   if (!open && !questions.list.length) return { ok: false, error: "Add at least one question." };
   if (parsed.data.skill !== "grammar" && parsed.data.text.length < 20) return { ok: false, error: "Add the passage, script or task." };
-  const saved = await saveSet(id, { ...parsed.data, questions: open ? [] : questions.list }, user);
+  const saved = await saveSet(itemId(id), { ...parsed.data, questions: open ? [] : questions.list }, user);
   if (!saved) return { ok: false, error: "You can only edit your own sets." };
   refresh();
   return { ok: true, message: "Practice set saved", id: saved };
@@ -135,7 +137,7 @@ export async function saveMockAction(id: string | null, data: FormData): Promise
   if (!setIds.length) return { ok: false, error: "Choose at least one practice set." };
   const opensAt = parsed.data.opensAt ? dhakaDate(parsed.data.opensAt) : null;
   if (parsed.data.opensAt && !opensAt) return { ok: false, error: "Check the opening date." };
-  const saved = await saveMock(id, { ...parsed.data, opensAt, setIds }, user);
+  const saved = await saveMock(itemId(id), { ...parsed.data, opensAt, setIds }, user);
   if (!saved) return { ok: false, error: "We couldn't find this test." };
   refresh();
   return { ok: true, message: "Mock test saved" };
@@ -153,9 +155,9 @@ export async function saveCourseAction(id: string | null, data: FormData): Promi
   if (!parsed.success) return bad(parsed.error);
   const [teachers, students] = await Promise.all([listMembers("teacher", { ids: [parsed.data.teacherId], approved: true }), listMembers("student", { ids: data.getAll("studentIds").map(String), approved: true })]);
   if (!teachers.length) return { ok: false, error: "Choose an approved teacher." };
-  const old = id ? await getCourse(id) : null;
+  const old = id ? await getCourse(String(id)) : null;
   const studentIds = students.map((student) => student.id);
-  if (!(await saveCourse(id, { ...parsed.data, studentIds }))) return { ok: false, error: "We couldn't find this course." };
+  if (!(await saveCourse(itemId(id), { ...parsed.data, studentIds }))) return { ok: false, error: "We couldn't find this course." };
   if (old?.teacherId !== parsed.data.teacherId) await notify([parsed.data.teacherId], { title: "You have a new course", body: parsed.data.title, href: "/dashboard/courses" });
   await notify(studentIds.filter((student) => !old?.studentIds.includes(student)), { title: "You joined a course", body: `${parsed.data.title}, with ${teachers[0].name}`, href: "/dashboard/schedule" });
   refresh();
@@ -171,14 +173,14 @@ export async function deleteCourseAction(id: string): Promise<ActionResult> {
 export async function addEventAction(data: FormData): Promise<ActionResult> {
   const user = await actionUser(["teacher"]);
   if (!user) return denied;
-  const parsed = z.object({ courseId: z.string().min(1, "Choose a course."), title: z.string().trim().min(3, "Add a title.").max(120), kind: z.enum(["class", "deadline"]), at: z.string(), note: text(500) }).safeParse(Object.fromEntries(data));
+  const parsed = z.object({ courseId: z.string().min(1, "Choose a course."), title: z.string().trim().min(3, "Add a title.").max(120), kind: z.enum(EVENT_KINDS), at: z.string(), note: text(500) }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return bad(parsed.error);
   const at = dhakaDate(parsed.data.at);
   if (!at) return { ok: false, error: "Choose a date and time." };
   const course = await getCourse(parsed.data.courseId);
   if (!course || course.teacherId !== user.id) return denied;
   await addEvent({ ...parsed.data, at, teacherId: user.id });
-  await notify(course.studentIds, { title: parsed.data.kind === "class" ? "New class" : "New deadline", body: `${parsed.data.title} (${course.title})`, href: "/dashboard/schedule" });
+  await notify(course.studentIds, { title: `New ${eventKinds[parsed.data.kind].label.toLowerCase()}`, body: `${parsed.data.title} (${course.title})`, href: "/dashboard/schedule" });
   refresh();
   return { ok: true, message: "Added to the schedule" };
 }

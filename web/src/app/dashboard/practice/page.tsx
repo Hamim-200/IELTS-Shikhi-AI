@@ -36,6 +36,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
         return (
           <section key={item}>
             <h2 className="mb-3 font-heading text-lg font-bold text-foreground">{skillLabels[item]}</h2>
+            {item === "speaking" && <p className="-mt-1 mb-3 text-muted-foreground">Want an answer straight away? <Link href="/dashboard/speaking" className="font-semibold text-primary hover:underline">Talk to Buddy or take an AI speaking test</Link></p>}
             {!list.length && <Empty>No sets yet.</Empty>}
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((set) => (

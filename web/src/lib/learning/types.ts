@@ -29,6 +29,15 @@ export type Question = {
 /** What the browser gets before the student submits: no answers. */
 export type PublicQuestion = Omit<Question, "answers" | "explain">;
 
+// What a teacher can put on the schedule.
+export const EVENT_KINDS = ["class", "deadline", "exam"] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+export const eventKinds: Record<EventKind, { label: string; tone: "blue" | "amber" | "red" }> = {
+  class: { label: "Class", tone: "blue" },
+  deadline: { label: "Deadline", tone: "amber" },
+  exam: { label: "Exam", tone: "red" },
+};
+
 export type Author = { id: string; name: string } | null;
 
 export type Mistake = { wrong: string; right: string; whyBn: string };
@@ -96,4 +105,7 @@ export type MockExam = {
 
 export type GradedAnswer = { id: string; given: string; correct: boolean; answer: string; explain: string };
 export type Graded = { correct: number; total: number; answers: GradedAnswer[] };
+/** What a student gets for finishing a lesson. */
+export type LessonReward = { xp: number; lines: { label: string; xp: number }[]; newBadges: string[]; level: number; leveledUp: boolean; streak: number };
+export type LessonResult = { graded: Graded; reward: LessonReward | null };
 export type ActionResult = { ok: true; message?: string; id?: string } | { ok: false; error: string };

@@ -18,7 +18,7 @@ import { dayKey, weekKey } from "@/lib/games/typing/text";
 import type { GameMode, RoundReward, TypingStats, XpLine } from "@/lib/games/typing/types";
 import type { WritingReview } from "@/lib/ai/writing-review";
 
-// Student progress for the typing game: XP, streaks, badges, missions, results and writing.
+// Student progress for lessons and the typing game: XP, streaks, badges, missions, results and writing.
 // Collections: "typing_progress" (one per student), "game_activity" (one per round or bonus),
 // "writing_submissions" (each writing with its AI review).
 
@@ -34,7 +34,7 @@ type ProgressDoc = {
   updatedAt: Date;
 };
 
-export type ActivityKind = "typing" | "writing" | "bonus";
+export type ActivityKind = "typing" | "writing" | "lesson" | "speaking" | "bonus";
 
 type ActivityDoc = {
   userId: string;
@@ -198,10 +198,10 @@ export async function recordActivity({ userId, build, updateCounts }: RecordOpti
   const activity = build({ progress, today, roundsToday, dailyDoneToday });
   const entry: ActivityDoc = { ...activity, userId, day: today, week, createdAt: now };
 
-  // Streak: a day counts when the student finishes a passage at 80%+ or writes something.
+  // Streak: a day counts when the student finishes a lesson, speaks with the AI, finishes a passage at 80%+ or writes something.
   const counts: ProgressCounts = { ...progress.counts, modesTried: [...progress.counts.modesTried] };
   const countsForStreak =
-    (activity.kind === "typing" && activity.completed && (activity.accuracy ?? 0) >= 80) || activity.kind === "writing";
+    (activity.kind === "typing" && activity.completed && (activity.accuracy ?? 0) >= 80) || ["writing", "lesson", "speaking"].includes(activity.kind);
   let lastActiveDay = progress.lastActiveDay;
   if (countsForStreak) {
     counts.streak = nextStreak(progress.lastActiveDay, visibleStreak(progress.lastActiveDay, counts.streak, today), today);
@@ -260,7 +260,33 @@ export async function recordActivity({ userId, build, updateCounts }: RecordOpti
     newBadges: earned,
     level: levelFromXp(totalXp),
     leveledUp: levelFromXp(totalXp) > levelFromXp(progress.xp),
+    streak: visibleStreak(lastActiveDay, counts.streak, today),
   };
+}
+
+/** XP for a finished lesson. The first time counts most; reviewing gives a little, once a day per lesson. */
+export async function recordLesson(userId: string, lesson: { id: string; title: string }, quiz: { correct: number; total: number }, first: boolean) {
+  await ensureIndexes();
+  const again = !first && (await activityCol().countDocuments({ userId, kind: "lesson", exerciseId: lesson.id, day: dayKey() })) > 0;
+  const lines: XpLine[] = first ? [{ label: "New lesson", xp: 30 }] : again ? [{ label: "Reviewed again today", xp: 0 }] : [{ label: "Lesson review", xp: 10 }];
+  if (first && quiz.correct) lines.push({ label: `${quiz.correct} right ${quiz.correct === 1 ? "answer" : "answers"}`, xp: quiz.correct * 5 });
+  return recordActivity({
+    userId,
+    build: () => ({ exerciseId: lesson.id, exerciseTitle: lesson.title, mode: null, kind: "lesson", completed: true, accuracy: null, wpm: null, xp: lines.reduce((sum, line) => sum + line.xp, 0), lines }),
+    updateCounts: () => {},
+  });
+}
+
+/** XP for a talk or speaking test. Full XP once a day for each topic or test, so repeating it only keeps the streak. */
+export async function recordSpeaking(userId: string, item: { id: string; title: string }, line: XpLine) {
+  await ensureIndexes();
+  const again = (await activityCol().countDocuments({ userId, kind: "speaking", exerciseId: item.id, day: dayKey() })) > 0;
+  const lines: XpLine[] = [again ? { label: "Practised again today", xp: 0 } : line];
+  return recordActivity({
+    userId,
+    build: () => ({ exerciseId: item.id, exerciseTitle: item.title, mode: null, kind: "speaking", completed: true, accuracy: null, wpm: null, xp: lines[0].xp, lines }),
+    updateCounts: () => {},
+  });
 }
 
 /** How many times the student wrote about this passage before (a new one is a rewrite). */

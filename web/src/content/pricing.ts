@@ -38,7 +38,7 @@ export const plans: Plan[] = [
     id: "basic-english",
     name: "Start Your English Journey",
     tagline: "For learners starting from zero or rebuilding the basics.",
-    price: 2000,
+    price: 5000,
     checkoutDescription: "The Basic English Journey: all 12 stages for 6 months.",
     highlights: [
       "All 12 stages, from the alphabet up",
@@ -60,7 +60,7 @@ export const plans: Plan[] = [
     id: "ielts",
     name: "IELTS Preparation",
     tagline: "For Academic and General Training candidates.",
-    price: 5000,
+    price: 10000,
     checkoutDescription: "Path to IELTS: all four modules and mock tests for 6 months.",
     featured: true,
     highlights: [
@@ -107,7 +107,7 @@ export function getPlan(id: PlanId): Plan {
   return plans.find((plan) => plan.id === id)!;
 }
 
-/** "৳2,000" */
+/** "৳5,000" */
 export function formatTaka(amount: number) {
   return `৳${amount.toLocaleString("en-US")}`;
 }

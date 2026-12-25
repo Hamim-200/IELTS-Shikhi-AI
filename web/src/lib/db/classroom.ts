@@ -3,6 +3,7 @@ import { Binary, ObjectId } from "mongodb";
 import { db } from "@/lib/db/mongodb";
 import { newId } from "@/lib/db/platform";
 import type { SpeakingWritingReview } from "@/lib/ai/task-review";
+import type { EventKind } from "@/lib/learning/types";
 
 // Courses (a teacher with a group of students), the schedule, and work students send for review.
 
@@ -60,7 +61,7 @@ export async function teacherStudentIds(teacherId: string) {
 
 // ---------- Schedule ----------
 
-export type EventDoc = { _id: string; courseId: string; teacherId: string; title: string; kind: "class" | "deadline"; at: Date; note: string };
+export type EventDoc = { _id: string; courseId: string; teacherId: string; title: string; kind: EventKind; at: Date; note: string };
 const eventsCol = () => db.collection<EventDoc>("schedule_events");
 
 export async function addEvent(event: Omit<EventDoc, "_id">) {

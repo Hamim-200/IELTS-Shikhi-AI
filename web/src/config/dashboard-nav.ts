@@ -15,9 +15,11 @@ import {
   LifeBuoy,
   ListChecks,
   MessageSquareText,
+  Mic,
   Route,
   Settings,
   ShieldCheck,
+  Sparkles,
   Star,
   Target,
   Trophy,
@@ -58,6 +60,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
     { label: "Learning path", slug: "learning-path", icon: Route, description: "Your 12 stages or Path to IELTS, step by step.", ready: true },
     { label: "Lessons", slug: "lessons", icon: BookOpen, description: "Grammar, vocabulary and skills lessons with Bangla and English explanations.", ready: true },
     { label: "Practice", slug: "practice", icon: Target, description: "Listening, Reading, Writing and Speaking practice.", ready: true },
+    { label: "Speaking partner", slug: "speaking", icon: Mic, badge: "AI", description: "Talk to an AI friend who corrects your English, or take a speaking test with estimated scores.", ready: true },
     { label: "Mock tests", slug: "mock-tests", icon: ClipboardList, description: "Full IELTS-style tests with timing, so you know what to expect.", ready: true },
     { label: "AI tutor", slug: "ai-tutor", icon: Bot, badge: "AI", description: "Ask questions and get feedback on your writing and speaking. Feedback is an estimate, not an official score.", ready: true },
     { label: "Vocabulary", slug: "vocabulary", icon: GraduationCap, description: "Word lists and quick reviews to grow your vocabulary.", ready: true },
@@ -69,6 +72,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
   ],
   teacher: [
     home,
+    { label: "AI assistant", slug: "assistant", icon: Sparkles, badge: "AI", description: "Check homework, plan exams and fill in sheets. You confirm everything.", ready: true },
     { label: "My students", slug: "students", icon: Users, description: "The students assigned to you and how they're doing.", ready: true },
     { label: "Courses", slug: "courses", icon: BookOpen, description: "The courses you teach.", ready: true },
     { label: "Lessons & materials", slug: "materials", icon: FolderOpen, description: "Create lessons and link extra materials.", ready: true },
@@ -103,7 +107,10 @@ export const dashboardFooterNav: DashboardNavItem[] = [
 
 // Pages without a sidebar item (opened from the top bar).
 // Pages that are not in the sidebar but still open inside the dashboard. (Notifications is a dropdown now.)
-const extraPages: DashboardNavItem[] = [];
+const extraPages: DashboardNavItem[] = [
+  // Teachers and the admin can try it too. Students have it in the sidebar.
+  { label: "Speaking partner", slug: "speaking", icon: Mic, description: "What students use to practise speaking with the AI.", ready: true },
+];
 
 export function dashboardHref(slug: string) {
   return slug ? `/dashboard/${slug}` : "/dashboard";

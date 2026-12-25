@@ -1,28 +1,44 @@
 import "server-only";
+import { MongoServerError } from "mongodb";
+import { db } from "@/lib/db/mongodb";
 
-// A simple "max N messages per X minutes" limit per visitor, kept in server memory.
-// Good enough for one server. If the site later runs on many servers,
-// move this to the database so all servers share the count.
+// A "max N times per X minutes" limit, counted in MongoDB.
+// Hosting services run several copies of the site at once. They all share this count.
 
-const hits = new Map<string, number[]>();
+const limits = () => db.collection<{ _id: string; count: number; expiresAt: Date }>("rate_limits");
 
-export function checkRateLimit(key: string, limit: number, windowMs: number) {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs);
+let cleanup: Promise<unknown> | null = null;
+/** MongoDB deletes old counts itself. */
+function ensureCleanup() {
+  cleanup ??= limits()
+    .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
+    .catch((error) => {
+      cleanup = null;
+      console.error("[rate-limit] couldn't create the index:", error);
+    });
+  return cleanup;
+}
 
-  if (recent.length >= limit) {
-    hits.set(key, recent);
+/** Counts this try. False when there were too many. */
+export async function checkRateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
+  await ensureCleanup();
+  const period = Math.floor(Date.now() / windowMs);
+  const count = () =>
+    limits().findOneAndUpdate(
+      { _id: `${key}:${windowMs}:${period}` },
+      { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((period + 1) * windowMs) } },
+      { upsert: true, returnDocument: "after" },
+    );
+  try {
+    const doc = await count().catch((error) => {
+      // Two first tries at the same moment: the other one created the count, so add to it.
+      if (error instanceof MongoServerError && error.code === 11000) return count();
+      throw error;
+    });
+    return (doc?.count ?? 1) <= limit;
+  } catch (error) {
+    // Without a count we can't protect the AI budget or the logins, so the answer is no.
+    console.error("[rate-limit] couldn't count:", error);
     return false;
   }
-
-  recent.push(now);
-  hits.set(key, recent);
-
-  // Clean up old visitors now and then so the map doesn't grow forever.
-  if (hits.size > 5000) {
-    for (const [k, times] of hits) {
-      if (times.every((time) => now - time >= windowMs)) hits.delete(k);
-    }
-  }
-  return true;
 }

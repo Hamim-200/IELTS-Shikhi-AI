@@ -7,10 +7,11 @@ import { reviewTask } from "@/lib/ai/task-review";
 import { checkRateLimit } from "@/lib/ai/rate-limit";
 import { canReview, createSubmission, getSubmission, saveAiReview } from "@/lib/db/classroom";
 import { completeLesson, finishMockAttempt, getLesson, getMock, getMockAttempt, getMockSets, getSet, reviewWord, saveAttempt, startMockAttempt, type SectionScore } from "@/lib/db/learning";
+import { recordLesson } from "@/lib/db/typing-progress";
 import { createTicket, saveReview } from "@/lib/db/platform";
 import { actionUser, canOpenLesson, canOpenMock, canOpenSet, getAccess } from "@/lib/learning/access";
 import { countWords, gradeQuestions, percent } from "@/lib/learning/grading";
-import type { ActionResult, Graded } from "@/lib/learning/types";
+import type { ActionResult, Graded, GradedAnswer, LessonResult } from "@/lib/learning/types";
 
 // What students do in the dashboard. Teachers and the admin can try everything too.
 // Answers are always marked here on the server, never in the browser.
@@ -20,29 +21,35 @@ const answersSchema = z.record(z.string().max(40), z.string().max(300));
 const everyone = ["student", "teacher", "admin"] as const;
 const signIn = { ok: false as const, error: "Please log in again." };
 
-export async function submitLessonAction(lessonId: string, input: Record<string, string>): Promise<GradeResult> {
+/** The lesson, if this person may open it. */
+async function openLesson(user: { id: string; role: string }, lessonId: string) {
+  const lesson = await getLesson(String(lessonId));
+  return lesson && (user.role !== "student" || lesson.published) && canOpenLesson(await getAccess(user), lesson) ? lesson : null;
+}
+
+/** Marks one quiz question, so the lesson can answer straight away. */
+export async function checkLessonAnswerAction(lessonId: string, questionId: string, given: string): Promise<{ ok: true; answer: GradedAnswer } | { ok: false; error: string }> {
+  const user = await actionUser([...everyone]);
+  if (!user) return signIn;
+  const lesson = await openLesson(user, lessonId);
+  const question = lesson?.quiz.find((item) => item.id === questionId);
+  if (!question) return { ok: false, error: "This lesson isn't open." };
+  return { ok: true, answer: gradeQuestions([question], { [question.id]: String(given).slice(0, 300) }).answers[0] };
+}
+
+/** Finishes a lesson: marks the whole quiz, saves the best score and gives XP. */
+export async function submitLessonAction(lessonId: string, input: Record<string, string>): Promise<({ ok: true } & LessonResult) | { ok: false; error: string }> {
   const user = await actionUser([...everyone]);
   if (!user) return signIn;
   const answers = answersSchema.safeParse(input);
-  const lesson = await getLesson(String(lessonId));
-  if (!answers.success || !lesson || (user.role === "student" && !lesson.published) || !canOpenLesson(await getAccess(user), lesson)) return { ok: false, error: "This lesson isn't open." };
+  const lesson = await openLesson(user, lessonId);
+  if (!answers.success || !lesson) return { ok: false, error: "This lesson isn't open." };
   const graded = gradeQuestions(lesson.quiz, answers.data);
-  if (user.role === "student") {
-    await completeLesson(user.id, lesson.id, percent(graded.correct, graded.total));
-    revalidatePath("/dashboard", "layout");
-  }
-  return { ok: true, graded };
-}
-
-/** For lessons without questions. */
-export async function markLessonDoneAction(lessonId: string): Promise<ActionResult> {
-  const user = await actionUser(["student"]);
-  if (!user) return signIn;
-  const lesson = await getLesson(String(lessonId));
-  if (!lesson?.published || lesson.quiz.length || !canOpenLesson(await getAccess(user), lesson)) return { ok: false, error: "This lesson isn't open." };
-  await completeLesson(user.id, lesson.id, null);
+  if (user.role !== "student") return { ok: true, graded, reward: null };
+  const first = await completeLesson(user.id, lesson.id, graded.total ? percent(graded.correct, graded.total) : null);
+  const reward = await recordLesson(user.id, lesson, graded, first);
   revalidatePath("/dashboard", "layout");
-  return { ok: true, message: "Lesson done" };
+  return { ok: true, graded, reward };
 }
 
 export async function submitPracticeAction(setId: string, input: Record<string, string>): Promise<GradeResult> {
@@ -121,7 +128,7 @@ export async function aiFeedbackAction(submissionId: string): Promise<ActionResu
   if (!submission || (submission.userId !== user.id && !(await canReview(user, submission)))) return { ok: false, error: "We couldn't find this work." };
   if (submission.words < 20) return { ok: false, error: "The AI needs at least 20 written words." };
   if (submission.aiReview) return { ok: true };
-  if (!checkRateLimit(`task-review-${user.id}`, 10, 3_600_000)) return { ok: false, error: "You've used AI feedback many times. Please try again in an hour." };
+  if (!(await checkRateLimit(`task-review-${user.id}`, 10, 3_600_000))) return { ok: false, error: "You've used AI feedback many times. Please try again in an hour." };
   const result = await reviewTask(submission.skill, submission.task, submission.text);
   if (!result.ok) return result;
   await saveAiReview(submission._id, result.review);
@@ -150,7 +157,7 @@ export async function supportMessageAction(data: FormData): Promise<ActionResult
     .object({ subject: z.string().trim().min(3, "Add a short subject.").max(100), message: z.string().trim().min(10, "Tell us a little more.").max(2000) })
     .safeParse(Object.fromEntries(data));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  if (!checkRateLimit(`support-${user.id}`, 5, 3_600_000)) return { ok: false, error: "You've sent several messages. Please wait for a reply." };
+  if (!(await checkRateLimit(`support-${user.id}`, 5, 3_600_000))) return { ok: false, error: "You've sent several messages. Please wait for a reply." };
   await createTicket({ ...parsed.data, userId: user.id, name: user.name, email: user.email, role: String(user.role ?? "student") });
   revalidatePath("/dashboard/help");
   return { ok: true, message: "Message sent" };

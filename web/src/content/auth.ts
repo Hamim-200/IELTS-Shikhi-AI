@@ -31,6 +31,23 @@ export const loginCopy = {
   submitting: "Logging in...",
 } as const;
 
+export const forgotCopy = {
+  title: "Forgot your password?",
+  description: "Enter your email and we'll send you a link to choose a new one.",
+  submit: "Send the link",
+  submitting: "Sending...",
+  sent: "If this email has an account, a link is on its way. It works for 1 hour. Check your spam folder too.",
+} as const;
+
+export const resetCopy = {
+  title: "Choose a new password",
+  description: "You'll be signed out on your other devices.",
+  submit: "Save password",
+  submitting: "Saving...",
+  saved: "Your new password is saved. Please log in.",
+  badLink: "This link isn't complete or doesn't work any more.",
+} as const;
+
 export const completeProfileCopy = {
   title: "Complete your profile",
   description: "Google gave us your name, email and photo. Tell us a little more to finish your account.",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Lock } from "lucide-react";
+import { CheckCircle2, Lock, Plane } from "lucide-react";
 import { Empty, Heading, Page, Tag, button, inputBox } from "@/components/learning/ui";
 import { getStep } from "@/content/learning/steps";
 import { getLearning, listLessons } from "@/lib/db/learning";
@@ -32,11 +32,11 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
         <Empty>No lessons match your search.</Empty>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((lesson) => {
+          {shown.map((lesson, index) => {
             const result = done.get(lesson.id);
             return (
-              <li key={lesson.id}>
-                <Link href={`/dashboard/lessons/${lesson.id}`} className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-soft transition-colors hover:border-primary/40">
+              <li key={lesson.id} className="animate-rise" style={{ animationDelay: `${Math.min(index, 11) * 45}ms` }}>
+                <Link href={`/dashboard/lessons/${lesson.id}`} className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 shadow-soft transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lift">
                   <span className="text-xs font-semibold text-primary">{getStep(lesson.stepId)?.label}</span>
                   <span className="mt-1 font-heading font-bold text-foreground">{lesson.title}</span>
                   <span lang="bn" className="text-sm text-muted-foreground">{lesson.titleBn}</span>
@@ -44,6 +44,7 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
                     {result && <Tag tone="green"><CheckCircle2 className="size-3.5" />{result.score === null ? "Done" : `Best ${result.score}%`}</Tag>}
                     {lesson.free ? <Tag tone="blue">Free</Tag> : !canOpenLesson(access, lesson) && <Tag><Lock className="size-3" />Paid plan</Tag>}
                     <span className="text-xs text-muted-foreground">{lesson.minutes} min</span>
+                    <Plane aria-hidden="true" className="ml-auto size-4 rotate-45 text-primary transition-transform duration-300 group-hover:translate-x-1.5" />
                   </span>
                 </Link>
               </li>

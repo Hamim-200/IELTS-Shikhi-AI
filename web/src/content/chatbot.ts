@@ -55,6 +55,8 @@ export const chatbot = {
 
 /** Limits shared by the browser and the server. */
 export const CHAT_LIMITS = {
+  /** Messages a day from all visitors without an account together. This protects your AI budget. */
+  visitorsPerDay: 1500,
   /** Characters in one message. */
   maxMessageLength: 2000,
   /** Messages sent to the AI each time (older ones are dropped). */

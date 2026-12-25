@@ -21,6 +21,9 @@ export const institutionSchema = z
   .min(2, "Please enter your institution name.")
   .max(120, "Institution name is too long.");
 
+// Only the places our photos really come from. Another address could be used to follow visitors.
+export const photoSchema = z.string().max(500).refine((value) => URL.canParse(value) && /^https:\/\/([a-z0-9-]+\.)*(ibb\.co|googleusercontent\.com)$/.test(new URL(value).origin));
+
 export const roleSchema = z.enum(PUBLIC_ROLES, { message: "Choose Student or Teacher." });
 
 // Profile photos: JPG, PNG or WebP, up to 2 MB. Checked in the browser and again on the server.
@@ -61,6 +64,12 @@ export const registerSchema = z
     path: ["confirmPassword"],
     message: "Passwords do not match.",
   });
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export const resetPasswordSchema = z
+  .object({ password: passwordSchema, confirmPassword: z.string().min(1, "Please confirm your password.") })
+  .refine((data) => data.password === data.confirmPassword, { path: ["confirmPassword"], message: "Passwords do not match." });
 
 export const loginSchema = z.object({
   email: emailSchema,

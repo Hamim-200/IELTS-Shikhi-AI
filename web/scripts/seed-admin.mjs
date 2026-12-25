@@ -27,11 +27,16 @@ try {
   const accounts = db.collection("account");
 
   // Indexes that keep lookups fast and emails unique.
-  await users.createIndex({ email: 1 }, { unique: true });
-  await users.createIndex({ status: 1, createdAt: -1 });
-  await db.collection("session").createIndex({ token: 1 }, { unique: true });
-  await db.collection("session").createIndex({ userId: 1 });
-  await accounts.createIndex({ userId: 1 });
+  // The website may have made the same index already, under another name (error 85). That's fine.
+  const index = (collection, keys, options) =>
+    collection.createIndex(keys, options).catch((error) => {
+      if (error.code !== 85) throw error;
+    });
+  await index(users, { email: 1 }, { unique: true });
+  await index(users, { status: 1, createdAt: -1 });
+  await index(db.collection("session"), { token: 1 }, { unique: true });
+  await index(db.collection("session"), { userId: 1 });
+  await index(accounts, { userId: 1 });
 
   const now = new Date();
   const passwordHash = await hashPassword(ADMIN_PASSWORD);

@@ -158,13 +158,14 @@ export async function getLearning(userId: string) {
   const doc = await progressCol().findOne({ _id: userId });
   return { lessons: doc?.lessons ?? [], vocab: doc?.vocab ?? {} };
 }
-/** Marks a lesson done and keeps the best quiz score. */
+/** Marks a lesson done and keeps the best quiz score. Returns true the first time. */
 export async function completeLesson(userId: string, lessonId: string, score: number | null) {
   const { lessons } = await getLearning(userId);
   const old = lessons.find((item) => item.id === lessonId);
   const best = score === null ? (old?.score ?? null) : Math.max(score, old?.score ?? 0);
   const next = [...lessons.filter((item) => item.id !== lessonId), { id: lessonId, score: best, at: old?.at ?? new Date() }];
   await progressCol().updateOne({ _id: userId }, { $set: { lessons: next, updatedAt: new Date() } }, { upsert: true });
+  return !old;
 }
 
 // Known words come back later each time (1, 2, 4, 8, 16 days). Forgotten words start again today.

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { addEventAction, deleteEventAction } from "@/app/dashboard/manage-actions";
 import { ActionButton, ActionForm } from "@/components/learning/action-form";
-import { Card, Empty, Heading, Page, Tag, formatDateTime, inputBox } from "@/components/learning/ui";
+import { Card, Empty, Heading, Page, Tag, buttonOutline, formatDateTime, inputBox } from "@/components/learning/ui";
 import { listCourses, listEvents, type EventDoc } from "@/lib/db/classroom";
 import { requireRole } from "@/lib/learning/access";
+import { EVENT_KINDS, eventKinds } from "@/lib/learning/types";
 
 export const metadata: Metadata = { title: "Schedule", robots: { index: false, follow: false } };
 
@@ -23,19 +26,21 @@ export default async function SchedulePage() {
         <p className="text-sm text-muted-foreground">{formatDateTime(event.at)} · {titles.get(event.courseId)}</p>
         {event.note && <p className="mt-1 whitespace-pre-line text-sm">{event.note}</p>}
       </div>
-      <Tag tone={event.kind === "class" ? "blue" : "amber"}>{event.kind === "class" ? "Class" : "Deadline"}</Tag>
+      <Tag tone={eventKinds[event.kind].tone}>{eventKinds[event.kind].label}</Tag>
       {teacher && <ActionButton danger action={deleteEventAction.bind(null, event._id)} confirm={{ title: "Remove this?", text: `"${event.title}" will disappear for your students too.`, label: "Remove" }}>Remove</ActionButton>}
     </li>
   );
   return (
     <Page narrow>
-      <Heading title="Classes and deadlines" text="Times are in Bangladesh time." />
+      <Heading title="Classes, exams and deadlines" text="Times are in Bangladesh time.">
+        {teacher && courses.length > 0 && <Link href="/dashboard/assistant?tool=schedule" className={buttonOutline}><Sparkles aria-hidden="true" className="size-4" />Plan with AI</Link>}
+      </Heading>
       {teacher && courses.length > 0 && (
         <Card title="Add to the schedule">
           <ActionForm action={addEventAction} submit="Add" reset>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm font-semibold">Course<select name="courseId" required className={`${inputBox} mt-1.5`}>{courses.map((course) => <option key={course._id} value={course._id}>{course.title}</option>)}</select></label>
-              <label className="text-sm font-semibold">Type<select name="kind" className={`${inputBox} mt-1.5`}><option value="class">Class</option><option value="deadline">Deadline</option></select></label>
+              <label className="text-sm font-semibold">Type<select name="kind" className={`${inputBox} mt-1.5`}>{EVENT_KINDS.map((kind) => <option key={kind} value={kind}>{eventKinds[kind].label}</option>)}</select></label>
               <label className="text-sm font-semibold">Title<input name="title" required minLength={3} maxLength={120} className={`${inputBox} mt-1.5`} /></label>
               <label className="text-sm font-semibold">Date and time<input type="datetime-local" name="at" required className={`${inputBox} mt-1.5`} /></label>
             </div>
