@@ -58,7 +58,8 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[chat] AI request failed:", error);
     const status = (error as { status?: number })?.status;
-    return errorResponse(status === 429 ? chatbot.errors.aiBusy : chatbot.errors.generic, 502);
+    const busy = status === 429 || status === 500 || status === 503 || status === 504;
+    return errorResponse(busy ? chatbot.errors.aiBusy : chatbot.errors.generic, 503);
   }
 
   const encoder = new TextEncoder();
