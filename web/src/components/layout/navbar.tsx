@@ -17,9 +17,9 @@ type NavItem = { label: string; href: string; icon?: LucideIcon };
 // Desktop links: no background. A gradient underline grows from the middle on hover,
 // and stays under the link of the page you are on.
 const linkStyle =
-  "group relative px-3 py-2 text-sm font-medium text-white/70 outline-none transition-colors hover:text-white focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-soft-blue";
+  "group relative whitespace-nowrap px-2 py-2 xl:px-3 text-sm font-medium text-white/70 outline-none transition-colors hover:text-white focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-soft-blue";
 const underlineStyle =
-  "absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-linear-to-r from-soft-blue via-sky-300 to-teal-300";
+  "absolute inset-x-2 xl:inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-linear-to-r from-soft-blue via-sky-300 to-teal-300";
 
 // True when the link points to the page we are on (or a page inside it).
 function isActive(pathname: string, href: string) {
@@ -80,7 +80,7 @@ export function Navbar() {
         >
           <Logo />
 
-          <ul className="hidden items-center gap-2 lg:flex">
+          <ul className="hidden items-center gap-1 lg:flex xl:gap-2">
             {navItems.map((item) => {
               const active = isActive(pathname, item.href);
               const Icon = item.icon;

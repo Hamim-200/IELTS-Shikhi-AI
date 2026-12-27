@@ -211,6 +211,10 @@ npm run dev
 - [ ] Mock test Reading passages are 480 to 650 words, shorter than in the real test. The pricing page promises 10 mock tests; there is 1 so far.
 - [ ] Not built yet: level check quiz, forgot password
 
+### Free resources (`/free-resources`)
+- [x] Public page in the navbar: plain lists of books, movies, YouTube channels and websites. Every name opens its own page in a new tab
+- [x] All titles, links and notes are in `web/src/content/free-resources.ts`. Check the links now and then
+
 ### Newsletter (`/newsletter`, `/dashboard/newsletter`)
 - [x] The footer form opens `/newsletter`: the rules, a box to agree, then the email is saved and a welcome email goes out
 - [x] Admin page: write a daily update, weekly update or offer, preview it, send a test, send it to every subscriber, see how many got it. A second page lists the subscribers

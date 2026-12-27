@@ -13,6 +13,7 @@ export const siteConfig = {
     { label: "Outline", href: "/outline" },
     { label: "Level Check", href: "/level-check" },
     { label: "Games", href: "/games" },
+    { label: "Free Resources", href: "/free-resources" },
     { label: "Pricing", href: "/pricing" },
   ],
   // Where the Log in and Register buttons go.
