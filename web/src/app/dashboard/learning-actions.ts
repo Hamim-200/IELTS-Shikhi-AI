@@ -2,13 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { getStep } from "@/content/learning/steps";
 import { allWords } from "@/content/learning/vocabulary";
 import { reviewTask } from "@/lib/ai/task-review";
 import { checkRateLimit } from "@/lib/ai/rate-limit";
 import { canReview, createSubmission, getSubmission, saveAiReview } from "@/lib/db/classroom";
-import { completeLesson, finishMockAttempt, getLesson, getMock, getMockAttempt, getMockSets, getSet, reviewWord, saveAttempt, startMockAttempt, type SectionScore } from "@/lib/db/learning";
+import { completeLesson, finishMockAttempt, getLearning, getLesson, getMock, getMockAttempt, getMockSets, getSet, listLessons, reviewWord, saveAttempt, startMockAttempt, type SectionScore } from "@/lib/db/learning";
 import { recordLesson } from "@/lib/db/typing-progress";
-import { createTicket, saveReview } from "@/lib/db/platform";
+import { createTicket, hideReviewPrompt, saveReview, shouldAskReview } from "@/lib/db/platform";
 import { actionUser, canOpenLesson, canOpenMock, canOpenSet, getAccess } from "@/lib/learning/access";
 import { countWords, gradeQuestions, percent } from "@/lib/learning/grading";
 import type { ActionResult, Graded, GradedAnswer, LessonResult } from "@/lib/learning/types";
@@ -48,8 +49,16 @@ export async function submitLessonAction(lessonId: string, input: Record<string,
   if (user.role !== "student") return { ok: true, graded, reward: null };
   const first = await completeLesson(user.id, lesson.id, graded.total ? percent(graded.correct, graded.total) : null);
   const reward = await recordLesson(user.id, lesson, graded, first);
+  const askReview = (await shouldAskReview(user.id, "lesson")) ? { stage: first ? await finishedStage(user.id, lesson.stepId) : null } : null;
   revalidatePath("/dashboard", "layout");
-  return { ok: true, graded, reward };
+  return { ok: true, graded, reward, askReview };
+}
+
+/** The name of this stage if the student has now done all of its lessons. */
+async function finishedStage(userId: string, stepId: string) {
+  const [lessons, learning] = await Promise.all([listLessons(), getLearning(userId)]);
+  const done = new Set(learning.lessons.map((item) => item.id));
+  return lessons.every((lesson) => lesson.stepId !== stepId || done.has(lesson.id)) ? (getStep(stepId)?.label ?? null) : null;
 }
 
 export async function submitPracticeAction(setId: string, input: Record<string, string>): Promise<GradeResult> {
@@ -137,15 +146,22 @@ export async function aiFeedbackAction(submissionId: string): Promise<ActionResu
 }
 
 export async function submitReviewAction(data: FormData): Promise<ActionResult> {
-  const user = await actionUser(["student"]);
+  const user = await actionUser(["student", "teacher"]);
   if (!user) return signIn;
   const parsed = z
-    .object({ rating: z.coerce.number().int().min(1).max(5), goal: z.string().trim().min(2).max(40), text: z.string().trim().min(20, "Write at least 20 characters.").max(300, "Keep it under 300 characters.") })
+    .object({ rating: z.coerce.number("Choose your stars.").int().min(1, "Choose your stars.").max(5), goal: z.string().trim().min(2, "Tell us what you learn or teach.").max(40), text: z.string().trim().min(20, "Write at least 20 characters.").max(300, "Keep it under 300 characters.") })
     .safeParse(Object.fromEntries(data));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  await saveReview(user.id, { ...parsed.data, name: user.name });
+  await saveReview(user.id, { ...parsed.data, name: user.name, role: user.role === "teacher" ? "teacher" : "student" });
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: "Thank you! The admin will check it first." };
+}
+
+export async function hideReviewPromptAction(until: "later" | "never"): Promise<ActionResult> {
+  const user = await actionUser(["student", "teacher"]);
+  if (!user) return signIn;
+  await hideReviewPrompt(user.id, until === "never" ? "never" : "later");
+  return { ok: true };
 }
 
 export async function supportMessageAction(data: FormData): Promise<ActionResult> {

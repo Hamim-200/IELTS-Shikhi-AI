@@ -1,4 +1,3 @@
-import type { Review } from "@/types/review";
 
 import {
   ALargeSmall,
@@ -125,13 +124,13 @@ export const gap: {
   lead: string;
   accent: string;
   hint: string;
-  /** Left to right on the arc: three on the left, three on the right. */
+  /** Left to right on the wheel: three on the left of IELTS Shikhi AI, three on the right. */
   problems: GapProblem[];
   bridge: { title: string; subtitle: string; text: string };
 } = {
   lead: "Many learners want to speak English, but something stops them.",
   accent: "IELTS Shikhi AI bridges the gap",
-  hint: "Hover or tap a piece to see how we help.",
+  hint: "Click a piece to see how we help.",
   problems: [
     {
       id: "fear",
@@ -318,18 +317,6 @@ export const faq: { eyebrow: string; title: string; text: string; items: { q: st
   ],
 };
 
-// Demo reviews. Real reviews will replace these after students submit them and an admin approves them.
-export const demoReviews: Review[] = [
-  { id: "d1", name: "Rahim A.", goal: "Basic English learner", rating: 5, demo: true, text: "I could not say one full sentence before. Starting from the alphabet with Bangla explanations made me feel safe." },
-  { id: "d2", name: "Nusrat J.", goal: "IELTS learner", rating: 5, demo: true, text: "Practising by question type finally showed me what the Reading section is really asking." },
-  { id: "d3", name: "Tanvir H.", goal: "Basic English learner", rating: 5, demo: true, text: "Short grammar lessons in simple Bangla. Tenses are not scary for me anymore." },
-  { id: "d4", name: "Mim S.", goal: "IELTS learner", rating: 4, demo: true, text: "The study roadmap tells me what to practise next, so I never waste time deciding." },
-  { id: "d5", name: "Sabbir K.", goal: "Speaking practice", rating: 5, demo: true, text: "Speaking step by step took away my fear of talking to foreigners." },
-  { id: "d6", name: "Farhana R.", goal: "Basic English learner", rating: 5, demo: true, text: "The vocabulary and typing games make daily practice something I look forward to." },
-  { id: "d7", name: "Arif M.", goal: "IELTS learner", rating: 4, demo: true, text: "Mock tests helped me get used to the time pressure before exam day." },
-  { id: "d8", name: "Tasnim B.", goal: "Writing practice", rating: 5, demo: true, text: "My teacher's feedback on Writing Task 2 was clear, kind and easy to act on." },
-];
-
 // The "Find your starting stage" section. The questions are in content/level-check.ts.
 export const levelCheck: {
   eyebrow: string;
@@ -370,4 +357,4 @@ export const finalCta: {
   text: "From the first letter to IELTS, one clear step at a time. We help you prepare, but we cannot guarantee exam results.",
   primary: { label: "Register", href: "/register" },
   secondary: { label: "Find your starting stage", href: "/level-check" },
-};
+};

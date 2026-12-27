@@ -6,14 +6,16 @@ import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { sendNewsletterAction, sendTestAction } from "@/app/dashboard/newsletter/actions";
 import { button, buttonOutline, inputBox } from "@/components/learning/ui";
+import { MessageEditor } from "@/components/newsletter/message-editor";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { kindLabels, NEWSLETTER_KINDS } from "@/content/newsletter";
 import type { ActionResult } from "@/lib/learning/types";
+import { emptyDoc } from "@/lib/newsletter/doc";
 import { newsletterEmail, type NewsletterContent } from "@/lib/newsletter/email";
 import { newsletterSchema } from "@/lib/validations/newsletter";
 import { cn } from "@/lib/utils";
 
-const blank: NewsletterContent = { kind: "daily", subject: "", body: "", buttonText: "", buttonUrl: "" };
+const blank: NewsletterContent = { kind: "daily", subject: "", body: emptyDoc, buttonText: "", buttonUrl: "" };
 
 /** Write a newsletter, see it as subscribers will, try it on yourself, then send it to everyone. */
 export function ComposeForm({ subscribers }: { subscribers: number }) {
@@ -25,6 +27,8 @@ export function ComposeForm({ subscribers }: { subscribers: number }) {
   const people = `${subscribers} ${subscribers === 1 ? "subscriber" : "subscribers"}`;
   // Made once for each newsletter. The server sends the same one only once, even after a double click or a lost answer.
   const [id, setId] = useState("");
+  /** Goes up after sending, which gives an empty editor. */
+  const [round, setRound] = useState(0);
 
   function ready() {
     const checked = newsletterSchema.safeParse(content);
@@ -46,6 +50,7 @@ export function ComposeForm({ subscribers }: { subscribers: number }) {
       () => {
         setContent(blank);
         setId("");
+        setRound((old) => old + 1);
         router.refresh();
       },
     );
@@ -78,9 +83,8 @@ export function ComposeForm({ subscribers }: { subscribers: number }) {
           <input value={content.subject} maxLength={120} onChange={(event) => change({ subject: event.target.value })} placeholder="Five words for today" className={cn(inputBox, "mt-1.5 font-normal")} />
         </label>
         <div>
-          <label htmlFor="newsletter-body" className="text-sm font-semibold">Message</label>
-          <textarea id="newsletter-body" aria-describedby="newsletter-help" rows={12} maxLength={10_000} value={content.body} onChange={(event) => change({ body: event.target.value })} placeholder={"Hello! Here is today's update.\n\n## New words\n- **habit**: অভ্যাস"} className={cn(inputBox, "mt-1.5 leading-relaxed")} />
-          <p id="newsletter-help" className="mt-1.5 text-sm text-muted-foreground">Start a line with ## for a heading or - for a list. Put **two stars** around bold words. Web addresses become links.</p>
+          <p id="newsletter-body-label" className="text-sm font-semibold">Message</p>
+          <MessageEditor key={round} labelledBy="newsletter-body-label" onChange={(body) => change({ body })} />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold">

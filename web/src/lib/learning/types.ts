@@ -107,5 +107,6 @@ export type GradedAnswer = { id: string; given: string; correct: boolean; answer
 export type Graded = { correct: number; total: number; answers: GradedAnswer[] };
 /** What a student gets for finishing a lesson. */
 export type LessonReward = { xp: number; lines: { label: string; xp: number }[]; newBadges: string[]; level: number; leveledUp: boolean; streak: number };
-export type LessonResult = { graded: Graded; reward: LessonReward | null };
+/** `askReview` asks what the student thinks of the site. `stage` is set when this lesson finished a whole stage. */
+export type LessonResult = { graded: Graded; reward: LessonReward | null; askReview?: { stage: string | null } | null };
 export type ActionResult = { ok: true; message?: string; id?: string } | { ok: false; error: string };

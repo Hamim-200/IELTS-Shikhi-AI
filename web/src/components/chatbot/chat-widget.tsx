@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MessageCircle, X } from "lucide-react";
 import { chatbot } from "@/content/chatbot";
+import { useFloatingPanel } from "@/components/layout/use-floating-panel";
 import { ChatPanel } from "@/components/chatbot/chat-panel";
 import { useChat } from "@/components/chatbot/use-chat";
 
@@ -13,7 +14,7 @@ import { useChat } from "@/components/chatbot/use-chat";
 // It lives once in app/layout.tsx, so the chat stays open while you change pages.
 
 // Pages where the helper would get in the way of a form, a test or a spoken conversation.
-const HIDDEN_ON = ["/login", "/register", "/forgot-password", "/reset-password", "/complete-profile", "/level-check", "/dashboard/speaking"];
+export const HIDDEN_ON = ["/login", "/register", "/forgot-password", "/reset-password", "/complete-profile", "/level-check", "/dashboard/speaking"];
 const REMINDER_SEEN_KEY = "shikhi-chat-reminder-seen";
 
 export function ChatWidget() {
@@ -29,7 +30,7 @@ function FloatingChat() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const chat = useChat();
-  const [open, setOpen] = useState(false);
+  const { open, otherOpen, setOpen } = useFloatingPanel("chat");
   const [showReminder, setShowReminder] = useState(false);
   const [reminderLine, setReminderLine] = useState(0);
 
@@ -71,7 +72,7 @@ function FloatingChat() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, setOpen]);
 
   if (hidden) return null;
 
@@ -115,7 +116,7 @@ function FloatingChat() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {showReminder && !open && (
+        {showReminder && !open && !otherOpen && (
           <motion.div
             key="reminder"
             {...pop}

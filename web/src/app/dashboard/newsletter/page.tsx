@@ -9,6 +9,7 @@ import { kindLabels } from "@/content/newsletter";
 import { countNewsletters, listNewsletters, subscriberCounts, type SentNewsletter } from "@/lib/db/newsletter";
 import { isEmailReady, siteUrl } from "@/lib/email/mailer";
 import { requireRole } from "@/lib/learning/access";
+import { asDoc, docText } from "@/lib/newsletter/doc";
 import { DAILY_LIMIT } from "@/lib/newsletter/send";
 
 export const metadata: Metadata = { title: "Newsletter", robots: { index: false, follow: false } };
@@ -67,7 +68,7 @@ export default async function NewsletterAdminPage() {
                 )}
                 <details className="mt-2 text-sm">
                   <summary className="cursor-pointer font-semibold text-primary">Read it</summary>
-                  <p className="mt-2 max-w-3xl whitespace-pre-line break-words">{item.body}</p>
+                  <p className="mt-2 max-w-3xl whitespace-pre-line break-words">{docText(asDoc(item.body))}</p>
                 </details>
                 <p className="mt-2 text-xs text-muted-foreground">{formatDateTime(item.createdAt)}, by {item.by}</p>
               </li>

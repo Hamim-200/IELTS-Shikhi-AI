@@ -82,11 +82,12 @@ export async function markNotificationsRead(userId: string, ids: string[]) {
 // ---------- Student reviews ----------
 
 export type ReviewStatus = "pending" | "approved" | "rejected";
-export type ReviewDoc = { _id: string; name: string; goal: string; rating: number; text: string; status: ReviewStatus; createdAt: Date };
-// One review per student: _id is the student's id.
+/** Reviews without a role are from before teachers could write one, so from students. */
+export type ReviewDoc = { _id: string; role?: "student" | "teacher"; name: string; goal: string; rating: number; text: string; status: ReviewStatus; createdAt: Date };
+// One review per person: _id is the user's id.
 const reviewsCol = () => db.collection<ReviewDoc>("reviews");
 
-export async function saveReview(userId: string, review: Pick<ReviewDoc, "name" | "goal" | "rating" | "text">) {
+export async function saveReview(userId: string, review: Pick<ReviewDoc, "role" | "name" | "goal" | "rating" | "text">) {
   // An edited review waits for approval again.
   await reviewsCol().updateOne({ _id: userId }, { $set: { ...review, status: "pending", createdAt: new Date() } }, { upsert: true });
 }
@@ -105,8 +106,20 @@ export async function listPublicReviews(): Promise<Review[]> {
   return docs.map((doc) => {
     const [first, ...rest] = doc.name.trim().split(/\s+/);
     const last = rest.at(-1);
-    return { id: doc._id, name: last ? `${first} ${last[0]}.` : first, goal: doc.goal, rating: Math.min(5, Math.max(1, doc.rating)) as Review["rating"], text: doc.text };
+    return { id: doc._id, name: last ? `${first} ${last[0]}.` : first, goal: doc.goal, rating: Math.min(5, Math.max(1, doc.rating)) as Review["rating"], text: doc.text, teacher: doc.role === "teacher" };
   });
+}
+
+// When someone doesn't want to be asked for a review.
+const promptsCol = () => db.collection<{ _id: string; homeAfter?: Date; never?: boolean }>("review_prompts");
+/** "later" hides the card on the dashboard home for a week. "never" also stops the question after lessons. */
+export async function hideReviewPrompt(userId: string, until: "later" | "never") {
+  await promptsCol().updateOne({ _id: userId }, { $set: until === "never" ? { never: true } : { homeAfter: new Date(Date.now() + 7 * 86_400_000) } }, { upsert: true });
+}
+/** Whether to ask for a review. Never again once they wrote one. */
+export async function shouldAskReview(userId: string, place: "home" | "lesson") {
+  const [review, prompt] = await Promise.all([getReview(userId), promptsCol().findOne({ _id: userId })]);
+  return !review && !prompt?.never && (place === "lesson" || !prompt?.homeAfter || prompt.homeAfter < new Date());
 }
 
 // ---------- Support messages ----------

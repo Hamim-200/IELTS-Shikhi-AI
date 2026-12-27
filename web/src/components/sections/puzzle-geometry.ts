@@ -1,7 +1,7 @@
-// Shapes for the puzzle arc. Everything is drawn as if a piece sat at the very top of a big
+// Shapes for the puzzle wheel. Everything is drawn as if a piece sat at the very top of a big
 // ring, and each piece is then rotated around the ring's center to its place.
 
-export type TabKind = "flat" | "knob" | "socket";
+type TabKind = "flat" | "knob" | "socket";
 
 export const VIEW = { width: 1200, height: 640 };
 
@@ -17,9 +17,6 @@ export const RING = { cx: CX, cy: CY };
 
 // Where the icon and text go inside a piece (in the un-rotated piece).
 export const CONTENT = { iconTop: 250, iconSize: 36, textTop: 322, lineHeight: 25 };
-
-// Where the empty gap is, for the landing ripple.
-export const SLOT = { x: CX, y: CY - (RI + RO) / 2 };
 
 const RAD = Math.PI / 180;
 type Pair = [number, number];
@@ -58,7 +55,7 @@ function edge(deg: number, outward: boolean, kind: TabKind, side: "left" | "righ
 }
 
 // The outline of one piece, `half` degrees wide on each side of straight up.
-export function piecePath(half: number, left: TabKind, right: TabKind): string {
+function piecePath(half: number, left: TabKind, right: TabKind): string {
   return [
     `M ${fmt(pt(RI, -half))}`,
     edge(-half, true, left, "left"),
@@ -69,19 +66,12 @@ export function piecePath(half: number, left: TabKind, right: TabKind): string {
   ].join(" ");
 }
 
-export type PieceSpec = { angle: number; half: number; left: TabKind; right: TabKind };
+/** The ring's inner and outer edge, for the shadow behind the pieces. */
+export const BAND = { inner: RI, outer: RO };
 
-const HALF = 8;
+// The seven pieces, three times around, fill the whole ring. So the wheel can turn on and on.
+export const SLOTS = 21;
+export const STEP = 360 / SLOTS;
 
-// The six problem pieces, left to right. A knob on one piece fits the socket next to it.
-export const PIECES: PieceSpec[] = [
-  { angle: -50, half: HALF, left: "flat", right: "knob" },
-  { angle: -34, half: HALF, left: "socket", right: "socket" },
-  { angle: -18, half: HALF, left: "knob", right: "socket" },
-  { angle: 18, half: HALF, left: "socket", right: "knob" },
-  { angle: 34, half: HALF, left: "socket", right: "socket" },
-  { angle: 50, half: HALF, left: "knob", right: "flat" },
-];
-
-// The middle piece (IELTS Shikhi AI) with a knob on both sides, filling the gap.
-export const CENTER: PieceSpec = { angle: 0, half: 10, left: "knob", right: "knob" };
+/** Every piece has a knob on the right that fits the socket of the next one. */
+export const PIECE = piecePath(STEP / 2, "socket", "knob");

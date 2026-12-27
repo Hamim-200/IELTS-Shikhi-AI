@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, FileCheck2, Megaphone, Mic, Table2 } from "lucide-react";
 import { Bar, Card, Stats, Tag, button, formatDateTime } from "@/components/learning/ui";
+import { ReviewPrompt } from "@/components/learning/review-prompt";
 import { LevelCard } from "@/components/level-check/level-card";
 import type { Role } from "@/lib/auth/roles";
 import { getAnalytics } from "@/lib/db/analytics";
@@ -8,7 +9,7 @@ import { listCourses, listEvents, listMySubmissions, listSubmissionsFor, teacher
 import { getLearning, listAttempts, listLessons } from "@/lib/db/learning";
 import { getLevel } from "@/lib/db/level-check";
 import { listActivePlans } from "@/lib/db/payments";
-import { getPeople, getSettings, listTickets } from "@/lib/db/platform";
+import { getPeople, getSettings, listTickets, shouldAskReview } from "@/lib/db/platform";
 import { canOpenLesson, getAccess } from "@/lib/learning/access";
 import { percent } from "@/lib/learning/grading";
 import { levelInfo } from "@/lib/level-check/types";
@@ -113,7 +114,13 @@ async function AdminHome() {
   );
 }
 
-export function HomeWidgets({ user }: { user: User }) {
+export async function HomeWidgets({ user }: { user: User }) {
   if (user.role === "admin") return <AdminHome />;
-  return user.role === "teacher" ? <TeacherHome user={user} /> : <StudentHome user={user} />;
+  const ask = await shouldAskReview(user.id, "home");
+  return (
+    <>
+      {ask && <ReviewPrompt role={user.role} />}
+      {user.role === "teacher" ? <TeacherHome user={user} /> : <StudentHome user={user} />}
+    </>
+  );
 }

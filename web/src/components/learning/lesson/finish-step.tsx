@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { animate, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Award, Flame, RotateCcw, Sparkles } from "lucide-react";
+import { ReviewPrompt } from "@/components/learning/review-prompt";
 import { Arrive } from "@/components/learning/lesson/rich-text";
 import { badgeById } from "@/lib/games/typing/rewards";
 import type { LessonResult } from "@/lib/learning/types";
@@ -62,7 +63,7 @@ export function FinishStep({ result, error, pending, next, onSave, onAgain }: Pr
       </div>
     );
   }
-  const { graded, reward } = result;
+  const { graded, reward, askReview } = result;
   const share = graded.total ? graded.correct / graded.total : 1;
   const missed = graded.answers.filter((answer) => !answer.correct);
   return (
@@ -105,6 +106,7 @@ export function FinishStep({ result, error, pending, next, onSave, onAgain }: Pr
         <button type="button" onClick={onAgain} className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 px-6 font-semibold outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white"><RotateCcw aria-hidden="true" className="size-4" />Fly again</button>
         {next && <Link href={next.href} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-semibold text-navy outline-none hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-highlight">Next: {next.title}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></Link>}
       </div>
+      {askReview && <ReviewPrompt role="student" afterLesson stage={askReview.stage} />}
     </div>
   );
 }

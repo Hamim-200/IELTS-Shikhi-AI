@@ -1,13 +1,13 @@
 import { kindLabels, type NewsletterKind } from "@/content/newsletter";
-import { plainText, toBlocks, toPieces, toSections } from "@/lib/learning/rich-text";
+import { asDoc, docText, type Block, type Inline, type NewsletterDoc } from "@/lib/newsletter/doc";
 
 // Builds a newsletter email. The admin's preview in the browser uses the same code, so it looks the same as what is sent.
 
 export type NewsletterContent = {
   kind: NewsletterKind | "welcome";
   subject: string;
-  /** Simple formatting: ## heading, **bold**, *italic*, - lists. Web addresses become links. */
-  body: string;
+  /** From the editor. A string is simple text, see fromSimpleText(). */
+  body: NewsletterDoc | string;
   buttonText: string;
   /** A full address, or a page of our site like /games. */
   buttonUrl: string;
@@ -15,6 +15,8 @@ export type NewsletterContent = {
 type Links = { site: string; unsubscribe: string };
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
+/** A page of our site (/games) needs the full address in an email. */
+const fullUrl = (url: string, site: string) => (url.startsWith("/") ? site + url : url);
 const linkStyle = "color:#3158c8;";
 
 /** Plain text to HTML, with web addresses as links. A full stop after an address isn't part of it. */
@@ -24,31 +26,47 @@ const withLinks = (text: string) =>
     .map((part, i) => (i % 2 ? `<a href="${escapeHtml(part)}" style="${linkStyle}">${escapeHtml(part)}</a>` : escapeHtml(part)))
     .join("");
 
-const inline = (source: string) =>
-  toPieces(source)
-    .map(({ text, bold, italic }) => {
-      const html = withLinks(text);
-      return bold ? `<strong>${html}</strong>` : italic ? `<em>${html}</em>` : html;
+const inlineHtml = (content: Inline[] = [], site: string) =>
+  content
+    .map((part) => {
+      if (part.type === "hardBreak") return "<br>";
+      const marks = part.marks ?? [];
+      const link = marks.find((mark) => mark.type === "link");
+      const has = (type: string) => marks.some((mark) => mark.type === type);
+      let html = link ? escapeHtml(part.text) : withLinks(part.text);
+      if (has("bold")) html = `<strong>${html}</strong>`;
+      if (has("italic")) html = `<em>${html}</em>`;
+      if (has("underline")) html = `<u>${html}</u>`;
+      return link ? `<a href="${escapeHtml(fullUrl(link.attrs.href, site))}" style="${linkStyle}">${html}</a>` : html;
     })
     .join("");
 
-function bodyHtml(body: string) {
-  return toSections(body)
-    .map(({ title, text }) => {
-      const heading = title ? `<h2 style="margin:26px 0 10px;font-size:18px;line-height:1.35;">${inline(title)}</h2>` : "";
-      const blocks = toBlocks(text).map(({ type, items }) =>
-        type === "p"
-          ? `<p style="margin:0 0 16px;">${items.map(inline).join("<br>")}</p>`
-          : `<${type} style="margin:0 0 16px;padding-left:22px;">${items.map((item) => `<li style="margin:0 0 6px;">${inline(item)}</li>`).join("")}</${type}>`,
-      );
-      return heading + blocks.join("");
-    })
-    .join("");
+function blockHtml(block: Block, site: string, inList = false): string {
+  if (block.type === "paragraph" || block.type === "heading") {
+    const align = block.attrs?.textAlign ? `text-align:${block.attrs.textAlign};` : "";
+    // An empty line keeps its height.
+    const html = inlineHtml(block.content, site) || "&nbsp;";
+    if (block.type === "paragraph") return `<p style="margin:0 0 ${inList ? 0 : 16}px;${align}">${html}</p>`;
+    return block.attrs.level === 2
+      ? `<h2 style="margin:26px 0 10px;font-size:20px;line-height:1.35;${align}">${html}</h2>`
+      : `<h3 style="margin:22px 0 8px;font-size:17px;line-height:1.4;${align}">${html}</h3>`;
+  }
+  const tag = block.type === "bulletList" ? "ul" : "ol";
+  const start = block.attrs?.start && block.attrs.start !== 1 ? ` start="${block.attrs.start}"` : "";
+  const items = block.content.map(({ content: [first, ...rest] }) => {
+    const align = first?.type === "paragraph" && first.attrs?.textAlign;
+    const others = rest.map((child) => blockHtml(child, site, true)).join("");
+    // In a centered line, the dot or number stands next to the text, not at the far left.
+    if (align && align !== "left") return `<li style="margin:0 0 6px;text-align:${align};list-style-position:inside;">${inlineHtml(first.content, site)}${others}</li>`;
+    return `<li style="margin:0 0 6px;">${first ? blockHtml(first, site, true) : ""}${others}</li>`;
+  });
+  return `<${tag}${start} style="margin:0 0 ${inList ? 0 : 16}px;padding-left:22px;">${items.join("")}</${tag}>`;
 }
 
 export function newsletterEmail(content: NewsletterContent, { site, unsubscribe }: Links) {
   const label = content.kind === "welcome" ? "Newsletter" : kindLabels[content.kind];
-  const url = content.buttonUrl.startsWith("/") ? site + content.buttonUrl : content.buttonUrl;
+  const url = fullUrl(content.buttonUrl, site);
+  const doc = asDoc(content.body);
   const button = content.buttonText && url;
   const why = "You get this email because you subscribed on IELTS Shikhi AI.";
 
@@ -56,7 +74,7 @@ export function newsletterEmail(content: NewsletterContent, { site, unsubscribe 
     label,
     content.subject,
     "",
-    content.body.split("\n").map((line) => plainText(line.replace(/^## /, ""))).join("\n"),
+    docText(doc),
     ...(button ? ["", `${content.buttonText}: ${url}`] : []),
     "",
     "---",
@@ -80,7 +98,7 @@ export function newsletterEmail(content: NewsletterContent, { site, unsubscribe 
             </tr>
             <tr>
               <td style="padding:28px 32px;font-size:16px;line-height:1.65;overflow-wrap:anywhere;">
-                ${bodyHtml(content.body)}
+                ${doc.content.map((block) => blockHtml(block, site)).join("")}
                 ${button ? `<p style="margin:24px 0 8px;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#3158c8;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px;">${escapeHtml(content.buttonText)}</a></p>` : ""}
               </td>
             </tr>

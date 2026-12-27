@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { Toaster } from "@/components/ui/sonner";
 import { ChatWidget } from "@/components/chatbot/chat-widget";
+import { WordWidget } from "@/components/word-of-day/word-widget";
 import "./globals.css";
 
 // The fonts are stored in app/fonts, so the site also builds and runs without internet.
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteChrome>
           <Footer />
         </SiteChrome>
+        <WordWidget />
         <ChatWidget />
         <Toaster />
 

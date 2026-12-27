@@ -8,14 +8,13 @@ import { GapSection } from "@/components/sections/gap-section";
 import { Hero } from "@/components/sections/hero";
 import { LevelCheckSection } from "@/components/sections/level-check-section";
 import { ReviewsSection } from "@/components/sections/reviews-section";
-import { demoReviews } from "@/content/home";
 import { listPublicReviews } from "@/lib/db/platform";
 
-// Approved student reviews. The demo reviews stay until there are at least four real ones.
+// Reviews from our own students and teachers, once the admin approved them. Without any, the section stays away.
 async function Reviews() {
   await connection();
   const reviews = await listPublicReviews().catch(() => []);
-  return <ReviewsSection reviews={reviews.length >= 4 ? reviews : demoReviews} />;
+  return reviews.length > 0 && <ReviewsSection reviews={reviews} />;
 }
 
 // The navbar and footer come from app/layout.tsx.
@@ -28,10 +27,10 @@ export default function HomePage() {
       <LevelCheckSection />
       <FeaturesSection />
       <FaqSection />
-      <Suspense fallback={<ReviewsSection reviews={demoReviews} />}>
+      <Suspense>
         <Reviews />
       </Suspense>
       <FinalCta />
     </main>
   );
-}
+}

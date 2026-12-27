@@ -1,4 +1,4 @@
-import { Info, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { Section } from "@/components/shared/section";
 import { cn } from "@/lib/utils";
 import type { Review } from "@/types/review";
@@ -22,18 +22,11 @@ function initials(name: string) {
 
 function ReviewCard({ review, colorIndex }: { review: Review; colorIndex: number }) {
   return (
-    <article className="mr-5 w-80 shrink-0 rounded-2xl border border-border bg-card p-5 shadow-card">
-      <div className="flex items-center justify-between">
-        <div className="flex gap-0.5 text-highlight" role="img" aria-label={`${review.rating} out of 5 stars`}>
-          {Array.from({ length: 5 }, (_, i) => (
-            <Star key={i} className={cn("size-4", i < review.rating ? "fill-current" : "text-border")} aria-hidden="true" />
-          ))}
-        </div>
-        {review.demo && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-            Demo
-          </span>
-        )}
+    <article className="w-80 max-w-full shrink-0 rounded-2xl border border-border bg-card p-5 shadow-card">
+      <div className="flex gap-0.5 text-highlight" role="img" aria-label={`${review.rating} out of 5 stars`}>
+        {Array.from({ length: 5 }, (_, i) => (
+          <Star key={i} className={cn("size-4", i < review.rating ? "fill-current" : "text-border")} aria-hidden="true" />
+        ))}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-foreground">“{review.text}”</p>
       <footer className="mt-4 flex items-center gap-3">
@@ -68,7 +61,7 @@ function MarqueeRow({ reviews, reverse = false, offset = 0 }: { reviews: Review[
         {[...reviews, ...reviews].map((review, index) => {
           const copy = index >= reviews.length;
           return (
-            <div key={`${review.id}-${index}`} aria-hidden={copy || undefined} className={cn("flex", copy && "motion-reduce:hidden")}>
+            <div key={`${review.id}-${index}`} aria-hidden={copy || undefined} className={cn("mr-5 flex", copy && "motion-reduce:hidden")}>
               <ReviewCard review={review} colorIndex={offset + (index % reviews.length)} />
             </div>
           );
@@ -78,10 +71,12 @@ function MarqueeRow({ reviews, reverse = false, offset = 0 }: { reviews: Review[
   );
 }
 
+/** Two rows of four cards are wider than the page. With fewer, the same card would show twice at once. */
+const ENOUGH_TO_SCROLL = 8;
+
 // The reviews wall. Pass in only approved reviews.
 export function ReviewsSection({ reviews }: { reviews: Review[] }) {
   const half = Math.ceil(reviews.length / 2);
-  const hasDemo = reviews.some((review) => review.demo);
 
   return (
     <Section id="reviews" labelledBy="reviews-heading" tone="light" className="relative isolate overflow-hidden">
@@ -90,28 +85,30 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
       </div>
 
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Student reviews</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Reviews</p>
         <h2
           id="reviews-heading"
           className="mt-3 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
         >
           Words from{" "}
           <span className="bg-linear-to-r from-primary via-indigo-500 to-violet-500 bg-clip-text text-transparent">
-            our learners
+            {reviews.some((review) => review.teacher) ? "our learners and teachers" : "our learners"}
           </span>
         </h2>
-        {hasDemo && (
-          <p className="mx-auto mt-4 inline-flex items-start gap-2 text-left text-sm text-muted-foreground">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            These are demo reviews for preview. Real reviews from students appear here after an admin approves them.
-          </p>
-        )}
       </div>
 
-      <div className="-mx-4 mt-12 space-y-4 sm:-mx-6">
-        <MarqueeRow reviews={reviews.slice(0, half)} />
-        <MarqueeRow reviews={reviews.slice(half)} reverse offset={2} />
-      </div>
+      {reviews.length < ENOUGH_TO_SCROLL ? (
+        <ul className="mt-12 flex flex-wrap justify-center gap-5">
+          {reviews.map((review, index) => (
+            <li key={review.id} className="flex max-w-full"><ReviewCard review={review} colorIndex={index} /></li>
+          ))}
+        </ul>
+      ) : (
+        <div className="-mx-4 mt-12 space-y-4 sm:-mx-6">
+          <MarqueeRow reviews={reviews.slice(0, half)} />
+          <MarqueeRow reviews={reviews.slice(half)} reverse offset={2} />
+        </div>
+      )}
     </Section>
   );
-}
+}
