@@ -41,6 +41,8 @@ export function LoginForm() {
     }
     toast.success("Welcome back!");
     router.replace(next);
+    // Pages opened before the login are kept in the browser. Without this, a game would still show "Log in to play".
+    router.refresh();
   });
 
   return (

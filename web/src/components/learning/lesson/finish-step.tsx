@@ -10,7 +10,7 @@ import type { LessonResult } from "@/lib/learning/types";
 
 const COLORS = ["#f5a524", "#7895e8", "#ffffff", "#6ee7b7", "#fda4af"];
 
-function Confetti() {
+export function Confetti() {
   const still = useReducedMotion();
   if (still) return null;
   return (
@@ -29,7 +29,7 @@ function Confetti() {
   );
 }
 
-function CountUp({ to }: { to: number }) {
+export function CountUp({ to }: { to: number }) {
   const still = useReducedMotion();
   const [value, setValue] = useState(0);
   useEffect(() => {

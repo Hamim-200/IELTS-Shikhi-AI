@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Keyboard } from "lucide-react";
+import { ArrowRight, Keyboard, Puzzle } from "lucide-react";
 import { LevelCard } from "@/components/typing/level-card";
 import { SpeedHistory } from "@/components/typing/speed-history";
+import { Tag, buttonOutline } from "@/components/learning/ui";
 import { gameModes } from "@/content/typing-games";
+import { wordGuessCopy } from "@/content/word-guess";
 import { listPassages } from "@/lib/db/typing-exercises";
 import { getProgressView, recentActivity } from "@/lib/db/typing-progress";
+import { learnedWords } from "@/lib/db/word-lessons";
 import { requirePlayer } from "@/lib/games/access";
 import { GAME_HOME } from "@/lib/games/typing/path";
 import type { GameMode } from "@/lib/games/typing/types";
 
-export const metadata: Metadata = { title: "My typing practice", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "My games", robots: { index: false, follow: false } };
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
 
@@ -19,10 +22,10 @@ function modeTitle(mode: string | null) {
   return mode && mode in gameModes ? gameModes[mode as GameMode].title : "Practice";
 }
 
-// The student's typing results in the dashboard. The game itself has its own page (GAME_HOME).
-async function TypingResults() {
+// The student's game results in the dashboard. The games themselves have their own pages under /games.
+async function GameResults() {
   const user = await requirePlayer("/dashboard/games");
-  const [progress, recent, passages] = await Promise.all([getProgressView(user.id), recentActivity(user.id, 30), listPassages()]);
+  const [progress, recent, passages, words] = await Promise.all([getProgressView(user.id), recentActivity(user.id, 30), listPassages(), learnedWords(user.id, 12)]);
   const titles = new Map(passages.map((item) => [item.id, item.title]));
   const c = progress.counts;
   const stats = [
@@ -104,6 +107,35 @@ async function TypingResults() {
           )}
         </section>
       </div>
+
+      <section className="rounded-3xl border border-border bg-card p-6 shadow-soft">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-lg font-bold text-foreground">Word Guess</h2>
+            <p className="text-sm text-muted-foreground">
+              {c.wordsSolved} {c.wordsSolved === 1 ? "word" : "words"} learned, {c.spelledFirst} spelled right the first time.
+            </p>
+          </div>
+          <Link href={wordGuessCopy.home} className={buttonOutline}>
+            <Puzzle aria-hidden="true" className="size-4" />
+            Play Word Guess
+          </Link>
+        </div>
+        {words.length > 0 && (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {words.map((item, i) => (
+              <li key={`${item.word.word}-${i}`} className="flex items-start justify-between gap-3 rounded-xl bg-muted/50 p-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-foreground">{item.word.word}</p>
+                  <p lang="bn" className="text-sm text-muted-foreground">{item.word.meaningBn}</p>
+                  {item.word.synonym && <p className="text-xs text-muted-foreground">Synonym: {item.word.synonym}</p>}
+                </div>
+                {item.firstTime && <Tag tone="green">First time</Tag>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
@@ -111,7 +143,7 @@ async function TypingResults() {
 export default function DashboardGamesPage() {
   return (
     <Suspense fallback={<div className="mx-auto h-96 max-w-6xl animate-pulse rounded-3xl bg-muted" />}>
-      <TypingResults />
+      <GameResults />
     </Suspense>
   );
 }

@@ -46,10 +46,11 @@ export const games: Game[] = [
     id: "word-guess",
     slug: "word-guess",
     title: "Word Guess",
-    subtitle: "Find the hidden word of the day in six tries.",
+    subtitle: "Guess a word, build it, write it and learn a synonym.",
     benefit: "Spelling and word recall. Misspelled answers lose marks in Listening and Reading.",
     soonMessage:
       "Soon you can guess a new English word here every day. For now, you can look at the other games.",
+    live: true,
   },
   {
     id: "vocab-match",

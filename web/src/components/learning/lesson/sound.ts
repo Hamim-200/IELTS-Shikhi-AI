@@ -38,7 +38,8 @@ export const useSound = () => useSyncExternalStore(subscribe, isOn, () => true);
 let audio: AudioContext | null = null;
 const tunes = { tap: [520], right: [523, 784], wrong: [220, 175], done: [523, 659, 784, 1047] };
 
-export function chime(name: keyof typeof tunes) {
+/** lift makes the tune higher, one half-tone per step. A game can use it for right answers in a row. */
+export function chime(name: keyof typeof tunes, lift = 0) {
   if (!isOn()) return;
   try {
     audio ??= new AudioContext();
@@ -49,7 +50,7 @@ export function chime(name: keyof typeof tunes) {
       const tone = audio!.createOscillator();
       const volume = audio!.createGain();
       tone.type = "sine";
-      tone.frequency.value = pitch;
+      tone.frequency.value = pitch * 2 ** (lift / 12);
       volume.gain.setValueAtTime(0.0001, at);
       volume.gain.exponentialRampToValueAtTime(name === "tap" ? 0.03 : 0.08, at + 0.015);
       volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);

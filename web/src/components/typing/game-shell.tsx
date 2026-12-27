@@ -6,17 +6,19 @@ import { getSession } from "@/lib/auth/session";
 import type { AuthUser } from "@/lib/auth/auth";
 import { canPlay } from "@/lib/games/access";
 
-// The frame of every typing game page: a dark header under the site navbar, then the content.
+// The frame of every game page (typing and Word Guess): a dark header under the site navbar, then the content.
 // The navbar and footer come from app/layout.tsx.
 
 type ShellProps = {
   title: string;
   text?: string;
   back?: { label: string; href: string };
+  /** Shown next to the title on wide screens, below it on phones. */
+  aside?: ReactNode;
   children: ReactNode;
 };
 
-export function GameShell({ title, text, back = gamesCopy.back, children }: ShellProps) {
+export function GameShell({ title, text, back = gamesCopy.back, aside, children }: ShellProps) {
   return (
     <main id="main-content" className="flex-1 bg-background">
       <header className="relative overflow-hidden bg-navy pb-10 pt-28 text-white sm:pb-12 sm:pt-32">
@@ -26,8 +28,13 @@ export function GameShell({ title, text, back = gamesCopy.back, children }: Shel
             <ArrowLeft aria-hidden="true" className="size-4" />
             {back.label}
           </Link>
-          <h1 className="mt-3 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-          {text && <p className="mt-2 max-w-2xl text-white/75">{text}</p>}
+          <div className={aside ? "mt-3 grid items-center gap-8 lg:grid-cols-2" : "mt-3"}>
+            <div>
+              <h1 className={aside ? "font-heading text-4xl font-extrabold tracking-tight sm:text-6xl" : "font-heading text-3xl font-extrabold tracking-tight sm:text-4xl"}>{title}</h1>
+              {text && <p className={aside ? "mt-3 max-w-md text-lg text-white/75" : "mt-2 max-w-2xl text-white/75"}>{text}</p>}
+            </div>
+            {aside}
+          </div>
         </div>
       </header>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">{children}</div>
@@ -42,7 +49,7 @@ export async function getPlayer(): Promise<{ user: AuthUser | null; allowed: boo
 }
 
 /** Shown instead of the game when the visitor isn't logged in or isn't approved yet. */
-export function LoginCard({ next, pending }: { next: string; pending: boolean }) {
+export function LoginCard({ next, pending, text }: { next: string; pending: boolean; text?: string }) {
   const copy = gamesCopy.login;
   return (
     <section className="mx-auto max-w-xl rounded-3xl border border-border bg-card p-8 text-center shadow-card">
@@ -50,7 +57,7 @@ export function LoginCard({ next, pending }: { next: string; pending: boolean })
         {pending ? <Clock3 aria-hidden="true" className="size-6" /> : <LogIn aria-hidden="true" className="size-6" />}
       </span>
       <h2 className="mt-4 font-heading text-2xl font-bold text-foreground">{pending ? "Almost there" : copy.title}</h2>
-      <p className="mt-2 text-muted-foreground">{pending ? copy.pending : copy.text}</p>
+      <p className="mt-2 text-muted-foreground">{pending ? copy.pending : (text ?? copy.text)}</p>
       {!pending && (
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link

@@ -9,7 +9,9 @@ import {
   Flame,
   Footprints,
   Gauge,
+  Library,
   PenLine,
+  Puzzle,
   RefreshCw,
   Sun,
   Target,
@@ -37,6 +39,8 @@ const badgeIcons: Record<BadgeIcon, LucideIcon> = {
   gauge: Gauge,
   compass: Compass,
   sun: Sun,
+  puzzle: Puzzle,
+  library: Library,
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Dhaka" });
@@ -153,6 +157,7 @@ async function Rewards() {
           <li>Every finished passage: 10 XP plus up to 30 for its length. Accuracy multiplies it: 98%+ ×1.5, 95%+ ×1.25, 90%+ ×1, 80%+ ×0.6, below 80% ×0.25.</li>
           <li>First time you finish a passage in Read &amp; Type: +20. Your first Daily Challenge of the day: double XP.</li>
           <li>Write Your Own: +25 (or +10 if it&apos;s under 50 words). Writing it again after the AI review: +10.</li>
+          <li>Word Guess: 10 XP for each word, +5 if you spell it right the first time, plus up to 8 for harder levels. 15 words a day give XP.</li>
           <li>Each daily mission: +15. Weekly challenge: +100. Streak bonus: +2 XP per streak day (up to +20) on your first good round of the day.</li>
           <li>XP is given 3 times per passage and mode each day, so new passages beat repeating one.</li>
         </ul>

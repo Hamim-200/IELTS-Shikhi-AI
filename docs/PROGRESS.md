@@ -211,6 +211,14 @@ npm run dev
 - [x] Approved student reviews replace the demo reviews on the homepage once there are four
 - [ ] A Bangla and an IELTS teacher should read all content before real students use it
 - [ ] Mock test Reading passages are 480 to 650 words, shorter than in the real test. The pricing page promises 10 mock tests; there is 1 so far.
-- [ ] Not built yet: level check quiz, Word Guess, Vocabulary Match, Sentence Builder, newsletter, forgot password
+- [ ] Not built yet: level check quiz, Vocabulary Match, Sentence Builder, newsletter, forgot password
+
+### Word Guess (`/games/word-guess`)
+- [x] Learn new words (`/games/word-guess/learn`): five words per session, each in four steps: guess from Bangla and a sentence, build from letters, write alone, learn a synonym. Wrong spellings show what to fix, and missed words come back at the end
+- [x] Played as a flight: every finished session lands in the next city (`lib/games/word-guess/route.ts`) and adds a passport stamp. Airport-style letter board, right answers in a row, sounds, sunrise as the session goes on. All motion is off for people who turn animations off
+- [x] 328 built-in words with Bangla, meaning and example (267 also with a synonym) in `web/src/content/word-guess-words.ts`. A Bangla teacher should read them before real students use them
+- [x] Teachers add words at `/dashboard/word-content`, one by one or from an Excel or CSV file (4 to 8 letters)
+- [x] Only for logged-in, approved accounts. XP, streak, badges, missions and the leaderboard are shared with the typing game
+- New collections: guess_words, word_lessons
 
 New collections: lessons, practice_sets, mock_exams, learning_progress, practice_attempts, mock_attempts, courses, schedule_events, submissions, submission_audio, notifications, reviews, support_messages, site_settings.

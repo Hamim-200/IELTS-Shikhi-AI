@@ -13,6 +13,9 @@ export type ProgressCounts = {
   revisions: number;
   dailies: number;
   modesTried: GameMode[];
+  /** Word Guess: learned words (saved as "wordsSolved" since the first version), and those spelled right the first time. */
+  wordsSolved: number;
+  spelledFirst: number;
   bestWpm: number;
   bestAccuracy: number;
   streak: number;
@@ -28,13 +31,15 @@ export const emptyCounts: ProgressCounts = {
   revisions: 0,
   dailies: 0,
   modesTried: [],
+  wordsSolved: 0,
+  spelledFirst: 0,
   bestWpm: 0,
   bestAccuracy: 0,
   streak: 0,
   longestStreak: 0,
 };
 
-export type BadgeIcon = "footprints" | "target" | "crosshair" | "book" | "flame" | "calendar" | "pen" | "refresh" | "gauge" | "compass" | "sun";
+export type BadgeIcon = "footprints" | "target" | "crosshair" | "book" | "flame" | "calendar" | "pen" | "refresh" | "gauge" | "compass" | "sun" | "puzzle" | "library";
 
 export type Badge = {
   id: string;
@@ -57,6 +62,9 @@ export const BADGES: Badge[] = [
   { id: "speed-climber", title: "Speed Climber", description: "Reach 40 WPM with 90% accuracy or more.", icon: "gauge", earned: (c) => c.bestWpm >= 40 },
   { id: "explorer", title: "Explorer", description: "Try all 3 game modes.", icon: "compass", earned: (c) => c.modesTried.length >= 3 },
   { id: "daily-hero", title: "Daily Hero", description: "Finish 5 Daily Challenges.", icon: "sun", earned: (c) => c.dailies >= 5 },
+  { id: "word-finder", title: "Word Finder", description: "Learn your first word in Word Guess.", icon: "puzzle", earned: (c) => c.wordsSolved >= 1 },
+  { id: "word-collector", title: "Word Collector", description: "Learn 25 words in Word Guess.", icon: "library", earned: (c) => c.wordsSolved >= 25 },
+  { id: "spelling-star", title: "Spelling Star", description: "Spell 20 new words right the first time.", icon: "pen", earned: (c) => c.spelledFirst >= 20 },
 ];
 
 export function badgeById(id: string) {
@@ -75,10 +83,11 @@ export type ActivitySummary = {
   accurateRounds: number; // finished at 95%+
   dailyRounds: number;
   writings: number;
+  wordsSolved: number;
   activeDays: number;
 };
 
-export const emptySummary: ActivitySummary = { goodRounds: 0, accurateRounds: 0, dailyRounds: 0, writings: 0, activeDays: 0 };
+export const emptySummary: ActivitySummary = { goodRounds: 0, accurateRounds: 0, dailyRounds: 0, writings: 0, wordsSolved: 0, activeDays: 0 };
 
 export type Goal = {
   id: string;
@@ -97,6 +106,7 @@ const missionPool: Goal[] = [
   { id: "two-rounds", title: "Type 2 passages at 90%+ accuracy", target: 2, xp: MISSION_XP, progress: (s) => s.goodRounds },
   { id: "daily", title: "Finish a Daily Challenge", target: 1, xp: MISSION_XP, progress: (s) => s.dailyRounds },
   { id: "write-1", title: "Write your own version once", target: 1, xp: MISSION_XP, progress: (s) => s.writings },
+  { id: "three-words", title: "Learn 3 words in Word Guess", target: 3, xp: MISSION_XP, progress: (s) => s.wordsSolved },
 ];
 
 /** Today's 3 missions. Everyone gets the same ones on the same day. */
@@ -113,6 +123,7 @@ const weeklyPool: Goal[] = [
   { id: "week-writing", title: "Write your own version 3 times", target: 3, xp: WEEKLY_XP, progress: (s) => s.writings },
   { id: "week-days", title: "Practise on 4 different days", target: 4, xp: WEEKLY_XP, progress: (s) => s.activeDays },
   { id: "week-daily", title: "Finish 4 Daily Challenges", target: 4, xp: WEEKLY_XP, progress: (s) => s.dailyRounds },
+  { id: "week-words", title: "Learn 10 words in Word Guess", target: 10, xp: WEEKLY_XP, progress: (s) => s.wordsSolved },
 ];
 
 /** This week's challenge (one per week). */

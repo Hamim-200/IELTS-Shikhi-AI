@@ -36,7 +36,7 @@ function FloatingChat() {
   const hidden = HIDDEN_ON.some((page) => pathname === page || pathname.startsWith(`${page}/`));
 
   // During a lesson the button stays, but the reminder would cover "Continue".
-  const inLesson = pathname.startsWith("/dashboard/lessons/");
+  const inLesson = pathname.startsWith("/dashboard/lessons/") || pathname === "/games/word-guess/learn";
 
   // Show the reminder once per browser tab, a few seconds after the first page opens.
   useEffect(() => {

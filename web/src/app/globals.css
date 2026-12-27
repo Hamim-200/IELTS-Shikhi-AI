@@ -250,3 +250,17 @@
     }
   }
 }
+
+/* Word Guess: one letter turning over on the airport board */
+@theme {
+  --animate-flap: flap 0.09s ease-in;
+
+  @keyframes flap {
+    from {
+      transform: perspective(200px) rotateX(-85deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
