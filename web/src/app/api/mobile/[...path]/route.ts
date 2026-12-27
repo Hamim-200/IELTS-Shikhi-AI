@@ -19,7 +19,11 @@ export async function GET(request: Request, { params }: RouteContext<"/api/mobil
   if (name === "me" || name === "help" || name === "notifications") {
     const user = (await getSession())?.user;
     if (!user) return signedOut();
-    if (name === "notifications") return send({ items: await getDashboardNotifications(user) });
+    if (name === "notifications") {
+      const items = await getDashboardNotifications(user);
+      // The app shows a title and a text, so the sender goes on the first line of the text.
+      return send({ items: items.map(({ from, ...item }) => (from ? { ...item, body: `From ${from}\n${item.body}` } : item)) });
+    }
     if (name === "help") return send({ tickets: await ticketRows(user.id), ...(await contact()) });
     const [notices, { announcement }] = await Promise.all([getDashboardNotifications(user), getSettings()]);
     const { id: userId, name: fullName, email, image, role, status, phone, institution } = user;

@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bell,
   BookOpen,
   Bot,
   CalendarDays,
@@ -74,6 +75,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
     home,
     { label: "AI assistant", slug: "assistant", icon: Sparkles, badge: "AI", description: "Check homework, plan exams and fill in sheets. You confirm everything.", ready: true },
     { label: "My students", slug: "students", icon: Users, description: "The students assigned to you and how they're doing.", ready: true },
+    { label: "Notifications", slug: "notifications", icon: Bell, description: "Send a message to your students.", ready: true },
     { label: "Courses", slug: "courses", icon: BookOpen, description: "The courses you teach.", ready: true },
     { label: "Lessons & materials", slug: "materials", icon: FolderOpen, description: "Create lessons and link extra materials.", ready: true },
     { label: "Typing content", slug: "typing-content", icon: Keyboard, description: "Add passages for the typing game: paragraph, Bangla meaning and key words.", ready: true },
@@ -85,6 +87,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
   admin: [
     home,
     { label: "Approvals", slug: "approvals", icon: ShieldCheck, description: "Approve or reject new students and teachers.", ready: true },
+    { label: "Notifications", slug: "notifications", icon: Bell, description: "Send a message to students, teachers or both.", ready: true },
     { label: "Students", slug: "students", icon: GraduationCap, description: "Manage student accounts.", ready: true },
     { label: "Teachers", slug: "teachers", icon: Users, description: "Manage teacher accounts and assignments.", ready: true },
     { label: "Courses", slug: "courses", icon: BookOpen, description: "Courses, categories, lessons and materials.", ready: true },
@@ -106,7 +109,7 @@ export const dashboardFooterNav: DashboardNavItem[] = [
 ];
 
 // Pages without a sidebar item (opened from the top bar).
-// Pages that are not in the sidebar but still open inside the dashboard. (Notifications is a dropdown now.)
+// Pages that are not in the sidebar but still open inside the dashboard. (Students read notifications under the bell.)
 const extraPages: DashboardNavItem[] = [
   // Teachers and the admin can try it too. Students have it in the sidebar.
   { label: "Speaking partner", slug: "speaking", icon: Mic, description: "What students use to practise speaking with the AI.", ready: true },

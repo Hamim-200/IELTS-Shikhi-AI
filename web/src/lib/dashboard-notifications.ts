@@ -4,7 +4,7 @@ import { listNotifications } from "@/lib/db/platform";
 import { countUsersByStatus } from "@/lib/db/users";
 
 // What the bell in the dashboard top bar shows.
-// Account notices are built from the account itself. The rest (feedback, courses, schedule)
+// Account notices are built from the account itself. The rest (feedback, courses, schedule, messages)
 // comes from the "notifications" collection, see notify() in lib/db/platform.ts.
 
 export type DashboardNotification = {
@@ -14,6 +14,8 @@ export type DashboardNotification = {
   body: string;
   tone: "info" | "success" | "warning" | "danger";
   href?: string;
+  /** Who wrote it, for messages from the admin or a teacher. */
+  from?: string;
   /** ISO date, shown as "17 Dec". */
   date?: string;
 };
@@ -37,7 +39,7 @@ export async function getDashboardNotifications(user: AuthUser): Promise<Dashboa
 
   if (user.status === "approved") {
     for (const item of await listNotifications(user.id)) {
-      list.push({ id: item._id, title: item.title, body: item.body, href: item.href, tone: "info", date: item.createdAt.toISOString() });
+      list.push({ id: item._id, title: item.title, body: item.body, href: item.href || undefined, from: item.from, tone: "info", date: item.createdAt.toISOString() });
     }
     const approvedAt = (user as { approvedAt?: Date | string | null }).approvedAt;
     list.push({

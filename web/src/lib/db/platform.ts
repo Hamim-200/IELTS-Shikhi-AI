@@ -41,17 +41,30 @@ export async function saveSettings(settings: Settings) {
 
 // ---------- Notifications ----------
 
-export type NotificationDoc = { _id: string; userId: string; title: string; body: string; href: string; createdAt: Date };
+export type NotificationDoc = { _id: string; userId: string; title: string; body: string; href: string; /** Who wrote it, for messages from the admin or a teacher. */ from?: string; createdAt: Date };
 const notificationsCol = () => db.collection<NotificationDoc>("notifications");
 
-export async function notify(userIds: string[], message: { title: string; body: string; href: string }) {
+export async function notify(userIds: string[], message: { title: string; body: string; href: string; from?: string }) {
   const unique = [...new Set(userIds)];
   if (!unique.length) return;
   const createdAt = new Date();
   await notificationsCol().insertMany(unique.map((userId) => ({ _id: newId(), userId, ...message, createdAt })));
 }
 
+let notificationIndex: Promise<unknown> | null = null;
+/** The bell reads these often, so finding one person's notifications must stay fast. */
+function ensureNotificationIndex() {
+  notificationIndex ??= notificationsCol()
+    .createIndex({ userId: 1, createdAt: -1 })
+    .catch((error) => {
+      notificationIndex = null;
+      console.error("[notifications] couldn't create the index:", error);
+    });
+  return notificationIndex;
+}
+
 export async function listNotifications(userId: string, limit = 12) {
+  await ensureNotificationIndex();
   return notificationsCol().find({ userId }).sort({ createdAt: -1 }).limit(limit).toArray();
 }
 

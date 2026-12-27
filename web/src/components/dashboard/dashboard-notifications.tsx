@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Popover } from "radix-ui";
-import { Bell, BellOff, CheckCheck, CircleAlert, CircleCheck, Clock, Info, type LucideIcon } from "lucide-react";
+import { Bell, BellOff, CheckCheck, CircleAlert, CircleCheck, Clock, Info, Megaphone, type LucideIcon } from "lucide-react";
 import type { DashboardNotification } from "@/lib/dashboard-notifications";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +48,38 @@ const toneStyle: Record<DashboardNotification["tone"], { icon: LucideIcon; class
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
 
-export function DashboardNotifications({ items }: { items: DashboardNotification[] }) {
+const CHECK_EVERY = 60_000;
+
+/** The page brings the first list. After that we look for new messages every minute, and when the tab is opened again. */
+function useLatest(fromPage: DashboardNotification[]) {
+  const [latest, setLatest] = useState({ fromPage, items: fromPage });
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      if (document.hidden) return;
+      try {
+        const response = await fetch("/api/notifications");
+        if (!response.ok) return;
+        const { items } = (await response.json()) as { items: DashboardNotification[] };
+        if (active) setLatest({ fromPage, items });
+      } catch {
+        // Offline: keep the old list and try again later.
+      }
+    };
+    const timer = setInterval(check, CHECK_EVERY);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [fromPage]);
+  // A newer list from the page wins.
+  return latest.fromPage === fromPage ? latest.items : fromPage;
+}
+
+export function DashboardNotifications({ items: fromPage }: { items: DashboardNotification[] }) {
+  const items = useLatest(fromPage);
   // The server renders "nothing seen yet" ("" below); the browser then reads the real list.
   const seenRaw = useSyncExternalStore(subscribe, readSeen, () => "");
   const seen = new Set(seenRaw.split(",").filter(Boolean));
@@ -100,7 +131,8 @@ export function DashboardNotifications({ items }: { items: DashboardNotification
           ) : (
             <ul className="max-h-80 divide-y divide-border overflow-y-auto">
               {items.map((item) => {
-                const { icon: Icon, className } = toneStyle[item.tone];
+                const { icon, className } = toneStyle[item.tone];
+                const Icon = item.from ? Megaphone : icon;
                 const isUnread = !seen.has(item.id);
                 const body = (
                   <div className="flex gap-3 px-4 py-3.5">
@@ -109,12 +141,15 @@ export function DashboardNotifications({ items }: { items: DashboardNotification
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="flex items-start gap-2 text-sm font-semibold leading-snug">
-                        <span className="flex-1">{item.title}</span>
+                        <span className="min-w-0 flex-1 break-words">{item.title}</span>
                         {isUnread && <span aria-label="Unread" className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />}
                       </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{item.body}</p>
+                      <p className="mt-0.5 whitespace-pre-line break-words text-xs leading-relaxed text-muted-foreground">{item.body}</p>
                       {item.date && (
-                        <p className="mt-1 text-[11px] font-medium text-muted-foreground/80">{dateFormat.format(new Date(item.date))}</p>
+                        <p className="mt-1 text-[11px] font-medium text-muted-foreground/80">
+                          {item.from && `From ${item.from} · `}
+                          {dateFormat.format(new Date(item.date))}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -137,7 +172,7 @@ export function DashboardNotifications({ items }: { items: DashboardNotification
           )}
 
           <p className="border-t border-border bg-muted/40 px-4 py-2.5 text-center text-[11px] text-muted-foreground">
-            Feedback and reminders will show here soon.
+            New messages show up here by themselves.
           </p>
         </Popover.Content>
       </Popover.Portal>
