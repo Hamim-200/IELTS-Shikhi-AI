@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "check:launch": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-launch.mjs",
-    "seed:admin": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-admin.mjs"
+    "seed:admin": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-admin.mjs",
+    "seed:words": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-words.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

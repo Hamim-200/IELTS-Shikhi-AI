@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Bell,
+  BookA,
   BookOpen,
   Bot,
   CalendarDays,
@@ -96,6 +97,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
     { label: "Lessons & materials", slug: "materials", icon: FolderOpen, description: "All lessons, built-in and from teachers.", ready: true },
     { label: "Question bank", slug: "questions", icon: FileQuestion, description: "All practice questions.", ready: true },
     { label: "Game materials", slug: "game-materials", icon: Gamepad2, description: "Approve what teachers upload for the games, and add your own.", ready: true },
+    { label: "Word of the day", slug: "word-of-day", icon: BookA, description: "The one word everyone sees each day. Add, change or delete words.", ready: true },
     { label: "Mock exams", slug: "mock-exams", icon: ListChecks, description: "Create and schedule mock exams.", ready: true },
     { label: "Reviews", slug: "reviews", icon: Star, description: "Approve reviews from students and teachers before they appear on the homepage.", ready: true },
     { label: "Newsletter", slug: "newsletter", icon: Mail, description: "Send updates and offers by email to everyone who subscribed.", ready: true },
