@@ -5,7 +5,7 @@ import { Check, Eye, Lightbulb, Volume2 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { nextLessonAction, spellAction } from "@/app/games/word-guess/actions";
-import { Feedback, inOtherBox, Listen, NextButton, PlayBar, praise, primary, quiet, useQuietExit, useRow } from "@/components/games/play-kit";
+import { Bangla, Feedback, inOtherBox, Listen, NextButton, PlayBar, praise, primary, quiet, useQuietExit, useRow } from "@/components/games/play-kit";
 import { chime, say } from "@/components/learning/lesson/sound";
 import { FlapBoard, type Flap } from "@/components/word-guess/flap-board";
 import { Landing } from "@/components/word-guess/landing";
@@ -117,7 +117,7 @@ function Task({ title, item }: { title: string; item: LessonItem }) {
   return (
     <header className="text-center">
       <h2 ref={heading} tabIndex={-1} className="font-semibold text-white/80 outline-none">{title}</h2>
-      <p lang="bn" className="text-3xl font-bold sm:text-4xl">{item.word.meaningBn}</p>
+      <p><Bangla text={item.word.meaningBn} className="text-3xl font-bold sm:text-4xl" /></p>
     </header>
   );
 }
@@ -130,10 +130,13 @@ function GuessStep({ item, row, onAnswer, onDone }: StepProps) {
   const answer = item.word.word;
   const clue = gapSentence(item.word) ?? item.word.meaning;
 
+  const banglaOf = (word: string) => item.options.find((option) => option.word === word)?.meaningBn;
+
   function choose(word: string) {
     if (found || wrong.includes(word)) return;
     if (word !== answer) {
       chime("wrong");
+      say(word, banglaOf(word));
       onAnswer(false);
       setWrong([...wrong, word]);
       return;
@@ -164,19 +167,31 @@ function GuessStep({ item, row, onAnswer, onDone }: StepProps) {
           const right = found && option.word === answer;
           const missed = wrong.includes(option.word);
           return (
-            <motion.li key={option.word} animate={missed && !still ? { x: [0, -9, 9, -6, 6, 0] } : undefined} transition={{ duration: 0.35 }}>
+            <motion.li key={option.word} className="relative" animate={missed && !still ? { x: [0, -9, 9, -6, 6, 0] } : undefined} transition={{ duration: 0.35 }}>
               <button
                 type="button"
                 disabled={missed || found}
                 onClick={() => choose(option.word)}
                 className={cn(
-                  "relative flex min-h-16 w-full flex-col items-center justify-center rounded-2xl px-3 py-2 text-xl font-bold",
+                  "relative flex min-h-16 w-full flex-col items-center justify-center rounded-2xl px-12 py-2 text-xl font-bold",
                   right ? "bg-emerald-600 text-white" : missed ? "bg-white/10 text-white/80" : found ? "bg-white/10 text-white/50" : keyCap,
                 )}
               >
                 {option.word}
                 {missed && <span lang="bn" className="text-base font-normal">{option.meaningBn}</span>}
                 {!found && !missed && <kbd aria-hidden="true" className="absolute left-3 top-2 hidden font-sans text-xs font-semibold text-navy/50 lg:block">{i + 1}</kbd>}
+              </button>
+              {/* Hearing a word is not an answer, so a beginner can listen to all three first. */}
+              <button
+                type="button"
+                onClick={() => say(option.word, missed || right ? option.meaningBn : "")}
+                aria-label={`Listen to ${option.word}`}
+                className={cn(
+                  "absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-highlight",
+                  found || missed ? "text-white hover:bg-white/15" : "text-royal hover:bg-secondary",
+                )}
+              >
+                <Volume2 aria-hidden="true" className="size-5" />
               </button>
             </motion.li>
           );
@@ -475,7 +490,7 @@ function LearnStep({ item, review, last, onDone }: { item: LessonItem; review: b
               {word.synonym} {word.synonymBn && <span lang="bn" className="text-lg font-normal">({word.synonymBn})</span>}
             </p>
           </div>
-          <button type="button" onClick={() => say(word.synonym)} aria-label={`Listen to ${word.synonym}`} className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-royal outline-none hover:bg-accent focus-visible:ring-4 focus-visible:ring-ring">
+          <button type="button" onClick={() => say(word.synonym, word.synonymBn)} aria-label={`Listen to ${word.synonym}`} className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-royal outline-none hover:bg-accent focus-visible:ring-4 focus-visible:ring-ring">
             <Volume2 aria-hidden="true" className="size-5" />
           </button>
         </motion.div>

@@ -69,7 +69,7 @@ export function Landing({ lesson, bestRow, pending, onMore }: Props) {
       <ul className="mt-6 grid gap-2 sm:grid-cols-2">
         {lesson.items.map(({ word }) => (
           <li key={word.word}>
-            <button type="button" onClick={() => say(word.word)} className="flex h-full w-full items-center justify-between gap-3 rounded-2xl bg-navy/70 px-4 py-3 text-left outline-none transition-colors hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-white">
+            <button type="button" onClick={() => say(word.word, word.meaningBn)} className="flex h-full w-full items-center justify-between gap-3 rounded-2xl bg-navy/70 px-4 py-3 text-left outline-none transition-colors hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-white">
               <span className="min-w-0">
                 <span className="text-lg font-bold">{word.word}</span> <span lang="bn" className="text-white/80">{word.meaningBn}</span>
                 {word.synonym && <span className="block text-sm text-white/80">Synonym: {word.synonym}</span>}

@@ -41,7 +41,7 @@ export function BuildingDone({ build, bestRow, pending, onMore }: Props) {
       <ul className="mt-5 grid gap-2 text-left">
         {build.items.map((item) => (
           <li key={item.bangla}>
-            <button type="button" onClick={() => say(item.bricks.join(" "))} className="flex w-full items-center justify-between gap-3 rounded-2xl bg-[#f1eff7] px-4 py-3 text-left outline-none transition-colors hover:bg-[#e6e2f1] focus-visible:ring-2 focus-visible:ring-navy">
+            <button type="button" onClick={() => say(item.bricks.join(" "), item.bangla)} className="flex w-full items-center justify-between gap-3 rounded-2xl bg-[#f1eff7] px-4 py-3 text-left outline-none transition-colors hover:bg-[#e6e2f1] focus-visible:ring-2 focus-visible:ring-navy">
               <span className="min-w-0">
                 <span className="block font-bold">{item.bricks.join(" ")}</span>
                 <span lang="bn" className="text-navy/80">{item.bangla}</span>

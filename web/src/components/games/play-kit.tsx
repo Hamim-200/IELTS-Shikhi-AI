@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Flame, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { say, setSound, useSound } from "@/components/learning/lesson/sound";
+import { hush, say, setSound, useSound } from "@/components/learning/lesson/sound";
+import { banglaRecording } from "@/lib/bangla-voice";
 import { cn } from "@/lib/utils";
 
 // Parts shared by Word Guess, Vocabulary Match and Sentence Builder. Colours come from the game around them.
@@ -75,6 +76,17 @@ export function Listen({ text }: { text: string }) {
   );
 }
 
+/** The Bangla text of a question. A tap reads it aloud. */
+export function Bangla({ text, className }: { text: string; className?: string }) {
+  return (
+    <button type="button" onClick={() => say(text)} className={cn("rounded-xl px-2 outline-none hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-current", className)}>
+      <span lang="bn">{text}</span>
+      {banglaRecording(text) && <Volume2 aria-hidden="true" className="ml-2 inline size-5 opacity-80" />}
+      <span className="sr-only">Listen</span>
+    </button>
+  );
+}
+
 export function Feedback({ children }: { children: ReactNode }) {
   return <p role="status" className="min-h-7 text-center text-lg font-semibold">{children}</p>;
 }
@@ -95,5 +107,5 @@ export function NextButton({ onClick, children }: { onClick: () => void; childre
 
 /** Stops the reading voice when the player leaves the game. */
 export function useQuietExit() {
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => hush, []);
 }

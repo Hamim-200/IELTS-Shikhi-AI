@@ -4,7 +4,10 @@ import { completeProfile } from "@/app/complete-profile/actions";
 import * as assistant from "@/app/dashboard/assistant-actions";
 import * as learning from "@/app/dashboard/learning-actions";
 import * as manage from "@/app/dashboard/manage-actions";
+import { checkSentenceAction, nextBuildAction } from "@/app/games/sentence-builder/actions";
 import { saveTypingRound, submitWriting } from "@/app/games/typing-speed-test/actions";
+import { finishRoundAction, nextSetAction } from "@/app/games/vocabulary-match/actions";
+import { nextLessonAction, spellAction } from "@/app/games/word-guess/actions";
 import { redeemCode } from "@/lib/mobile/handoff";
 
 // What the app may do: POST /api/mobile/act/<name> with { args: [...] }.
@@ -43,6 +46,12 @@ export const actions = new Map<string, Action>(
     supportMessage: (fields: unknown) => learning.supportMessageAction(toForm(fields)),
     saveTypingRound,
     submitWriting,
+    spellWord: spellAction,
+    nextWordLesson: nextLessonAction,
+    finishMatchRound: finishRoundAction,
+    nextMatchSet: nextSetAction,
+    checkSentence: checkSentenceAction,
+    nextBuild: nextBuildAction,
     draftFeedback: assistant.draftFeedbackAction,
     checkHomework: assistant.checkHomeworkAction,
     planSchedule: assistant.planScheduleAction,

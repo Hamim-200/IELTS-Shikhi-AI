@@ -7,14 +7,18 @@ import { ACCOUNT_STATUSES, type AccountStatus } from "@/lib/auth/roles";
 import { getAnalytics } from "@/lib/db/analytics";
 import { canReview, getSubmission, listCourses, listEvents, listFeedbackBy, listMembers, listMySubmissions, listSubmissionsFor, teacherStudentIds, type Submission } from "@/lib/db/classroom";
 import { getLearning, getLesson, getMock, getMockAttempt, getMockSets, getSet, listAttempts, listLessons, listMockAttempts, listMocks, listSets, type Attempt, type SectionScore } from "@/lib/db/learning";
+import { currentSet, matchProgress } from "@/lib/db/match-sets";
 import { listActivePlans } from "@/lib/db/payments";
 import { getPeople, getSettings, listReviews, listTickets } from "@/lib/db/platform";
+import { buildProgress, currentBuild } from "@/lib/db/sentence-builds";
 import { listPassages } from "@/lib/db/typing-exercises";
 import { getProgressView, recentActivity, weeklyLeaderboard } from "@/lib/db/typing-progress";
 import { countUsersByStatus, listUsersByStatus } from "@/lib/db/users";
+import { currentLesson, wordProgress } from "@/lib/db/word-lessons";
 import { BADGES } from "@/lib/games/typing/rewards";
 import { buildPath } from "@/lib/games/typing/path";
 import { dayKey, hashString, seededRandom } from "@/lib/games/typing/text";
+import { WORD_LEVELS, type WordLevel } from "@/lib/games/word-guess/types";
 import { canOpenLesson, canOpenMock, canOpenSet, getAccess } from "@/lib/learning/access";
 import { estimateBand, gradeQuestions, percent, toPublicQuestion } from "@/lib/learning/grading";
 import { SKILLS, type Lesson, type MockExam, type PracticeSet } from "@/lib/learning/types";
@@ -167,6 +171,9 @@ const typing: Load = async (user) => {
   const finishedDailies = recent.filter((item) => item.mode === "daily" && item.completed);
   if (passages.length > 1 && passages[daily].id === finishedDailies[0]?.exerciseId) daily = (daily + 1) % passages.length;
   return {
+    xp: view.xp,
+    streak: view.streak,
+    level: view.level.level,
     bestWpm: view.counts.bestWpm,
     dailyId: passages[daily]?.id ?? null,
     doubleXp: !finishedDailies.some((item) => item.xp > 0 && dayKey(item.createdAt) === dayKey()),
@@ -177,6 +184,24 @@ const typing: Load = async (user) => {
     })),
     recent: recent.slice(0, 8).map((item) => ({ title: item.exerciseTitle ?? titles.get(item.exerciseId ?? "") ?? "Passage", wpm: item.wpm, accuracy: item.accuracy, at: item.createdAt })),
   };
+};
+
+/** A game with levels: without an id its start page (levels and collection), with a level like "A1" the open round. */
+function levelGame(start: (userId: string) => Promise<object>, play: (userId: string, level: WordLevel) => Promise<object | null>): Load {
+  return async (user, id) => {
+    if (id) {
+      const level = WORD_LEVELS.find((item) => item === id);
+      const round = level ? await play(user.id, level) : null;
+      return round && { round };
+    }
+    const [{ xp, streak, level }, own] = await Promise.all([getProgressView(user.id), start(user.id)]);
+    return { xp, streak, level: level.level, ...own };
+  };
+}
+
+const wordGuessStart = async (userId: string) => {
+  const { flights, levels } = await wordProgress(userId);
+  return { flights, levels: levels.map(({ learned, ...level }) => ({ ...level, done: learned })) };
 };
 
 const progress: Load = async (user) => {
@@ -304,6 +329,9 @@ export const screens: Record<string, Screen> = {
   vocabulary: { roles: ["student"], load: vocabulary },
   rewards: { roles: everyone, load: rewards },
   typing: { roles: everyone, load: typing },
+  "word-guess": { roles: everyone, load: levelGame(wordGuessStart, currentLesson) },
+  "vocabulary-match": { roles: everyone, load: levelGame(matchProgress, currentSet) },
+  "sentence-builder": { roles: everyone, load: levelGame(buildProgress, currentBuild) },
   progress: { roles: ["student"], load: progress },
   feedback: { roles: ["student"], load: async (user) => ({ work: await workRows(await listMySubmissions(user.id)) }) },
   work: { roles: everyone, load: work },

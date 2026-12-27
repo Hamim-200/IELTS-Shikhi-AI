@@ -124,7 +124,7 @@ function Meet({ words, onDone }: { words: GuessWord[]; onDone: () => void }) {
       <ul className="grid gap-2 sm:grid-cols-2 sm:gap-3">
         {words.map((word, i) => (
           <li key={word.word} className="sm:last:col-span-2">
-            <button type="button" onClick={() => say(word.word)} className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-navy outline-2 -outline-offset-[6px] outline-dashed outline-navy/30 transition-[filter] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-white sm:py-3.5" style={{ backgroundColor: THREADS[i] }}>
+            <button type="button" onClick={() => say(word.word, word.meaningBn)} className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-navy outline-2 -outline-offset-[6px] outline-dashed outline-navy/30 transition-[filter] hover:brightness-110 focus-visible:ring-4 focus-visible:ring-white sm:py-3.5" style={{ backgroundColor: THREADS[i] }}>
               <span className="min-w-0 flex-1">
                 <span className="text-xl font-extrabold sm:text-2xl">{word.word}</span>{" "}
                 <span lang="bn" className="text-lg font-medium">{word.meaningBn}</span>
@@ -180,7 +180,7 @@ function RoundStep({ set, round, row, onAnswer, onJoined, onSaved, onDone }: Rou
     setMessage({ word: set.words[one.right ?? one.left], right });
     chime(right ? "right" : "wrong", right ? row : 0);
     if (!right) return;
-    say(kind === "sentence" ? set.words[one.left].example : kind === "synonym" ? `${set.words[one.left].word}. ${set.words[one.left].synonym}.` : set.words[one.left].word);
+    say(kind === "sentence" ? set.words[one.left].example : kind === "synonym" ? `${set.words[one.left].word}. ${set.words[one.left].synonym}.` : set.words[one.left].word, kind === "bangla" ? set.words[one.left].meaningBn : "");
     onJoined(joined.length + 1);
     if (joined.length + 1 === set.words.length) save(next);
   }
@@ -194,7 +194,7 @@ function RoundStep({ set, round, row, onAnswer, onJoined, onSaved, onDone }: Rou
         {full && reward ? (
           <span className="inline-block rounded-full bg-highlight px-4 py-1 text-navy">+{reward.xp} XP</span>
         ) : full ? null : !message ? (
-          <span className="font-normal text-white/85">Pull a thread across, or tap both sides.</span>
+          <span className="font-normal text-white/85">Tap a card to hear it. Then pull a thread across, or tap its partner.</span>
         ) : message.right ? (
           <>{praise(row)} {message.word.word} = {kind === "synonym" ? message.word.synonym : <span lang="bn">{message.word.meaningBn}</span>}</>
         ) : kind === "bangla" ? (

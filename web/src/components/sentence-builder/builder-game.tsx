@@ -5,7 +5,7 @@ import { Lightbulb, RotateCcw } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion, type PanInfo } from "motion/react";
 import { toast } from "sonner";
 import { checkSentenceAction, nextBuildAction } from "@/app/games/sentence-builder/actions";
-import { Feedback, inOtherBox, Listen, NextButton, PlayBar, praise, primary, quiet, useQuietExit, useRow } from "@/components/games/play-kit";
+import { Bangla, Feedback, inOtherBox, Listen, NextButton, PlayBar, praise, primary, quiet, useQuietExit, useRow } from "@/components/games/play-kit";
 import { chime, say } from "@/components/learning/lesson/sound";
 import { BuildingDone } from "@/components/sentence-builder/building-done";
 import { Site } from "@/components/sentence-builder/site";
@@ -104,10 +104,10 @@ function Plan({ pattern, onDone }: { pattern: SentenceBuild["pattern"]; onDone: 
           {pattern.parts.map((part, i) => (
             <li key={i} className="flex items-center gap-2 sm:gap-3">
               {i > 0 && <span aria-hidden="true" className="text-2xl font-bold">+</span>}
-              <span className="grid h-full place-content-center rounded-md border-2 border-dashed border-white bg-[#1f4fc0] px-3 py-2 text-center">
+              <button type="button" onClick={() => say(part.en.replaceAll(" / ", ", "), part.bn)} className="grid h-full place-content-center rounded-md border-2 border-dashed border-white bg-[#1f4fc0] px-3 py-2 text-center outline-none hover:brightness-110 focus-visible:ring-4 focus-visible:ring-highlight">
                 <span className="text-lg font-bold leading-tight sm:text-xl">{part.en}</span>
                 {part.bn && <span lang="bn" className="text-sm sm:text-base">{part.bn}</span>}
-              </span>
+              </button>
             </li>
           ))}
         </ol>
@@ -166,6 +166,7 @@ function SentenceStep({ build, index, repair, row, onAnswer, onSaved, onDone }: 
     if (full || placed.includes(brick)) return;
     const next = [...placed, brick];
     setPlaced(next);
+    say(item.yard[brick]);
     if (next.length < item.bricks.length) return chime("tap", next.length * 2);
     finish(next, clean);
   }
@@ -185,7 +186,12 @@ function SentenceStep({ build, index, repair, row, onAnswer, onSaved, onDone }: 
     if (ok || stillClean) send(bricks);
   }
 
-  const takeOff = (brick: number) => (wrong ? again() : !right && setPlaced(placed.filter((one) => one !== brick)));
+  /** Every tap on a brick says its word. In a finished sentence that is all it does. */
+  function tapPlaced(brick: number) {
+    say(item.yard[brick]);
+    if (wrong) again();
+    else if (!right) setPlaced(placed.filter((one) => one !== brick));
+  }
   /** Keeps the bricks that are right, and puts the others back in the yard. */
   const again = () => setPlaced(placed.slice(0, good));
 
@@ -200,6 +206,7 @@ function SentenceStep({ build, index, repair, row, onAnswer, onSaved, onDone }: 
     }
     setClean(false);
     setPlaced(next);
+    say(item.yard[brick]);
     if (next.length === item.bricks.length) finish(next, false);
     else chime("tap", next.length * 2);
   }
@@ -230,7 +237,7 @@ function SentenceStep({ build, index, repair, row, onAnswer, onSaved, onDone }: 
     <div className="space-y-4">
       <Task>
         <span className="block text-base font-semibold text-navy/75">{repair ? "You missed this one before. Build it again" : "Build this sentence. One brick doesn't belong"}</span>
-        <span lang="bn" className="mt-1 block text-balance text-2xl font-bold sm:text-3xl">{item.bangla}</span>
+        <Bangla text={item.bangla} className="mt-1 text-balance text-2xl font-bold sm:text-3xl" />
       </Task>
       <LayoutGroup id={`${build.id}-${index}-${repair}`}>
         <motion.ol
@@ -246,8 +253,7 @@ function SentenceStep({ build, index, repair, row, onAnswer, onSaved, onDone }: 
                 layoutId={`brick-${brick}`}
                 transition={fly}
                 type="button"
-                disabled={right}
-                onClick={() => takeOff(brick)}
+                onClick={() => tapPlaced(brick)}
                 aria-label={`${item.yard[brick]}, brick ${i + 1}${full ? (i < good ? ", right" : i === good ? ", wrong" : "") : ""}`}
                 className={cn(
                   brickShape,

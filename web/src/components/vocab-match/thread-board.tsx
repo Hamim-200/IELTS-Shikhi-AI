@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { Volume2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { inOtherBox } from "@/components/games/play-kit";
-import { chime } from "@/components/learning/lesson/sound";
+import { chime, say } from "@/components/learning/lesson/sound";
+import { banglaRecording } from "@/lib/bangla-voice";
 import { THREADS } from "@/lib/games/vocab-match/motifs";
 import { ROUNDS, type Round } from "@/lib/games/vocab-match/types";
 import type { GuessWord } from "@/lib/games/word-guess/types";
@@ -11,7 +13,7 @@ import { gapSentence } from "@/lib/games/word-guess/types";
 import { cn } from "@/lib/utils";
 
 // The cloth with the words on the left and their partners on the right. Players pull a thread from one side to
-// the other with a finger or the mouse, tap both ends, or use the keys 1 to 5.
+// the other with a finger or the mouse, tap both ends, or use the keys 1 to 5. Every card says its words when it is touched.
 
 type Side = "left" | "right";
 /** A place on the board: the side, and the number of the word. */
@@ -35,7 +37,7 @@ const curve = (from: Point, to: Point) => `M${from.x} ${from.y}C${(from.x + to.x
 
 function cellAt(x: number, y: number): Cell | null {
   const element = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-side]");
-  return element && !element.hasAttribute("disabled") ? { side: element.dataset.side as Side, word: Number(element.dataset.word) } : null;
+  return element && !element.dataset.done ? { side: element.dataset.side as Side, word: Number(element.dataset.word) } : null;
 }
 
 export function ThreadBoard({ round, words, order, joined, hints, onTry }: Props) {
@@ -51,11 +53,22 @@ export function ThreadBoard({ round, words, order, joined, hints, onTry }: Props
   const rowOf = ({ side, word }: Cell) => (side === "left" ? word : order.indexOf(word));
   const anchor = (cell: Cell): Point => ({ x: cell.side === "left" ? 0 : 100, y: rowMiddle(rowOf(cell), words.length) });
 
+  /** Says what is written on a card, so players who can't read English yet can play by ear. A sentence is read slowly, with a pause in place of the missing word. */
+  function hear({ side, word }: Cell) {
+    const card = words[word];
+    if (side === "left") return say(card.word);
+    if (round === "bangla") return say(card.meaningBn);
+    if (round === "synonym") return say(card.synonym, card.synonymBn);
+    say(joined.includes(word) ? card.example : (gapSentence(card) ?? card.example).replace("_____", "..."), hints ? card.meaningBn : "", 0.75);
+  }
+
+  /** b is the side that was touched last. */
   function join(a: Cell, b: Cell) {
     const left = a.side === "left" ? a.word : b.word;
     const right = a.side === "left" ? b.word : a.word;
     setPicked(null);
     setTorn(left === right ? null : { left, right, count: (torn?.count ?? 0) + 1 });
+    hear(b); // A right pair is read aloud by the game instead.
     onTry(left, right);
   }
 
@@ -65,6 +78,7 @@ export function ThreadBoard({ round, words, order, joined, hints, onTry }: Props
     setTorn(null);
     setPicked(picked?.word === cell.word ? null : cell);
     chime("tap", rowOf(cell) * 2);
+    hear(cell);
   }
 
   function pointerDown(event: PointerEvent<HTMLButtonElement>, cell: Cell) {
@@ -76,12 +90,13 @@ export function ThreadBoard({ round, words, order, joined, hints, onTry }: Props
     const move = (event: globalThis.PointerEvent) => {
       const from = start.current;
       const box = middle.current?.getBoundingClientRect();
-      if (!from || !box) return;
+      if (!from || !box || joined.includes(from.cell.word)) return;
       if (!from.moved && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8) return;
       if (!from.moved) {
         from.moved = true;
         setPicked(from.cell);
         setTorn(null);
+        hear(from.cell);
       }
       setEnd({ x: ((event.clientX - box.left) / box.width) * 100, y: ((event.clientY - box.top) / box.height) * 100 });
     };
@@ -92,6 +107,7 @@ export function ThreadBoard({ round, words, order, joined, hints, onTry }: Props
       if (!from) return;
       if (event.type === "pointercancel") return setPicked(null);
       const target = cellAt(event.clientX, event.clientY);
+      if (joined.includes(from.cell.word)) return hear(from.cell); // A joined card only says its words.
       if (!from.moved) return tap(from.cell);
       if (target && target.side !== from.cell.side) join(from.cell, target);
       else setPicked(null);
@@ -135,19 +151,23 @@ export function ThreadBoard({ round, words, order, joined, hints, onTry }: Props
           type="button"
           data-side={cell.side}
           data-word={cell.word}
-          disabled={done}
+          data-done={done || undefined}
           aria-pressed={on}
           onPointerDown={(event) => pointerDown(event, cell)}
           // The pointer is handled above. A click without one comes from the keyboard or a screen reader.
-          onClick={(event) => event.detail === 0 && tap(cell)}
+          onClick={(event) => event.detail === 0 && (done ? hear(cell) : tap(cell))}
           className={cn(
-            "relative flex size-full min-h-15 cursor-grab touch-none select-none items-center justify-center rounded-xl px-3 py-2 text-center text-navy outline-2 -outline-offset-[6px] outline-dashed outline-navy/25 transition-[background-color,scale] focus-visible:ring-4 focus-visible:ring-white disabled:cursor-default sm:min-h-16 sm:px-5",
+            "relative flex size-full min-h-15 select-none items-center justify-center rounded-xl py-2 text-center text-navy outline-2 -outline-offset-[6px] outline-dashed outline-navy/25 transition-[background-color,scale] focus-visible:ring-4 focus-visible:ring-white sm:min-h-16",
+            cell.side === "left" ? "pl-6 pr-3.5 sm:px-8" : "pl-3.5 pr-6 sm:px-8",
+            done ? "cursor-pointer" : "cursor-grab touch-none",
             wrong ? "bg-[#ffd3cf]" : done || on ? "bg-(--thread)" : "bg-[#f3f7f4] hover:bg-white",
             on && "scale-[1.04] ring-4 ring-white",
           )}
           style={{ "--thread": color } as CSSProperties}
         >
           {content}
+          {/* A teacher's own Bangla has no recording, and many devices can't read it, so that card doesn't promise a sound. */}
+          {(cell.side === "left" || round !== "bangla" || banglaRecording(word.meaningBn)) && <Volume2 aria-hidden="true" className={cn("absolute top-1/2 size-3.5 -translate-y-1/2 text-navy/60 sm:size-4", cell.side === "left" ? "left-2 sm:left-3" : "right-2 sm:right-3")} />}
           <kbd aria-hidden="true" className={cn("absolute top-1.5 hidden font-sans text-xs font-semibold text-navy/60 lg:block", cell.side === "left" ? "left-3" : "right-3")}>{row + 1}</kbd>
           {/* The sewing button that holds the thread. */}
           <span aria-hidden="true" className={cn("absolute top-1/2 z-10 flex size-5 -translate-y-1/2 items-center justify-center gap-0.5 rounded-full border-2 border-white/80 bg-(--thread) shadow-[0_2px_0_rgb(0_0_0/0.35)]", cell.side === "left" ? "-right-2.5" : "-left-2.5")} style={cell.side === "right" && !done ? { backgroundColor: "#dfe8e4" } : undefined}>
