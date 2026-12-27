@@ -68,6 +68,17 @@ export async function listNotifications(userId: string, limit = 12) {
   return notificationsCol().find({ userId }).sort({ createdAt: -1 }).limit(limit).toArray();
 }
 
+// What each person has read, saved with the account. So it stays read after logging in again, on any device.
+const readsCol = () => db.collection<{ _id: string; ids: string[] }>("notification_reads");
+
+export async function readNotificationIds(userId: string) {
+  return new Set((await readsCol().findOne({ _id: userId }))?.ids);
+}
+
+export async function markNotificationsRead(userId: string, ids: string[]) {
+  if (ids.length) await readsCol().updateOne({ _id: userId }, { $addToSet: { ids: { $each: ids } } }, { upsert: true });
+}
+
 // ---------- Student reviews ----------
 
 export type ReviewStatus = "pending" | "approved" | "rejected";

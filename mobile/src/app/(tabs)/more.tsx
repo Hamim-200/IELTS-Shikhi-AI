@@ -1,4 +1,4 @@
-import { BarChart3, Bell, BookOpen, Bot, CalendarDays, ClipboardList, CreditCard, FileQuestion, FolderOpen, GraduationCap, Keyboard, LifeBuoy, ListChecks, MessageSquareText, Settings, Star, Table2, TrendingUp, UserRound, Users, type LucideIcon } from "lucide-react-native";
+import { BarChart3, Bell, BookOpen, Bot, CalendarDays, ClipboardList, CreditCard, FileQuestion, FolderOpen, Gamepad2, GraduationCap, Keyboard, LifeBuoy, ListChecks, MessageSquareText, Settings, Star, Table2, TrendingUp, UserRound, Users, type LucideIcon } from "lucide-react-native";
 import { Card, Row, Screen } from "@/components/ui";
 import { openPath } from "@/lib/open-path";
 import { useUser } from "@/lib/session";
@@ -29,7 +29,7 @@ const groups: Record<Role, { title: string; items: Item[] }[]> = {
       { title: "Courses", icon: BookOpen, path: "/dashboard/courses" },
       { title: "Lessons & materials", icon: FolderOpen, path: "/dashboard/materials" },
       { title: "Question bank", icon: FileQuestion, path: "/dashboard/questions" },
-      { title: "Typing content", icon: Keyboard, path: "/dashboard/typing-content" },
+      { title: "Game materials", icon: Gamepad2, path: "/dashboard/game-materials" },
       { title: "Excel sheets with AI", icon: Table2, path: "/dashboard/assistant?tool=sheet" },
     ] },
   ],
@@ -39,7 +39,7 @@ const groups: Record<Role, { title: string; items: Item[] }[]> = {
       { title: "Lessons & materials", icon: FolderOpen, path: "/dashboard/materials" },
       { title: "Question bank", icon: FileQuestion, path: "/dashboard/questions" },
       { title: "Mock exams", icon: ListChecks, path: "/dashboard/mock-exams" },
-      { title: "Typing content", icon: Keyboard, path: "/dashboard/typing-content" },
+      { title: "Game materials", icon: Gamepad2, path: "/dashboard/game-materials" },
     ] },
     { title: "Website", items: [
       { title: "Student reviews", icon: Star, path: "/dashboard/reviews" },

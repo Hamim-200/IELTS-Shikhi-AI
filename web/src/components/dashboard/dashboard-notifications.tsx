@@ -1,43 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, Popover } from "radix-ui";
 import { Bell, BellOff, CheckCheck, CircleAlert, CircleCheck, Clock, Info, Megaphone, X, type LucideIcon } from "lucide-react";
 import type { DashboardNotification } from "@/lib/dashboard-notifications";
 import { cn } from "@/lib/utils";
 
 // The bell in the top bar. Opens a small panel under it. Clicking a message opens it in a pop-up.
-// Which messages you've seen is saved in this browser (localStorage).
-
-const SEEN_KEY = "dashboard-notifications-seen";
-const listeners = new Set<() => void>();
-
-function readSeen(): string {
-  try {
-    return localStorage.getItem(SEEN_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function saveSeen(ids: string[]) {
-  try {
-    localStorage.setItem(SEEN_KEY, ids.join(","));
-  } catch {
-    // Private mode or storage full: the dot just stays.
-  }
-  listeners.forEach((notify) => notify());
-}
-
-function subscribe(notify: () => void) {
-  listeners.add(notify);
-  window.addEventListener("storage", notify);
-  return () => {
-    listeners.delete(notify);
-    window.removeEventListener("storage", notify);
-  };
-}
+// What you have read is saved with your account (POST /api/notifications), so it stays read after logging in again.
 
 const toneStyle: Record<DashboardNotification["tone"], { icon: LucideIcon; className: string }> = {
   info: { icon: Clock, className: "bg-primary/10 text-primary" },
@@ -92,10 +63,10 @@ function useLatest(fromPage: DashboardNotification[]) {
 
 export function DashboardNotifications({ items: fromPage }: { items: DashboardNotification[] }) {
   const items = useLatest(fromPage);
-  // The server renders "nothing seen yet" ("" below); the browser then reads the real list.
-  const seenRaw = useSyncExternalStore(subscribe, readSeen, () => "");
-  const seen = new Set(seenRaw.split(",").filter(Boolean));
-  const unread = items.filter((item) => !seen.has(item.id)).length;
+  /** Read just now. The list from the server doesn't know these yet. */
+  const [justRead, setJustRead] = useState<string[]>([]);
+  const isRead = (item: DashboardNotification) => item.read || justRead.includes(item.id);
+  const unread = items.filter((item) => !isRead(item)).length;
 
   const [listOpen, setListOpen] = useState(false);
   // The message in the pop-up. It stays here while the pop-up closes, so the text doesn't vanish early.
@@ -103,9 +74,17 @@ export function DashboardNotifications({ items: fromPage }: { items: DashboardNo
   const [readingOpen, setReadingOpen] = useState(false);
   const bell = useRef<HTMLButtonElement>(null);
 
-  const markAllRead = () => saveSeen(items.map((item) => item.id));
+  const markRead = async (list: DashboardNotification[]) => {
+    const ids = list.filter((item) => !isRead(item)).map((item) => item.id);
+    if (!ids.length) return;
+    setJustRead((old) => [...old, ...ids]);
+    // keepalive: it is still saved when the person logs out or leaves right away.
+    const response = await fetch("/api/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }), keepalive: true }).catch(() => null);
+    // Not saved: show the dot again, so nothing looks read that isn't.
+    if (!response?.ok) setJustRead((old) => old.filter((id) => !ids.includes(id)));
+  };
   const read = (item: DashboardNotification) => {
-    saveSeen(items.map(({ id }) => id).filter((id) => id === item.id || seen.has(id)));
+    void markRead([item]);
     setReading(item);
     setReadingOpen(true);
     setListOpen(false);
@@ -141,7 +120,7 @@ export function DashboardNotifications({ items: fromPage }: { items: DashboardNo
               {unread > 0 && (
                 <button
                   type="button"
-                  onClick={markAllRead}
+                  onClick={() => void markRead(items)}
                   className="inline-flex items-center gap-1 rounded-md text-xs font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <CheckCheck aria-hidden="true" className="size-3.5" />
@@ -169,7 +148,7 @@ export function DashboardNotifications({ items: fromPage }: { items: DashboardNo
                       <span className="min-w-0 flex-1">
                         <span className="flex items-start gap-2 text-sm font-semibold leading-snug">
                           <span className="min-w-0 flex-1 break-words">{item.title}</span>
-                          {!seen.has(item.id) && <span role="img" aria-label="Unread" className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />}
+                          {!isRead(item) && <span role="img" aria-label="Unread" className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />}
                         </span>
                         <span className="mt-0.5 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{item.body}</span>
                         {item.date && (

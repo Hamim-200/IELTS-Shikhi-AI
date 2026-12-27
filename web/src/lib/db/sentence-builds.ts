@@ -1,6 +1,6 @@
 import "server-only";
-import { patterns } from "@/content/sentences";
 import { db } from "@/lib/db/mongodb";
+import { listPatterns } from "@/lib/db/sentence-sets";
 import { recordStep } from "@/lib/db/typing-progress";
 import { rightFromStart, type Pattern, type Sentence } from "@/lib/games/sentence-builder/types";
 import { shuffle } from "@/lib/games/shuffle";
@@ -75,7 +75,8 @@ export async function currentBuild(userId: string, level: WordLevel): Promise<Se
   const _id = open?._id ?? `${userId}:${level}:${past.length + 1}`;
   if (!open) {
     const times = (pattern: Pattern) => past.filter((build) => build.pattern.id === pattern.id).length;
-    const [next] = patterns.filter((pattern) => pattern.level === level).sort((a, b) => times(a) - times(b));
+    const [next] = (await listPatterns()).filter((pattern) => pattern.level === level).sort((a, b) => times(a) - times(b));
+    if (!next) return null;
     const { sentences, ...pattern } = next;
     // Two requests at the same moment both get the first building.
     await buildsCol().updateOne(
@@ -134,9 +135,10 @@ export async function checkSentence(userId: string, id: string, index: number, p
 /** For the start page: the town, and the built patterns of all patterns for each level. */
 export async function buildProgress(userId: string) {
   await ensureIndexes();
-  const [docs, town] = await Promise.all([
+  const [docs, town, patterns] = await Promise.all([
     buildsCol().find({ userId }, { projection: { level: 1, finished: 1, "pattern.id": 1 } }).toArray(),
     townBuildings(userId),
+    listPatterns(),
   ]);
   const built = new Set(docs.filter((doc) => doc.finished).map((doc) => doc.pattern.id));
   const levels = WORD_LEVELS.map((level) => {

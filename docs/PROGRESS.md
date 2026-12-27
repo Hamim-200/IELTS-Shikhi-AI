@@ -107,7 +107,6 @@ Next: level check quiz and the three remaining games.
 - Decide the database setup (MongoDB Atlas) and how Better Auth connects to it
 - Registration, login, logout, form validation (Zod + React Hook Form), protected routes
 - Roles: Student, Teacher, Admin. No public Admin sign-up. Teacher approval rules to be discussed first.
-- Real server action for the newsletter form
 - Review system: student submits, status "pending", admin approves, then it appears in the reviews section
 
 ### Phase 5: Dashboard UI infrastructure
@@ -123,7 +122,6 @@ Next: level check quiz and the three remaining games.
 - Delete the `/design-system` page before launch
 
 ## Known issues and open decisions
-- Newsletter form shows an honest "not live yet" message. It needs the backend (Phase 4).
 - Reviews are demo placeholders. Real reviews need the backend and admin approval.
 - Terms and Privacy are demo text. Placeholders to fill: governing law, contact email, minimum age, refund rules. A lawyer must review them before launch.
 - Social links point to each platform's home page. Replace them with our own pages in `web/src/config/site.ts`.
@@ -211,13 +209,26 @@ npm run dev
 - [x] Approved student reviews replace the demo reviews on the homepage once there are four
 - [ ] A Bangla and an IELTS teacher should read all content before real students use it
 - [ ] Mock test Reading passages are 480 to 650 words, shorter than in the real test. The pricing page promises 10 mock tests; there is 1 so far.
-- [ ] Not built yet: level check quiz, newsletter, forgot password
+- [ ] Not built yet: level check quiz, forgot password
+
+### Newsletter (`/newsletter`, `/dashboard/newsletter`)
+- [x] The footer form opens `/newsletter`: the rules, a box to agree, then the email is saved and a welcome email goes out
+- [x] Admin page: write a daily update, weekly update or offer, preview it, send a test, send it to every subscriber, see how many got it. A second page lists the subscribers
+- [x] Every email has an unsubscribe link, and mail apps can show their own unsubscribe button once the site is online with https
+- [x] Sent through Gmail: at most 350 newsletter emails in 24 hours (`lib/newsletter/send.ts`), so password and approval emails still go out. What is left is sent with "Send the rest". For more subscribers, move to our own domain and Resend
+- New collections: newsletter_subscribers, newsletters, newsletter_deliveries
+
+### Game materials (`/dashboard/game-materials`)
+- [x] One place for teachers and the admin to upload for all four games: typing passages, Word Guess words, Vocabulary Match words and Sentence Builder sets. Words and sentences also from an Excel or CSV file. Replaces "Typing content" and "Word Guess words"; the old links redirect
+- [x] A teacher's upload or change waits until the admin approves it. The admin can approve one, approve all, or send it back with a note. The teacher gets a notification. The admin's own uploads are live at once. Uploads from before this stay live
+- [x] What someone read in the bell is saved with their account (`notification_reads`), so it stays read after logging in again, on every device
+- New collections: match_words, sentence_sets, notification_reads
 
 ### Word Guess (`/games/word-guess`)
 - [x] Learn new words (`/games/word-guess/learn`): five words per session, each in four steps: guess from Bangla and a sentence, build from letters, write alone, learn a synonym. Wrong spellings show what to fix, and missed words come back at the end
 - [x] Played as a flight: every finished session lands in the next city (`lib/games/word-guess/route.ts`) and adds a passport stamp. Airport-style letter board, right answers in a row, sounds, sunrise as the session goes on. All motion is off for people who turn animations off
 - [x] 328 built-in words with Bangla, meaning and example (267 also with a synonym) in `web/src/content/word-guess-words.ts`. A Bangla teacher should read them before real students use them
-- [x] Teachers add words at `/dashboard/word-content`, one by one or from an Excel or CSV file (4 to 8 letters)
+- [x] Teachers add words in Game materials (4 to 8 letters)
 - [x] Only for logged-in, approved accounts. XP, streak, badges, missions and the leaderboard are shared with the typing game
 - New collections: guess_words, word_lessons
 

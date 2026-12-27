@@ -202,7 +202,7 @@ export function DashboardShell({
                   </p>
                 </div>
                 <ThemeToggle theme={theme} onToggle={toggleTheme} />
-                <DashboardNotifications items={notifications} />
+                <DashboardNotifications key={user.email} items={notifications} />
                 <DashboardUserMenu user={user} />
               </div>
             </header>

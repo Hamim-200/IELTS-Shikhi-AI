@@ -1,7 +1,9 @@
 import "server-only";
 import type { AuthUser } from "@/lib/auth/auth";
-import { listNotifications } from "@/lib/db/platform";
-import { countUsersByStatus } from "@/lib/db/users";
+import { waitingMaterials } from "@/lib/db/material-review";
+import { listNotifications, markNotificationsRead, readNotificationIds } from "@/lib/db/platform";
+import { countUsersByStatus, newestWaitingUser } from "@/lib/db/users";
+import { countOf, materialHref, MATERIALS_HOME } from "@/lib/games/materials";
 
 // What the bell in the dashboard top bar shows.
 // Account notices are built from the account itself. The rest (feedback, courses, schedule, messages)
@@ -16,22 +18,47 @@ export type DashboardNotification = {
   href?: string;
   /** Who wrote it, for messages from the admin or a teacher. */
   from?: string;
+  /** This person opened it before, on any device. */
+  read: boolean;
   /** ISO date, shown as "17 Dec". */
   date?: string;
 };
 
+/** Everything in the bell, with what this person already read. */
 export async function getDashboardNotifications(user: AuthUser): Promise<DashboardNotification[]> {
-  const list: DashboardNotification[] = [];
+  const [notices, read] = await Promise.all([collect(user), readNotificationIds(user.id)]);
+  return notices.map((item) => ({ ...item, read: read.has(item.id) }));
+}
+
+/** Saves what this person read. Ids that aren't in their own bell are left out. */
+export async function readDashboardNotifications(user: AuthUser, ids: string[]) {
+  const own = new Set((await collect(user)).map((item) => item.id));
+  await markNotificationsRead(user.id, ids.filter((id) => own.has(id)));
+}
+
+async function collect(user: AuthUser) {
+  const list: Omit<DashboardNotification, "read">[] = [];
 
   if (user.role === "admin") {
-    const { pending } = await countUsersByStatus();
+    const [{ pending }, materials] = await Promise.all([countUsersByStatus(), waitingMaterials()]);
     if (pending > 0) {
       list.push({
-        id: `pending-${pending}`,
+        // A new account makes a new id, so the message is unread again.
+        id: `pending-${await newestWaitingUser()}`,
         title: `${pending} ${pending === 1 ? "account is" : "accounts are"} waiting for approval`,
         body: "New students and teachers can't use the dashboard until you approve them.",
         tone: "warning",
         href: "/dashboard/approvals",
+      });
+    }
+    if (materials.count > 0) {
+      const [game] = materials.games;
+      list.push({
+        id: `materials-${materials.newest}`,
+        title: materials.games.length === 1 ? `${countOf(game, materials.count)} waiting for approval` : `${materials.count} game materials waiting for approval`,
+        body: "Students can't use what teachers uploaded until you approve it.",
+        tone: "warning",
+        href: materials.games.length === 1 ? materialHref(game) : MATERIALS_HOME,
       });
     }
     return list;

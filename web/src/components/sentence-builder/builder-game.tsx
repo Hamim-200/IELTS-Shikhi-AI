@@ -106,7 +106,7 @@ function Plan({ pattern, onDone }: { pattern: SentenceBuild["pattern"]; onDone: 
               {i > 0 && <span aria-hidden="true" className="text-2xl font-bold">+</span>}
               <span className="grid h-full place-content-center rounded-md border-2 border-dashed border-white bg-[#1f4fc0] px-3 py-2 text-center">
                 <span className="text-lg font-bold leading-tight sm:text-xl">{part.en}</span>
-                <span lang="bn" className="text-sm sm:text-base">{part.bn}</span>
+                {part.bn && <span lang="bn" className="text-sm sm:text-base">{part.bn}</span>}
               </span>
             </li>
           ))}

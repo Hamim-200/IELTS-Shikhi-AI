@@ -1,3 +1,5 @@
+import type { Reviewed } from "@/lib/games/materials";
+
 // Shared types for the typing games (server and browser).
 
 /** The 3 game modes. */
@@ -11,7 +13,7 @@ export type KeyWord = {
 };
 
 /** One passage uploaded by a teacher (or a demo). Stored in "typing_exercises". */
-export type TypingExercise = {
+export type TypingExercise = Pick<Reviewed, "review" | "reviewNote"> & {
   id: string;
   slug: string;
   title: string;

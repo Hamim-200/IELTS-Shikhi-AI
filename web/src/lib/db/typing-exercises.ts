@@ -1,13 +1,14 @@
 import "server-only";
 import { ObjectId, type WithId } from "mongodb";
 import { demoExercises } from "@/content/typing-demo-exercises";
+import { LIVE, reviewOfChange, reviewOfNew } from "@/lib/db/material-review";
 import { db } from "@/lib/db/mongodb";
 import type { KeyWord, TypingExercise } from "@/lib/games/typing/types";
 import type { ExerciseData } from "@/lib/validations/typing";
 
 // Typing passages in MongoDB ("typing_exercises").
 // The 3 demo passages are added once, the first time the game is opened.
-// Teachers' uploads come after them, oldest first.
+// Teachers' uploads come after them, oldest first, once the admin approved them.
 
 type ExerciseDoc = Omit<TypingExercise, "id"> & {
   // Old fields from the first version. Read only, so old uploads still work.
@@ -38,6 +39,8 @@ function toExercise(doc: WithId<ExerciseDoc>): TypingExercise {
     createdBy: doc.createdBy ?? null,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
+    review: doc.review,
+    reviewNote: doc.reviewNote,
   };
 }
 
@@ -73,7 +76,7 @@ export function ensureTypingSetup() {
 /** All passages students can play, in order (demos first, then uploads, oldest first). */
 export async function listPassages() {
   await ensureTypingSetup();
-  const docs = await exercises().find({}).sort({ order: 1, createdAt: 1 }).limit(500).toArray();
+  const docs = await exercises().find(LIVE).sort({ order: 1, createdAt: 1 }).limit(500).toArray();
   return docs.map(toExercise);
 }
 
@@ -112,7 +115,7 @@ async function uniqueSlug(title: string) {
 }
 
 /** New uploads go to the end, so students meet them one by one after the demos. */
-export async function createExercise(data: ExerciseData, author: { id: string; name: string }) {
+export async function createExercise(data: ExerciseData, author: { id: string; name: string; role: string }) {
   await ensureTypingSetup();
   const last = await exercises().find({}, { projection: { order: 1 } }).sort({ order: -1 }).limit(1).next();
   const now = new Date();
@@ -121,7 +124,8 @@ export async function createExercise(data: ExerciseData, author: { id: string; n
     slug: await uniqueSlug(data.title),
     order: (last?.order ?? 0) + 1,
     isDemo: false,
-    createdBy: author,
+    createdBy: { id: author.id, name: author.name },
+    ...reviewOfNew(author.role),
     createdAt: now,
     updatedAt: now,
   };
@@ -138,7 +142,7 @@ export async function updateExercise(id: string, data: ExerciseData, user: { id:
   const _id = toObjectId(id);
   if (!_id) return false;
   const result = await exercises().updateOne(ownerFilter(_id, user), {
-    $set: { ...data, updatedAt: new Date() },
+    $set: { ...data, ...reviewOfChange(user.role), updatedAt: new Date() },
     $unset: { status: "", vocabulary: "", writingTask: "" },
   });
   return result.matchedCount === 1;

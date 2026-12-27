@@ -1,3 +1,5 @@
+import type { Reviewed } from "@/lib/games/materials";
+
 // Shared types and rules for Word Guess (server and browser).
 
 export const WORD_LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
@@ -14,6 +16,9 @@ export const levelNames: Record<WordLevel, string> = {
 export const MIN_LETTERS = 4;
 export const MAX_LETTERS = 8;
 
+/** The games that teachers add words to. */
+export type WordGame = "word-guess" | "vocabulary-match";
+
 export type GuessWord = {
   id: string;
   /** Lower case, letters only. */
@@ -29,13 +34,13 @@ export type GuessWord = {
 };
 
 /** One uploaded word, with who added it. */
-export type UploadedWord = GuessWord & { createdBy: { id: string; name: string }; createdAt: Date };
+export type UploadedWord = GuessWord & Reviewed & { createdBy: { id: string; name: string }; createdAt: Date };
 
 /** Everything a word means, to keep two right answers out of the same question. */
 export const senses = (item: GuessWord) => new Set([item.word, item.synonym, ...item.meaningBn.split(","), ...item.synonymBn.split(",")].map((text) => text.trim()).filter(Boolean));
 
 /** The example with a gap where the word is. Null when the example doesn't have the word. */
-export function gapSentence({ word, example }: GuessWord) {
+export function gapSentence({ word, example }: Pick<GuessWord, "word" | "example">) {
   const parts = example.split(new RegExp(`\\b${word}\\b`, "i"));
   return parts.length > 1 ? parts.join("_____") : null;
 }

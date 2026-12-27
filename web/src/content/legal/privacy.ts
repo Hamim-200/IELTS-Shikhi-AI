@@ -5,7 +5,7 @@ import type { LegalDocument } from "@/types/legal";
 export const privacy: LegalDocument = {
   title: "Privacy Policy",
   description: "How IELTS Shikhi AI collects, uses and protects your information.",
-  lastUpdated: "December 11, 2026",
+  lastUpdated: "December 27, 2026",
   sections: [
     {
       id: "introduction",
@@ -22,7 +22,7 @@ export const privacy: LegalDocument = {
         "Learning information: the courses you join, your progress, exercise answers, mock test results, and written or spoken answers you submit.",
         "Payment information: handled by our payment provider. We receive confirmation of payment and your plan, not your full card number.",
         "Technical information: your device, browser, approximate location from your IP address, and basic activity logs, used to keep the platform working and secure.",
-        "Newsletter: your email address, if you choose to subscribe once this feature is available.",
+        "Newsletter: your email address, if you subscribe. We use it to send you daily or weekly updates and offers, until you unsubscribe with the link in any of these emails.",
       ],
     },
     {
@@ -115,4 +115,4 @@ export const privacy: LegalDocument = {
       paragraphs: ["[Contact email address to be added.]"],
     },
   ],
-};
+};

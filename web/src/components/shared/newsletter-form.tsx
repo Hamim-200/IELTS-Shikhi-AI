@@ -1,22 +1,24 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { saveTypedEmail } from "@/lib/newsletter/typed-email";
 import { cn } from "@/lib/utils";
 
+/** The footer form. It takes the email to the page with the rules; nothing is saved before the person agrees there. */
 export function NewsletterForm() {
   const inputId = useId();
-  const [notLive, setNotLive] = useState(false);
+  const router = useRouter();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Saving an email needs the database, which comes with the backend phase.
-    // Until then we say so honestly instead of pretending to subscribe.
-    // When the backend is ready, replace this line with a server action.
-    setNotLive(true);
+    saveTypedEmail(String(new FormData(event.currentTarget).get("email")).trim());
+    event.currentTarget.reset();
+    router.push("/newsletter");
   }
 
   return (
@@ -45,9 +47,6 @@ export function NewsletterForm() {
           <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </div>
-      <p role="status" className="mt-3 min-h-5 text-sm text-highlight">
-        {notLive && "Newsletter signup is not live yet, so your email was not saved. It opens soon."}
-      </p>
     </form>
   );
 }

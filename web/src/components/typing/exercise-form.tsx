@@ -6,14 +6,15 @@ import { useFieldArray, useForm, useWatch, type FieldErrors } from "react-hook-f
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { saveExerciseAction } from "@/app/dashboard/typing-content/actions";
+import { saveExerciseAction } from "@/app/dashboard/game-materials/actions";
 import { FormField } from "@/components/auth/form-parts";
+import { materialHref } from "@/lib/games/materials";
 import { countWords } from "@/lib/games/typing/text";
 import { exerciseFormSchema, type ExerciseFormValues } from "@/lib/validations/typing";
 import { cn } from "@/lib/utils";
 
 // Teacher form: add or edit one typing passage. Saved to MongoDB by saveExerciseAction.
-// Students see it right away in Read & Type, the Daily Challenge and Write Your Own.
+// Students see it in Read & Type, the Daily Challenge and Write Your Own, once the admin approved it.
 
 const box =
   "w-full rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-sm text-foreground shadow-none outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground/70 hover:border-primary/30 focus:border-primary focus:bg-card focus:ring-4 focus:ring-primary/10 aria-invalid:border-destructive/70";
@@ -67,9 +68,8 @@ export function ExerciseForm({ exerciseId, defaultValues }: Props) {
         toast.error(result.error);
         return;
       }
-      toast.success(exerciseId ? "Passage updated" : "Passage saved. Students can see it now.");
-      router.push("/dashboard/typing-content");
-      router.refresh();
+      toast.success(result.message);
+      router.push(materialHref("typing"));
     },
     (formErrors) => toast.error(firstError(formErrors) ?? "Please check the form."),
   );

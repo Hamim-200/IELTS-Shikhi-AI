@@ -3,6 +3,7 @@ import { Logo } from "@/components/layout/logo";
 import { NewsletterForm } from "@/components/shared/newsletter-form";
 import { SocialLinks } from "@/components/shared/social-links";
 import { siteConfig } from "@/config/site";
+import { newsletterCopy } from "@/content/newsletter";
 
 type FooterLink = { label: string; href: string };
 
@@ -48,7 +49,7 @@ export function Footer() {
           <div>
             <h2 className={headingStyle}>Stay updated</h2>
             <p className="mt-4 text-sm text-white/65">
-              Get notified when new lessons and features launch.
+              {newsletterCopy.footer}
             </p>
             <div className="mt-4">
               <NewsletterForm />
@@ -69,4 +70,4 @@ export function Footer() {
       </div>
     </footer>
   );
-}
+}

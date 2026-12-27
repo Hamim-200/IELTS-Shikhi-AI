@@ -86,6 +86,12 @@ export async function setUserStatus(userId: string, status: Exclude<AccountStatu
 }
 
 /** How many students and teachers have each status. */
+/** The id of the newest account that waits for approval. */
+export async function newestWaitingUser() {
+  const doc = await users().find({ role: { $in: ["student", "teacher"] }, status: "pending" }, { projection: { _id: 1 } }).sort({ _id: -1 }).limit(1).next();
+  return doc?._id.toHexString() ?? "";
+}
+
 export async function countUsersByStatus(): Promise<Record<AccountStatus, number>> {
   const counts: Record<AccountStatus, number> = { pending: 0, approved: 0, rejected: 0 };
   const rows = await users()
@@ -96,4 +102,4 @@ export async function countUsersByStatus(): Promise<Record<AccountStatus, number
     .toArray();
   for (const row of rows) if (row._id in counts) counts[row._id] = row.count;
   return counts;
-}
+}

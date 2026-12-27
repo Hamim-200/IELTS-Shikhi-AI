@@ -1,14 +1,14 @@
 import "server-only";
-import { listGuessWords } from "@/lib/db/guess-words";
+import { listMatchWords } from "@/lib/db/guess-words";
 import { db } from "@/lib/db/mongodb";
 import { recordStep } from "@/lib/db/typing-progress";
 import { shuffle } from "@/lib/games/shuffle";
 import type { RoundReward } from "@/lib/games/typing/types";
 import { countMisses, ROUNDS, SET_WORDS, type Try } from "@/lib/games/vocab-match/types";
-import { gapSentence, senses, WORD_LEVELS, type GuessWord, type WordLevel } from "@/lib/games/word-guess/types";
+import { senses, WORD_LEVELS, type GuessWord, type WordLevel } from "@/lib/games/word-guess/types";
 
 // Sets of Vocabulary Match, in the collection "match_sets". A set is five words, matched in three rounds:
-// with their Bangla, with a synonym, and with a sentence. The words are the ones of Word Guess, teachers' words too.
+// with their Bangla, with a synonym, and with a sentence. The words come from listMatchWords().
 // The browser gets the words (it's practice, not a test). The server checks each finished round and gives the XP.
 
 type SetDoc = {
@@ -57,9 +57,6 @@ async function toView({ _id, level, words, orders, done, misses, rewards, finish
   return { id: _id, level, words, orders, done, misses, rewards, finished, quilt: await quiltPatches(userId, _id) };
 }
 
-/** Words that can be in all three rounds. */
-const playable = (word: GuessWord) => Boolean(word.synonym && gapSentence(word));
-
 /** Five words, least played first, with no two that mean the same. */
 function pickWords(words: GuessWord[], played: Map<string, number>) {
   const picked: GuessWord[] = [];
@@ -83,7 +80,7 @@ export async function currentSet(userId: string, level: WordLevel): Promise<Matc
   if (!open) {
     const played = new Map<string, number>();
     for (const set of past) for (const { word } of set.words) played.set(word, (played.get(word) ?? 0) + 1);
-    const words = pickWords((await listGuessWords()).filter((word) => word.level === level && playable(word)), played);
+    const words = pickWords((await listMatchWords()).filter((word) => word.level === level), played);
     if (!words) return null;
     const numbers = words.map((_, i) => i);
     // Two requests at the same moment both get the first set.
@@ -132,12 +129,12 @@ export async function matchProgress(userId: string) {
   await ensureIndexes();
   const [docs, words, quilt] = await Promise.all([
     setsCol().find({ userId }, { projection: { level: 1, finished: 1, "words.word": 1 } }).toArray(),
-    listGuessWords(),
+    listMatchWords(),
     quiltPatches(userId),
   ]);
   const matched = new Set(docs.filter((doc) => doc.finished).flatMap((doc) => doc.words.map((word) => word.word)));
   const levels = WORD_LEVELS.map((level) => {
-    const all = words.filter((word) => word.level === level && playable(word));
+    const all = words.filter((word) => word.level === level);
     return { level, total: all.length, done: all.filter((word) => matched.has(word.word)).length, open: docs.some((doc) => doc.level === level && !doc.finished) };
   });
   return { quilt, levels };
