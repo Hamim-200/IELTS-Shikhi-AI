@@ -9,9 +9,10 @@ import type { ChatMessage } from "@/lib/ai/types";
 // To try another model, set GEMINI_MODEL in .env.local (for example gemini-flash-latest).
 const DEFAULT_MODEL = "gemini-3.5-flash";
 
-// Backup model, used when the main one is overloaded or out of free quota.
-// Change it with GEMINI_FALLBACK_MODEL in .env.local.
-const DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
+// Backup model, used when the main one is overloaded, slow or out of free quota.
+// Each model has its own free daily limit, and the main one's is small. This one's is much bigger.
+// To use another one, set GEMINI_BACKUP_MODEL in .env (GEMINI_FALLBACK_MODEL works too).
+const DEFAULT_BACKUP_MODEL = "gemini-3.5-flash-lite";
 
 // How many times to try each model, and how long to wait between tries.
 const TRIES_PER_MODEL = [3, 2];
@@ -22,6 +23,9 @@ let client: GoogleGenAI | null = null;
 export function isAiConfigured() {
   return Boolean(process.env.GEMINI_API_KEY);
 }
+
+const mainModel = () => process.env.GEMINI_MODEL || DEFAULT_MODEL;
+const backupModel = () => process.env.GEMINI_BACKUP_MODEL || process.env.GEMINI_FALLBACK_MODEL || DEFAULT_BACKUP_MODEL;
 
 function getClient() {
   if (!client) {
@@ -78,10 +82,8 @@ function wait(ms: number, signal?: AbortSignal) {
 async function withRetry<T>(
   run: (model: string, withThinking: boolean) => Promise<T>,
   signal?: AbortSignal,
+  models = [...new Set([mainModel(), backupModel()])],
 ): Promise<T> {
-  const main = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const backup = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL;
-  const models = backup && backup !== main ? [main, backup] : [main];
   let lastError: unknown;
 
   for (const [m, model] of models.entries()) {
@@ -161,30 +163,6 @@ export type JsonOptions = {
   signal?: AbortSignal;
 };
 
-<<<<<<< HEAD
-/** Asks for one answer as JSON (used by the typing game's writing review). Returns the raw JSON text. */
-export async function generateJson({ system, prompt, schema, signal }: JsonOptions): Promise<string> {
-  const response = await withRetry(
-    (model) =>
-      getClient().models.generateContent({
-        model,
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: {
-          systemInstruction: system,
-          temperature: 0.3,
-          maxOutputTokens: 4096,
-          responseMimeType: "application/json",
-          responseJsonSchema: schema,
-          abortSignal: signal,
-        },
-      }),
-    signal,
-  );
-  return response.text ?? "";
-=======
-// Each model has its own free daily limit, and the main one's is small. This one's is much bigger.
-// To use another one, set GEMINI_BACKUP_MODEL in .env.
-const DEFAULT_BACKUP_MODEL = "gemini-3.5-flash-lite";
 const FAST_TIMEOUT = 20_000; // a normal spoken answer takes a few seconds
 
 /** "today": the daily limit is used up. "busy": too many requests this minute, or a problem at Google. */
@@ -221,7 +199,6 @@ export async function generateJson({ system, prompt, schema, image, audio = [], 
     ...audio.flatMap(({ label, mimeType, data }) => [{ text: `${label}:` }, { inlineData: { mimeType, data } }]),
     { text: prompt },
   ];
-  const main = process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const request = async (model: string, quick: boolean) => {
     const reply = await getClient().models.generateContent({
       model,
@@ -239,7 +216,7 @@ export async function generateJson({ system, prompt, schema, image, audio = [], 
     return reply.text ?? "";
   };
   if (fast) {
-    return firstAnswer([main, process.env.GEMINI_BACKUP_MODEL || DEFAULT_BACKUP_MODEL], async (model) => {
+    return firstAnswer([mainModel(), backupModel()], async (model) => {
       const text = await request(model, true).catch((error) => {
         // Some models don't accept a thinking level. Ask again without it.
         if ((error as { status?: number })?.status === 400) return request(model, false);
@@ -249,14 +226,8 @@ export async function generateJson({ system, prompt, schema, image, audio = [], 
       return text;
     });
   }
-  try {
-    return await request(main, false);
-  } catch (error) {
-    // "Busy" and short server problems usually pass quickly, so try once more.
-    if (![500, 503, 504].includes((error as { status?: number })?.status ?? 0)) throw error;
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    return request(main, false);
-  }
+  // Speaking tests are graded from recordings, so only the stronger main model may do that.
+  return withRetry((model) => request(model, false), signal, audio.length ? [mainModel()] : undefined);
 }
 
 // The voice that reads text aloud. To try another one, set GEMINI_TTS_MODEL in .env.
@@ -296,5 +267,4 @@ export async function generateSpeech(text: string, { voice, style }: { voice: st
   header.write("data", 36, "latin1");
   header.writeUInt32LE(data.length, 40);
   return Buffer.concat([header, data]);
->>>>>>> 7912377d9aad37a22a10f34e67091465bbc174e3
 }
