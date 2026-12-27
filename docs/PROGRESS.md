@@ -211,7 +211,7 @@ npm run dev
 - [x] Approved student reviews replace the demo reviews on the homepage once there are four
 - [ ] A Bangla and an IELTS teacher should read all content before real students use it
 - [ ] Mock test Reading passages are 480 to 650 words, shorter than in the real test. The pricing page promises 10 mock tests; there is 1 so far.
-- [ ] Not built yet: level check quiz, Vocabulary Match, Sentence Builder, newsletter, forgot password
+- [ ] Not built yet: level check quiz, newsletter, forgot password
 
 ### Word Guess (`/games/word-guess`)
 - [x] Learn new words (`/games/word-guess/learn`): five words per session, each in four steps: guess from Bangla and a sentence, build from letters, write alone, learn a synonym. Wrong spellings show what to fix, and missed words come back at the end
@@ -220,5 +220,19 @@ npm run dev
 - [x] Teachers add words at `/dashboard/word-content`, one by one or from an Excel or CSV file (4 to 8 letters)
 - [x] Only for logged-in, approved accounts. XP, streak, badges, missions and the leaderboard are shared with the typing game
 - New collections: guess_words, word_lessons
+
+### Vocabulary Match (`/games/vocabulary-match`)
+- [x] Five words per set in three rounds: Bangla, synonyms, sentences. Players pull a thread between partners, tap both sides, or use the keys 1 to 5
+- [x] Uses the Word Guess words that have a synonym (built-in and teachers' words)
+- [x] Reward: every finished set sews a patch of a nakshi kantha quilt (12 pictures in `lib/games/vocab-match/motifs.ts`). A set with no mistakes gets a gold edge
+- New collection: match_sets
+
+### Sentence Builder (`/games/sentence-builder`)
+- [x] One grammar pattern and five sentences per building. Players put word bricks in order; one brick doesn't belong. Missed sentences come back at the end
+- [x] 30 patterns and 150 sentences with Bangla, A1 to C1, in `web/src/content/sentences.ts`. An English and a Bangla teacher should read them before real students use them
+- [x] Reward: every finished pattern adds a building to the player's town (12 buildings in `lib/games/sentence-builder/town.ts`). No mistakes earns a gold flag
+- New collection: sentence_builds
+
+Both new games: only for logged-in, approved accounts, checked on the server, and XP, streak, badges, missions and the leaderboard are shared with the other games. Shared parts are in `components/games/`.
 
 New collections: lessons, practice_sets, mock_exams, learning_progress, practice_attempts, mock_attempts, courses, schedule_events, submissions, submission_audio, notifications, reviews, support_messages, site_settings.

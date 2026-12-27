@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
   BookOpen,
+  BrickWall,
   CalendarDays,
   CheckCircle2,
   Compass,
+  Construction,
   Crosshair,
   Flame,
   Footprints,
@@ -13,6 +15,8 @@ import {
   PenLine,
   Puzzle,
   RefreshCw,
+  Scissors,
+  Spool,
   Sun,
   Target,
   Trophy,
@@ -41,6 +45,10 @@ const badgeIcons: Record<BadgeIcon, LucideIcon> = {
   sun: Sun,
   puzzle: Puzzle,
   library: Library,
+  scissors: Scissors,
+  spool: Spool,
+  brick: BrickWall,
+  crane: Construction,
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Dhaka" });
@@ -158,6 +166,8 @@ async function Rewards() {
           <li>First time you finish a passage in Read &amp; Type: +20. Your first Daily Challenge of the day: double XP.</li>
           <li>Write Your Own: +25 (or +10 if it&apos;s under 50 words). Writing it again after the AI review: +10.</li>
           <li>Word Guess: 10 XP for each word, +5 if you spell it right the first time, plus up to 8 for harder levels. 15 words a day give XP.</li>
+          <li>Vocabulary Match: 10 XP for each round, +5 with no mistakes, plus up to 8 for harder levels. 9 rounds a day give XP.</li>
+          <li>Sentence Builder: 10 XP for each sentence, +5 if it&apos;s right the first time, plus up to 8 for harder levels. 15 sentences a day give XP.</li>
           <li>Each daily mission: +15. Weekly challenge: +100. Streak bonus: +2 XP per streak day (up to +20) on your first good round of the day.</li>
           <li>XP is given 3 times per passage and mode each day, so new passages beat repeating one.</li>
         </ul>

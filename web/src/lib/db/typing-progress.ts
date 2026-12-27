@@ -17,10 +17,10 @@ import { levelFromXp, levelProgress } from "@/lib/games/typing/scoring";
 import { dayKey, weekKey } from "@/lib/games/typing/text";
 import type { GameMode, RoundReward, TypingStats, XpLine } from "@/lib/games/typing/types";
 import type { WritingReview } from "@/lib/ai/writing-review";
-import { wordXp } from "@/lib/games/word-guess/scoring";
-import type { GuessWord } from "@/lib/games/word-guess/types";
+import { stepXp, type StepKind } from "@/lib/games/word-guess/scoring";
+import type { WordLevel } from "@/lib/games/word-guess/types";
 
-// Student progress for lessons, the typing game and Word Guess: XP, streaks, badges, missions, results and writing.
+// Student progress for lessons and the games: XP, streaks, badges, missions, results and writing.
 // Collections: "typing_progress" (one per student), "game_activity" (one per round or bonus),
 // "writing_submissions" (each writing with its AI review).
 
@@ -36,7 +36,7 @@ type ProgressDoc = {
   updatedAt: Date;
 };
 
-export type ActivityKind = "typing" | "writing" | "lesson" | "speaking" | "word" | "bonus";
+export type ActivityKind = "typing" | "writing" | "lesson" | "speaking" | StepKind | "bonus";
 
 type ActivityDoc = {
   userId: string;
@@ -130,6 +130,8 @@ function summarize(entries: ActivityDoc[]): ActivitySummary {
     }
     if (entry.kind === "writing") summary.writings++;
     if (entry.kind === "word" && entry.completed) summary.wordsSolved++;
+    if (entry.kind === "match") summary.matchRounds++;
+    if (entry.kind === "sentence") summary.sentences++;
   }
   summary.activeDays = days.size;
   return summary;
@@ -173,8 +175,8 @@ export type BuildContext = {
   /** XP-earning rounds today for this passage, mode and kind. */
   roundsToday: (exerciseId: string, mode: GameMode, kind: ActivityKind) => number;
   dailyDoneToday: boolean;
-  /** Word Guess words that gave XP today. */
-  wordsToday: number;
+  /** Activities of this kind that gave XP today. */
+  paidToday: (kind: ActivityKind) => number;
 };
 
 type RecordOptions = {
@@ -200,16 +202,16 @@ export async function recordActivity({ userId, build, updateCounts }: RecordOpti
     todayEntries.filter((entry) => entry.exerciseId === exerciseId && entry.mode === mode && entry.kind === kind && entry.xp > 0).length;
   const dailyDoneToday = summarize(todayEntries).dailyRounds > 0;
 
-  const wordsToday = todayEntries.filter((entry) => entry.kind === "word" && entry.xp > 0).length;
+  const paidToday = (kind: ActivityKind) => todayEntries.filter((entry) => entry.kind === kind && entry.xp > 0).length;
 
-  const activity = build({ progress, today, roundsToday, dailyDoneToday, wordsToday });
+  const activity = build({ progress, today, roundsToday, dailyDoneToday, paidToday });
   const entry: ActivityDoc = { ...activity, userId, day: today, week, createdAt: now };
 
-  // Streak: a day counts when the student finishes a lesson, speaks with the AI, finishes a passage at 80%+, learns a word or writes something.
+  // Streak: a day counts when the student finishes a lesson, speaks with the AI, finishes a passage at 80%+, finishes a step of a word or sentence game, or writes something.
   const counts: ProgressCounts = { ...progress.counts, modesTried: [...progress.counts.modesTried] };
   const countsForStreak =
     (activity.kind === "typing" && activity.completed && (activity.accuracy ?? 0) >= 80) ||
-    ["writing", "lesson", "speaking", "word"].includes(activity.kind);
+    ["writing", "lesson", "speaking", "word", "match", "sentence"].includes(activity.kind);
   let lastActiveDay = progress.lastActiveDay;
   if (countsForStreak) {
     counts.streak = nextStreak(progress.lastActiveDay, visibleStreak(progress.lastActiveDay, counts.streak, today), today);
@@ -297,24 +299,31 @@ export async function recordSpeaking(userId: string, item: { id: string; title: 
   });
 }
 
-/** XP for one learned word of Word Guess. */
-export async function recordWord(userId: string, word: GuessWord, firstTime: boolean) {
+type GameStep = {
+  kind: StepKind;
+  item: { id: string; title: string };
+  level: WordLevel;
+  /** Done without a mistake or help. */
+  clean: boolean;
+  updateCounts: (counts: ProgressCounts) => void;
+};
+
+/** XP for one step of a word or sentence game: a learned word, a matched round or a built sentence. */
+export async function recordStep(userId: string, { kind, item, level, clean, updateCounts }: GameStep) {
   return recordActivity({
     userId,
-    build: ({ progress, today, wordsToday }) => {
-      const xp = wordXp({
-        level: word.level,
-        firstTime,
-        wordsToday,
+    build: ({ progress, today, paidToday }) => {
+      const { xp, lines } = stepXp({
+        kind,
+        level,
+        clean,
+        paidToday: paidToday(kind),
         streakDays: nextStreak(progress.lastActiveDay, progress.counts.streak, today),
         firstGoodRoundToday: progress.lastActiveDay !== today,
       });
-      return { exerciseId: word.id, exerciseTitle: word.word, mode: null, kind: "word", completed: true, accuracy: null, wpm: null, xp: xp.xp, lines: xp.lines };
+      return { exerciseId: item.id, exerciseTitle: item.title, mode: null, kind, completed: true, accuracy: null, wpm: null, xp, lines };
     },
-    updateCounts: (counts) => {
-      counts.wordsSolved++;
-      if (firstTime) counts.spelledFirst++;
-    },
+    updateCounts,
   });
 }
 

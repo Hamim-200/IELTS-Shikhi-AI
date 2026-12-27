@@ -1,8 +1,9 @@
 import "server-only";
 import { listGuessWords } from "@/lib/db/guess-words";
 import { db } from "@/lib/db/mongodb";
-import { recordWord } from "@/lib/db/typing-progress";
-import { LESSON_WORDS, WORD_LEVELS, type GuessWord, type WordLevel } from "@/lib/games/word-guess/types";
+import { recordStep } from "@/lib/db/typing-progress";
+import { shuffle } from "@/lib/games/shuffle";
+import { LESSON_WORDS, senses, WORD_LEVELS, type GuessWord, type WordLevel } from "@/lib/games/word-guess/types";
 import type { RoundReward } from "@/lib/games/typing/types";
 
 // Learning sessions of Word Guess, in the collection "word_lessons". A session teaches LESSON_WORDS words:
@@ -44,24 +45,12 @@ async function toView({ _id, userId, level, items, finished }: LessonDoc): Promi
   return { id: _id, level, items, finished, flight: await lessonsCol().countDocuments({ userId, finished: true, _id: { $ne: _id } }) };
 }
 
-function shuffle<T>(list: T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
 function mixLetters(word: string) {
   let letters = [...word];
   // A few tries, because a mix can come out as the word itself.
   for (let i = 0; i < 10 && letters.join("") === word; i++) letters = shuffle(letters);
   return letters;
 }
-
-/** Everything a word means, to keep two right answers out of the same question. */
-const senses = (item: GuessWord) => new Set([item.word, item.synonym, ...item.meaningBn.split(","), ...item.synonymBn.split(",")].map((text) => text.trim()).filter(Boolean));
 
 function makeItem(word: GuessWord, pool: GuessWord[]): LessonItem {
   const own = senses(word);
@@ -112,7 +101,17 @@ export async function spellWord(userId: string, id: string, index: number, typed
     // Only one request can change "learned", so a double click can't give XP twice.
     const first = await lessonsCol().updateOne({ _id: id, [`${at}.learned`]: false }, { $set: { [`${at}.learned`]: true } });
     if (first.modifiedCount === 1) {
-      const reward = await recordWord(userId, item.word, item.misses === 0);
+      const clean = item.misses === 0;
+      const reward = await recordStep(userId, {
+        kind: "word",
+        item: { id: item.word.id, title: item.word.word },
+        level: item.word.level,
+        clean,
+        updateCounts: (counts) => {
+          counts.wordsSolved++;
+          if (clean) counts.spelledFirst++;
+        },
+      });
       await lessonsCol().updateOne({ _id: id }, { $set: { [`${at}.reward`]: reward } });
     }
   }

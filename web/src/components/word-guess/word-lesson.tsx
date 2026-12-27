@@ -1,17 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { ArrowRight, Check, Eye, Flame, Lightbulb, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { Check, Eye, Lightbulb, Volume2 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { nextLessonAction, spellAction } from "@/app/games/word-guess/actions";
-import { chime, say, setSound, useSound } from "@/components/learning/lesson/sound";
+import { Feedback, inOtherBox, Listen, NextButton, PlayBar, praise, primary, quiet, useQuietExit, useRow } from "@/components/games/play-kit";
+import { chime, say } from "@/components/learning/lesson/sound";
 import { FlapBoard, type Flap } from "@/components/word-guess/flap-board";
 import { Landing } from "@/components/word-guess/landing";
 import { RewardChips } from "@/components/word-guess/reward-chips";
 import { RouteBar } from "@/components/word-guess/route-bar";
 import type { LessonItem, LessonResult, LessonView } from "@/lib/db/word-lessons";
-import { compareSpelling, type SpellingPart } from "@/lib/games/word-guess/types";
+import { compareSpelling, gapSentence, type SpellingPart } from "@/lib/games/word-guess/types";
 import { cn } from "@/lib/utils";
 
 // A learning session of Word Guess, played as a flight to the next city. Each word goes through four steps:
@@ -32,19 +33,17 @@ function nextPlace(items: LessonItem[]): Place | null {
   return again >= 0 ? { index: again, step: "Write", review: true } : null;
 }
 
-/** Right answers in a row. A step reports each answer; a mistake or help starts again from 0. */
-type Row = { count: number; best: number };
+/** A step reports each answer: clean means no mistake and no help. */
 type StepProps = { item: LessonItem; row: number; onAnswer: (clean: boolean) => void; onDone: () => void };
 
 export function WordLesson({ first }: { first: LessonView }) {
   const [lesson, setLesson] = useState(first);
   const [place, setPlace] = useState(() => nextPlace(first.items));
-  const [row, setRow] = useState<Row>({ count: 0, best: 0 });
+  const { row, bestRow, answer, resetRow } = useRow();
   const [pending, start] = useTransition();
   const still = useReducedMotion();
-  const sound = useSound();
   const stage = useRef<HTMLDivElement>(null);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useQuietExit();
 
   /** On a small phone a step can be scrolled down. The next one starts at the top of the game. */
   const go = (next: Place | null) => {
@@ -52,11 +51,6 @@ export function WordLesson({ first }: { first: LessonView }) {
     stage.current?.scrollIntoView({ block: "nearest" });
   };
   const goTo = (step: Step) => place && go({ ...place, step });
-  const answer = (clean: boolean) =>
-    setRow((old) => {
-      const count = clean ? old.count + 1 : 0;
-      return { count, best: Math.max(old.best, count) };
-    });
 
   const more = () =>
     start(async () => {
@@ -64,10 +58,10 @@ export function WordLesson({ first }: { first: LessonView }) {
       if (!result.ok) return void toast.error(result.error);
       setLesson(result.lesson);
       setPlace(nextPlace(result.lesson.items));
-      setRow({ count: 0, best: 0 });
+      resetRow();
     });
 
-  if (!place) return <Landing lesson={lesson} bestRow={row.best} pending={pending} onMore={more} />;
+  if (!place) return <Landing lesson={lesson} bestRow={bestRow} pending={pending} onMore={more} />;
 
   const item = lesson.items[place.index];
   const step = STEPS.indexOf(place.step);
@@ -75,7 +69,7 @@ export function WordLesson({ first }: { first: LessonView }) {
   // A learned word counts fully, the word in play by its steps. The last piece waits for the words to repeat.
   const progress = place.review || place.step === "Learn" ? learned / lesson.items.length : (learned + step / STEPS.length) / lesson.items.length;
   const xp = lesson.items.reduce((sum, one) => sum + (one.reward?.xp ?? 0), 0);
-  const shared = { item, row: row.count, onAnswer: answer };
+  const shared = { item, row, onAnswer: answer };
 
   return (
     <section aria-label="Word Guess" className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-[#14234d] shadow-lift">
@@ -85,33 +79,7 @@ export function WordLesson({ first }: { first: LessonView }) {
 
       <div ref={stage} className="scroll-mt-20 space-y-4 px-4 pt-5 sm:px-8 sm:pt-7">
         <RouteBar flight={lesson.flight} stops={lesson.items.length} progress={progress} />
-        <div className="flex min-h-10 items-center justify-between gap-3 text-sm font-semibold">
-          <p>{place.review ? "Once more" : `Word ${place.index + 1} of ${lesson.items.length}`}</p>
-          <div className="flex items-center gap-3">
-            <AnimatePresence>
-              {row.count > 1 && (
-                <motion.p
-                  key={row.count}
-                  initial={still ? false : { scale: 1.7, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ opacity: 0, transition: { duration: 0 } }}
-                  transition={{ type: "spring", stiffness: 400, damping: 14 }}
-                  className="inline-flex items-center gap-1 text-[#ffc861]"
-                >
-                  <Flame aria-hidden="true" className="size-5 fill-current" />
-                  {row.count} in a row
-                </motion.p>
-              )}
-            </AnimatePresence>
-            <motion.p key={xp} initial={still || !xp ? false : { scale: 1.5 }} animate={{ scale: 1 }} className="inline-flex items-center gap-1 tabular-nums">
-              <Sparkles aria-hidden="true" className="size-4 text-[#ffc861]" />
-              {xp} XP
-            </motion.p>
-            <button type="button" aria-pressed={sound} aria-label="Game sounds" title={sound ? "Turn sounds off" : "Turn sounds on"} onClick={() => setSound(!sound)} className="grid size-10 place-items-center rounded-full border border-white/20 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white">
-              {sound ? <Volume2 aria-hidden="true" className="size-4" /> : <VolumeX aria-hidden="true" className="size-4" />}
-            </button>
-          </div>
-        </div>
+        <PlayBar label={place.review ? "Once more" : `Word ${place.index + 1} of ${lesson.items.length}`} row={row} xp={xp} accent="text-[#ffc861]" />
       </div>
 
       <div className="min-h-[29rem] px-4 pb-8 pt-3 sm:px-8">
@@ -135,10 +103,6 @@ export function WordLesson({ first }: { first: LessonView }) {
   );
 }
 
-const primary =
-  "inline-flex h-13 items-center justify-center gap-2 rounded-full bg-highlight px-8 font-bold text-navy outline-none transition-transform hover:scale-[1.03] focus-visible:ring-4 focus-visible:ring-white/60 active:scale-95 disabled:opacity-50";
-const quiet =
-  "inline-flex h-11 items-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50";
 /** A key that goes down when it is pressed. */
 const keyCap =
   "bg-white text-navy shadow-[0_5px_0_#a9b7de] outline-none transition-[transform,box-shadow,background-color] hover:bg-[#eef2ff] focus-visible:ring-4 focus-visible:ring-highlight active:translate-y-1 active:shadow-[0_1px_0_#a9b7de]";
@@ -157,26 +121,6 @@ function Task({ title, item }: { title: string; item: LessonItem }) {
     </header>
   );
 }
-
-function Listen({ text }: { text: string }) {
-  return (
-    <button type="button" onClick={() => say(text)} className={quiet}>
-      <Volume2 aria-hidden="true" className="size-4" />
-      Listen
-    </button>
-  );
-}
-
-/** The example with a gap where the word is. Null when the example doesn't have the word. */
-function gapSentence({ word, example }: LessonItem["word"]) {
-  const parts = example.split(new RegExp(`\\b${word}\\b`, "i"));
-  return parts.length > 1 ? parts.join("_____") : null;
-}
-
-/** Praise that grows with the answers in a row. */
-const praise = (row: number) => (row >= 10 ? "Unstoppable!" : row >= 6 ? "On fire!" : row >= 3 ? "Great!" : "Yes!");
-
-const inOtherBox = (event: KeyboardEvent) => event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof Element && Boolean(event.target.closest("input, textarea, select, [contenteditable], [role=dialog]")));
 
 // Step 1: which word has this meaning?
 function GuessStep({ item, row, onAnswer, onDone }: StepProps) {
@@ -240,22 +184,6 @@ function GuessStep({ item, row, onAnswer, onDone }: StepProps) {
       </ul>
       <Feedback>{found ? <>{praise(row)} It&apos;s <b>{answer}</b>.</> : wrong.length ? "That word means something else. Try another one." : null}</Feedback>
       {found && <NextButton onClick={onDone}>Build the word</NextButton>}
-    </div>
-  );
-}
-
-function Feedback({ children }: { children: ReactNode }) {
-  return <p role="status" className="min-h-7 text-center text-lg font-semibold">{children}</p>;
-}
-
-/** Takes the focus, so Enter on the keyboard goes on. */
-function NextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <div className="flex justify-center">
-      <button type="button" autoFocus onClick={onClick} className={primary}>
-        {children}
-        <ArrowRight aria-hidden="true" className="size-5" />
-      </button>
     </div>
   );
 }

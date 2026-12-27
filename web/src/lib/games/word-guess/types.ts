@@ -31,6 +31,15 @@ export type GuessWord = {
 /** One uploaded word, with who added it. */
 export type UploadedWord = GuessWord & { createdBy: { id: string; name: string }; createdAt: Date };
 
+/** Everything a word means, to keep two right answers out of the same question. */
+export const senses = (item: GuessWord) => new Set([item.word, item.synonym, ...item.meaningBn.split(","), ...item.synonymBn.split(",")].map((text) => text.trim()).filter(Boolean));
+
+/** The example with a gap where the word is. Null when the example doesn't have the word. */
+export function gapSentence({ word, example }: GuessWord) {
+  const parts = example.split(new RegExp(`\\b${word}\\b`, "i"));
+  return parts.length > 1 ? parts.join("_____") : null;
+}
+
 /** Words in one learning session. */
 export const LESSON_WORDS = 5;
 

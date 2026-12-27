@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import type { AuthUser } from "@/lib/auth/auth";
-import { requireUser } from "@/lib/auth/session";
+import { getSession, requireUser } from "@/lib/auth/session";
 
 // Who may use the games and the typing content pages. Always checked on the server.
 
@@ -18,6 +18,12 @@ export async function requirePlayer(nextPath = "/dashboard/games") {
   const user = await requireUser(nextPath);
   if (!canPlay(user)) redirect("/dashboard");
   return user;
+}
+
+/** For the game actions: the id of a player who is logged in and may play, or null. */
+export async function playerId() {
+  const session = await getSession();
+  return session && canPlay(session.user) ? session.user.id : null;
 }
 
 /** Approved teachers and the admin. */

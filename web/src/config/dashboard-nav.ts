@@ -66,7 +66,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
     { label: "Mock tests", slug: "mock-tests", icon: ClipboardList, description: "Full IELTS-style tests with timing, so you know what to expect.", ready: true },
     { label: "AI tutor", slug: "ai-tutor", icon: Bot, badge: "AI", description: "Ask questions and get feedback on your writing and speaking. Feedback is an estimate, not an official score.", ready: true },
     { label: "Vocabulary", slug: "vocabulary", icon: GraduationCap, description: "Word lists and quick reviews to grow your vocabulary.", ready: true },
-    { label: "Games", slug: "games", icon: Gamepad2, description: "Your typing results and the words you solved. Open the games from here.", ready: true },
+    { label: "Games", slug: "games", icon: Gamepad2, description: "Your results, words, quilt and town. Open the games from here.", ready: true },
     { label: "Rewards", slug: "rewards", icon: Trophy, description: "Your XP, level, streak, badges, missions and the weekly leaderboard.", ready: true },
     { label: "Progress", slug: "progress", icon: TrendingUp, description: "See what you finished and what to practice next.", ready: true },
     { label: "Teacher feedback", slug: "feedback", icon: MessageSquareText, description: "Comments from your teacher on your submitted work.", ready: true },

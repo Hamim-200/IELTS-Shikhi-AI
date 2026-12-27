@@ -9,7 +9,9 @@ type Props = { params: Promise<{ slug: string }> };
 // One "opens soon" page per game that isn't built yet.
 // Live games (like the Typing Speed Test) have their own folder in app/games, so they are left out here.
 export function generateStaticParams() {
-  return games.filter((game) => !game.live).map((game) => ({ slug: game.slug }));
+  const soon = games.filter((game) => !game.live).map((game) => ({ slug: game.slug }));
+  // Next.js needs at least one page here, also when every game is live. This one shows "not found".
+  return soon.length ? soon : [{ slug: "soon" }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Keyboard, Puzzle } from "lucide-react";
+import { ArrowRight, BrickWall, Keyboard, Puzzle, Spool } from "lucide-react";
 import { LevelCard } from "@/components/typing/level-card";
 import { SpeedHistory } from "@/components/typing/speed-history";
 import { Tag, buttonOutline } from "@/components/learning/ui";
 import { gameModes } from "@/content/typing-games";
+import { sentenceBuilderCopy } from "@/content/sentence-builder";
+import { vocabMatchCopy } from "@/content/vocab-match";
 import { wordGuessCopy } from "@/content/word-guess";
+import { quiltPatches } from "@/lib/db/match-sets";
+import { townBuildings } from "@/lib/db/sentence-builds";
 import { listPassages } from "@/lib/db/typing-exercises";
 import { getProgressView, recentActivity } from "@/lib/db/typing-progress";
 import { learnedWords } from "@/lib/db/word-lessons";
@@ -25,9 +29,13 @@ function modeTitle(mode: string | null) {
 // The student's game results in the dashboard. The games themselves have their own pages under /games.
 async function GameResults() {
   const user = await requirePlayer("/dashboard/games");
-  const [progress, recent, passages, words] = await Promise.all([getProgressView(user.id), recentActivity(user.id, 30), listPassages(), learnedWords(user.id, 12)]);
-  const titles = new Map(passages.map((item) => [item.id, item.title]));
+  const [progress, recent, passages, words, quilt, town] = await Promise.all([getProgressView(user.id), recentActivity(user.id, 30), listPassages(), learnedWords(user.id, 12), quiltPatches(user.id), townBuildings(user.id)]);
   const c = progress.counts;
+  const collections = [
+    { copy: vocabMatchCopy, icon: Spool, made: quilt, unit: ["quilt patch", "quilt patches"], perfect: "with a gold edge", hint: `${c.matchRounds} rounds matched` },
+    { copy: sentenceBuilderCopy, icon: BrickWall, made: town, unit: ["building", "buildings"], perfect: "with a gold flag", hint: `${c.sentencesBuilt} sentences built, ${c.builtFirst} right the first time` },
+  ];
+  const titles = new Map(passages.map((item) => [item.id, item.title]));
   const stats = [
     { label: "Best speed", value: `${c.bestWpm} WPM`, hint: "at 90%+ accuracy" },
     { label: "Best accuracy", value: `${c.bestAccuracy}%`, hint: "in a finished passage" },
@@ -136,6 +144,21 @@ async function GameResults() {
           </ul>
         )}
       </section>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        {collections.map(({ copy, icon: Icon, made, unit, perfect, hint }) => (
+          <section key={copy.home} className="rounded-3xl border border-border bg-card p-6 shadow-soft">
+            <h2 className="font-heading text-lg font-bold text-foreground">{copy.title}</h2>
+            <p className="text-sm text-muted-foreground">{hint}</p>
+            <p className="mt-4 font-heading text-2xl font-extrabold text-foreground">{made.length} {unit[made.length === 1 ? 0 : 1]}</p>
+            <p className="text-sm text-muted-foreground">{made.filter(Boolean).length} {perfect}</p>
+            <Link href={copy.home} className={`${buttonOutline} mt-4`}>
+              <Icon aria-hidden="true" className="size-4" />
+              Play {copy.title}
+            </Link>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

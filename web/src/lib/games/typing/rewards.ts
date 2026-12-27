@@ -16,6 +16,12 @@ export type ProgressCounts = {
   /** Word Guess: learned words (saved as "wordsSolved" since the first version), and those spelled right the first time. */
   wordsSolved: number;
   spelledFirst: number;
+  /** Vocabulary Match: matched rounds, and quilt patches (finished sets). */
+  matchRounds: number;
+  patches: number;
+  /** Sentence Builder: built sentences, and those right the first time. */
+  sentencesBuilt: number;
+  builtFirst: number;
   bestWpm: number;
   bestAccuracy: number;
   streak: number;
@@ -33,13 +39,17 @@ export const emptyCounts: ProgressCounts = {
   modesTried: [],
   wordsSolved: 0,
   spelledFirst: 0,
+  matchRounds: 0,
+  patches: 0,
+  sentencesBuilt: 0,
+  builtFirst: 0,
   bestWpm: 0,
   bestAccuracy: 0,
   streak: 0,
   longestStreak: 0,
 };
 
-export type BadgeIcon = "footprints" | "target" | "crosshair" | "book" | "flame" | "calendar" | "pen" | "refresh" | "gauge" | "compass" | "sun" | "puzzle" | "library";
+export type BadgeIcon = "footprints" | "target" | "crosshair" | "book" | "flame" | "calendar" | "pen" | "refresh" | "gauge" | "compass" | "sun" | "puzzle" | "library" | "scissors" | "spool" | "brick" | "crane";
 
 export type Badge = {
   id: string;
@@ -65,6 +75,10 @@ export const BADGES: Badge[] = [
   { id: "word-finder", title: "Word Finder", description: "Learn your first word in Word Guess.", icon: "puzzle", earned: (c) => c.wordsSolved >= 1 },
   { id: "word-collector", title: "Word Collector", description: "Learn 25 words in Word Guess.", icon: "library", earned: (c) => c.wordsSolved >= 25 },
   { id: "spelling-star", title: "Spelling Star", description: "Spell 20 new words right the first time.", icon: "pen", earned: (c) => c.spelledFirst >= 20 },
+  { id: "first-patch", title: "First Patch", description: "Sew your first quilt patch in Vocabulary Match.", icon: "scissors", earned: (c) => c.patches >= 1 },
+  { id: "quilt-maker", title: "Quilt Maker", description: "Finish a quilt of 12 patches in Vocabulary Match.", icon: "spool", earned: (c) => c.patches >= 12 },
+  { id: "first-brick", title: "First Brick", description: "Build your first sentence in Sentence Builder.", icon: "brick", earned: (c) => c.sentencesBuilt >= 1 },
+  { id: "master-builder", title: "Master Builder", description: "Build 25 sentences right the first time.", icon: "crane", earned: (c) => c.builtFirst >= 25 },
 ];
 
 export function badgeById(id: string) {
@@ -84,10 +98,12 @@ export type ActivitySummary = {
   dailyRounds: number;
   writings: number;
   wordsSolved: number;
+  matchRounds: number;
+  sentences: number;
   activeDays: number;
 };
 
-export const emptySummary: ActivitySummary = { goodRounds: 0, accurateRounds: 0, dailyRounds: 0, writings: 0, wordsSolved: 0, activeDays: 0 };
+export const emptySummary: ActivitySummary = { goodRounds: 0, accurateRounds: 0, dailyRounds: 0, writings: 0, wordsSolved: 0, matchRounds: 0, sentences: 0, activeDays: 0 };
 
 export type Goal = {
   id: string;
@@ -107,6 +123,8 @@ const missionPool: Goal[] = [
   { id: "daily", title: "Finish a Daily Challenge", target: 1, xp: MISSION_XP, progress: (s) => s.dailyRounds },
   { id: "write-1", title: "Write your own version once", target: 1, xp: MISSION_XP, progress: (s) => s.writings },
   { id: "three-words", title: "Learn 3 words in Word Guess", target: 3, xp: MISSION_XP, progress: (s) => s.wordsSolved },
+  { id: "one-patch", title: "Match 3 rounds in Vocabulary Match", target: 3, xp: MISSION_XP, progress: (s) => s.matchRounds },
+  { id: "three-sentences", title: "Build 3 sentences in Sentence Builder", target: 3, xp: MISSION_XP, progress: (s) => s.sentences },
 ];
 
 /** Today's 3 missions. Everyone gets the same ones on the same day. */
@@ -124,6 +142,8 @@ const weeklyPool: Goal[] = [
   { id: "week-days", title: "Practise on 4 different days", target: 4, xp: WEEKLY_XP, progress: (s) => s.activeDays },
   { id: "week-daily", title: "Finish 4 Daily Challenges", target: 4, xp: WEEKLY_XP, progress: (s) => s.dailyRounds },
   { id: "week-words", title: "Learn 10 words in Word Guess", target: 10, xp: WEEKLY_XP, progress: (s) => s.wordsSolved },
+  { id: "week-match", title: "Match 9 rounds in Vocabulary Match", target: 9, xp: WEEKLY_XP, progress: (s) => s.matchRounds },
+  { id: "week-sentences", title: "Build 15 sentences in Sentence Builder", target: 15, xp: WEEKLY_XP, progress: (s) => s.sentences },
 ];
 
 /** This week's challenge (one per week). */

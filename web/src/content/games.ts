@@ -56,19 +56,21 @@ export const games: Game[] = [
     id: "vocab-match",
     slug: "vocabulary-match",
     title: "Vocabulary Match",
-    subtitle: "Match words to their meanings, synonyms or Bangla.",
+    subtitle: "Pull a thread from each word to its partner.",
     benefit: "Spotting paraphrases and synonyms, which Reading and Listening test all the time.",
     soonMessage:
       "Soon you can match English words with their meanings, synonyms and Bangla here. For now, you can look at the other games.",
+    live: true,
   },
   {
     id: "sentence-builder",
     slug: "sentence-builder",
     title: "Sentence Builder",
-    subtitle: "Put mixed-up words in the right order.",
+    subtitle: "Stack word bricks in order and build a town.",
     benefit: "Grammar and sentence structure for Writing and Speaking.",
     soonMessage:
       "Soon you can build English sentences from mixed-up words here. For now, you can look at the other games.",
+    live: true,
   },
 ];
 
