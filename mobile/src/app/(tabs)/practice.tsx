@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
-import { BookOpen, ClipboardList, GraduationCap, Headphones, Keyboard, Mic, PenLine, SpellCheck, type LucideIcon } from "lucide-react-native";
+import { BookOpen, ClipboardList, Gamepad2, GraduationCap, Headphones, Mic, PenLine, SpellCheck, type LucideIcon } from "lucide-react-native";
 import { AccessTag, Card, Choices, Empty, Row, Screen, Text, Waiting } from "@/components/ui";
 import { skillNames } from "@/lib/format";
 import type { SetCard, Skill } from "@/lib/types";
@@ -18,7 +18,7 @@ export default function Practice() {
       <Card>
         <Row icon={ClipboardList} title="Mock tests" text="A full test with a clock" onPress={() => router.push("/mocks")} />
         <Row icon={GraduationCap} title="Vocabulary" text="Word cards that come back when you need them" onPress={() => router.push("/vocabulary")} />
-        <Row last icon={Keyboard} title="Typing game" text="Read, type and write real English" onPress={() => router.push("/typing")} />
+        <Row last icon={Gamepad2} title="Games" text="Learn English by playing" onPress={() => router.push("/games")} />
       </Card>
       <Text kind="heading" size="xl" accessibilityRole="header">Train one skill</Text>
       <Choices label="Skill" value={skill} onChange={setSkill} options={(Object.keys(skillNames) as Skill[]).map((value) => ({ value, label: skillNames[value] }))} />

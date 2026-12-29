@@ -1,3 +1,5 @@
+import type { Level } from "@/lib/games/words";
+
 // What the website sends to the app (web/src/app/api/mobile). Dates arrive as ISO text.
 
 export type Role = "student" | "teacher" | "admin";
@@ -97,8 +99,44 @@ export type Rewards = {
   leaders: { rank: number; name: string; xp: number; me: boolean }[];
 };
 
+/** Shown on the start page of every game. */
+export type PlayerStats = { xp: number; streak: number; level: number };
+export type GameLevel = { level: Level; total: number; done: number; open: boolean };
+export type GameWord = { id: string; word: string; level: Level; meaningBn: string; meaning: string; example: string; synonym: string; synonymBn: string };
+
+export type WordGuessHome = PlayerStats & { flights: number; levels: GameLevel[] };
+export type LessonItem = {
+  word: GameWord;
+  options: { word: string; meaningBn: string }[];
+  letters: string[];
+  misses: number;
+  learned: boolean;
+  reviewed: boolean;
+  reward: Reward | null;
+};
+/** One session of Word Guess. flight: finished sessions before this one. */
+export type WordLesson = { id: string; level: Level; items: LessonItem[]; finished: boolean; flight: number };
+
+/** quilt: true for each patch sewn without a mistake. */
+export type VocabMatchHome = PlayerStats & { quilt: boolean[]; levels: GameLevel[] };
+/** right is null when the game sewed the pair for the player. */
+export type Try = { left: number; right: number | null };
+export type MatchSet = { id: string; level: Level; words: GameWord[]; orders: number[][]; done: number; misses: number; rewards: (Reward | null)[]; finished: boolean; quilt: boolean[] };
+
+/** town: true for each building made without a mistake. */
+export type SentenceBuilderHome = PlayerStats & { town: boolean[]; levels: GameLevel[] };
+export type BuildItem = { bricks: string[]; bangla: string; spare: string; yard: string[]; misses: number; built: boolean; fixed: boolean; reward: Reward | null };
+export type SentenceBuild = {
+  id: string;
+  level: Level;
+  pattern: { id: string; level: Level; name: string; parts: { en: string; bn: string }[]; tip: string };
+  items: BuildItem[];
+  finished: boolean;
+  town: boolean[];
+};
+
 export type Passage = { id: string; title: string; passage: string; passageBn: string; keyWords: { word: string; meaningBn: string }[]; questions: string[]; state: "done" | "open" | "locked" };
-export type TypingHome = { bestWpm: number; passages: Passage[]; dailyId: string | null; doubleXp: boolean; recent: { title: string; wpm: number | null; accuracy: number | null; at: string }[] };
+export type TypingHome = PlayerStats & { bestWpm: number; passages: Passage[]; dailyId: string | null; doubleXp: boolean; recent: { title: string; wpm: number | null; accuracy: number | null; at: string }[] };
 export type TypingStats = { wpm: number; accuracy: number; completed: boolean; uncorrectedErrors: number; mistakes: { word: string; count: number }[] };
 export type WritingReview = {
   summary: string;

@@ -5,7 +5,10 @@ import type { Role } from "@/lib/types";
 export function openPath(path: string, role: Role | null, title = "IELTS Shikhi AI") {
   const [clean] = path.split("?");
   const [, area, page = "", id] = clean.split("/");
-  if (clean === "/games/typing-speed-test") return router.push("/typing");
+  if (area === "games" && role) {
+    const screens = { "typing-speed-test": "/typing", "word-guess": "/word-guess", "vocabulary-match": "/vocabulary-match", "sentence-builder": "/sentence-builder" } as const;
+    return router.push(screens[page as keyof typeof screens] ?? "/games");
+  }
   if (area === "dashboard") {
     if (id) {
       if (page === "lessons") return router.push(`/lesson/${id}`);
@@ -14,7 +17,7 @@ export function openPath(path: string, role: Role | null, title = "IELTS Shikhi 
     } else {
       const shared: Record<string, string> = { "": "/", profile: "/profile", help: role === "admin" ? "/tickets" : "/help" };
       const own: Record<Role, Record<string, string>> = {
-        student: { "learning-path": "/learn", lessons: "/learn", practice: "/practice", "mock-tests": "/mocks", "ai-tutor": "/tutor", vocabulary: "/vocabulary", games: "/typing", rewards: "/rewards", progress: "/progress", feedback: "/feedback", schedule: "/schedule" },
+        student: { "learning-path": "/learn", lessons: "/learn", practice: "/practice", "mock-tests": "/mocks", "ai-tutor": "/tutor", vocabulary: "/vocabulary", games: "/games", rewards: "/rewards", progress: "/progress", feedback: "/feedback", schedule: "/schedule" },
         teacher: { assistant: "/assistant", students: "/students", submissions: "/submissions", feedback: "/given-feedback", schedule: "/calendar" },
         admin: { approvals: "/approvals", students: "/people", teachers: "/people", reviews: "/reviews" },
       };

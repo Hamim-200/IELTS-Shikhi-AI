@@ -1,4 +1,4 @@
-import { BarChart3, Bell, BookOpen, Bot, CalendarDays, ClipboardList, CreditCard, FileQuestion, FolderOpen, Gamepad2, GraduationCap, Keyboard, LifeBuoy, ListChecks, MessageSquareText, Settings, Star, Table2, TrendingUp, UserRound, Users, type LucideIcon } from "lucide-react-native";
+import { BarChart3, Bell, BookOpen, Bot, CalendarDays, ClipboardList, CreditCard, FileQuestion, FolderOpen, Gamepad2, GraduationCap, LifeBuoy, ListChecks, MessageSquareText, PencilRuler, Settings, Star, Table2, TrendingUp, UserRound, Users, type LucideIcon } from "lucide-react-native";
 import { Card, Row, Screen } from "@/components/ui";
 import { openPath } from "@/lib/open-path";
 import { useUser } from "@/lib/session";
@@ -13,7 +13,7 @@ const groups: Record<Role, { title: string; items: Item[] }[]> = {
       { title: "AI tutor", text: "Ask in Bangla or English", icon: Bot, path: "/dashboard/ai-tutor" },
       { title: "Vocabulary", icon: GraduationCap, path: "/dashboard/vocabulary" },
       { title: "Mock tests", icon: ClipboardList, path: "/dashboard/mock-tests" },
-      { title: "Typing game", icon: Keyboard, path: "/dashboard/games" },
+      { title: "Games", text: "Learn English by playing", icon: Gamepad2, path: "/games" },
     ] },
     { title: "You", items: [
       { title: "Progress", icon: TrendingUp, path: "/dashboard/progress" },
@@ -29,7 +29,8 @@ const groups: Record<Role, { title: string; items: Item[] }[]> = {
       { title: "Courses", icon: BookOpen, path: "/dashboard/courses" },
       { title: "Lessons & materials", icon: FolderOpen, path: "/dashboard/materials" },
       { title: "Question bank", icon: FileQuestion, path: "/dashboard/questions" },
-      { title: "Game materials", icon: Gamepad2, path: "/dashboard/game-materials" },
+      { title: "Game materials", icon: PencilRuler, path: "/dashboard/game-materials" },
+      { title: "Games", icon: Gamepad2, path: "/games" },
       { title: "Excel sheets with AI", icon: Table2, path: "/dashboard/assistant?tool=sheet" },
     ] },
   ],
@@ -39,7 +40,8 @@ const groups: Record<Role, { title: string; items: Item[] }[]> = {
       { title: "Lessons & materials", icon: FolderOpen, path: "/dashboard/materials" },
       { title: "Question bank", icon: FileQuestion, path: "/dashboard/questions" },
       { title: "Mock exams", icon: ListChecks, path: "/dashboard/mock-exams" },
-      { title: "Game materials", icon: Gamepad2, path: "/dashboard/game-materials" },
+      { title: "Game materials", icon: PencilRuler, path: "/dashboard/game-materials" },
+      { title: "Games", icon: Gamepad2, path: "/games" },
     ] },
     { title: "Website", items: [
       { title: "Student reviews", icon: Star, path: "/dashboard/reviews" },

@@ -65,4 +65,6 @@ export const font = {
   bold: "Inter_600SemiBold",
   bn: "HindSiliguri_400Regular",
   bnBold: "HindSiliguri_600SemiBold",
+  /** Narrow capitals for the letter boards, stamps and signs of the games. */
+  accent: "BarlowCondensed_600SemiBold",
 };

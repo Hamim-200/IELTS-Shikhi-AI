@@ -1,11 +1,13 @@
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { Bell, CalendarClock, Camera, Flame, Megaphone } from "lucide-react-native";
+import { SmallGameCard } from "@/components/games/game-card";
 import { ScheduleList } from "@/components/schedule-list";
 import { Sky } from "@/components/sky";
 import { WorkList } from "@/components/work-list";
-import { Avatar, Bar, Button, Card, Note, Row, Screen, Stats, Text, Waiting } from "@/components/ui";
+import { Avatar, Bar, Button, Card, Note, Row, Screen, Stats, Text, TextButton, Waiting } from "@/components/ui";
 import { plural } from "@/lib/format";
+import { GAMES } from "@/lib/games/list";
 import { useSession } from "@/lib/session";
 import { useUnread } from "@/lib/seen";
 import { sky, useColors } from "@/lib/theme";
@@ -57,6 +59,7 @@ function Student({ data }: { data: StudentHome }) {
         </View>
         <Button look="gold" style={{ marginTop: 16 }} label={next ? "Start lesson" : "Go to practice"} onPress={() => (next ? router.push(`/lesson/${next.id}`) : router.push("/practice"))} />
       </Sky>
+      <PlayRow />
       <Card title={`Level ${data.level.level} · ${data.level.title}`} action={{ label: "Rewards", onPress: () => router.push("/rewards") }}>
         <Bar value={data.level.percent} label="Progress to the next level" />
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -72,6 +75,21 @@ function Student({ data }: { data: StudentHome }) {
         {data.upcoming.length ? <ScheduleList items={data.upcoming} /> : <Text soft>No classes or deadlines planned.</Text>}
       </Card>
     </>
+  );
+}
+
+/** The four games, to pull sideways. */
+function PlayRow() {
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Text kind="title" size="lg" accessibilityRole="header">Play and learn</Text>
+        <TextButton label="All games" onPress={() => router.push("/games")} />
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 18 }}>
+        {GAMES.map((game) => <SmallGameCard key={game.id} game={game} />)}
+      </ScrollView>
+    </View>
   );
 }
 

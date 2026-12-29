@@ -1,10 +1,13 @@
-import { setAudioModeAsync } from "expo-audio";
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import * as Speech from "expo-speech";
+import { siteUrl } from "@/lib/api";
+import { banglaRecording } from "@/lib/bangla-voice";
 import { tell } from "@/lib/dialogs";
 import { isBangla } from "@/lib/format";
 
-// Reads text aloud with the phone's own voices.
+// Reads text aloud with the phone's own voices. The Bangla of the games is recorded and comes from the website,
+// because most phones have no Bangla voice.
 
 /** The first voice language this phone has, in our order. Undefined when it has none of them. */
 async function findLanguage(wanted: string[]) {
@@ -19,7 +22,7 @@ let turn = 0;
 let whenCut: (() => void) | null = null; // Tells the button of a cut-off sound to reset.
 const START_MS = 6_000;
 
-type Line = { text: string; languages: string[]; pitch?: number; onDone: () => void; onFail: () => void };
+type Line = { text: string; languages: string[]; pitch?: number; rate?: number; quiet?: boolean; onDone: () => void; onFail: () => void };
 async function speak(line: Line, mine: number) {
   let waiting: ReturnType<typeof setTimeout> | undefined;
   const fail = (text: string) => {
@@ -29,7 +32,7 @@ async function speak(line: Line, mine: number) {
     whenCut = null;
     void Speech.stop();
     line.onFail();
-    tell("No sound", text);
+    if (!line.quiet) tell("No sound", text);
   };
   // Without this, an iPhone stays silent while its ring switch is off, and quiet after a recording.
   await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
@@ -40,7 +43,7 @@ async function speak(line: Line, mine: number) {
   Speech.speak(line.text, {
     language,
     pitch: line.pitch,
-    rate: 0.92,
+    rate: line.rate ?? 0.92,
     onStart: () => clearTimeout(waiting),
     onDone: () => {
       clearTimeout(waiting);
@@ -51,18 +54,59 @@ async function speak(line: Line, mine: number) {
   });
 }
 
+let clip: AudioPlayer | null = null;
+/** Plays a recording. When it can't be played, the phone's own voice gets a try. */
+async function play(file: string, line: Line, mine: number) {
+  await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
+  if (mine !== turn) return;
+  const player = createAudioPlayer({ uri: siteUrl + file });
+  clip = player;
+  const giveUp = () => {
+    if (mine !== turn || clip !== player) return;
+    dropClip();
+    void speak(line, mine);
+  };
+  const waiting = setTimeout(giveUp, START_MS);
+  player.addListener("playbackStatusUpdate", (status) => {
+    if (status.playing || mine !== turn) clearTimeout(waiting);
+    if (mine !== turn || clip !== player) return;
+    if (status.error) {
+      clearTimeout(waiting);
+      giveUp();
+    } else if (status.didJustFinish) {
+      clearTimeout(waiting);
+      dropClip();
+      line.onDone();
+    }
+  });
+  player.play();
+}
+function dropClip() {
+  clip?.remove();
+  clip = null;
+}
+
 export function hush() {
   turn++;
+  dropClip();
   void Speech.stop();
   whenCut?.();
   whenCut = null;
 }
 
-/** Reads one text aloud. `onEnd` also runs when it fails or something else starts. */
-export function say(text: string, onEnd: () => void = () => {}) {
+/** Reads one text aloud. `onEnd` also runs when it fails or something else starts. `quiet`: no message when it fails, for sounds nobody asked for. */
+export function say(text: string, onEnd: () => void = () => {}, quiet = false, rate?: number) {
   hush();
   whenCut = onEnd;
-  void speak({ text: text.slice(0, Speech.maxSpeechInputLength - 1), languages: isBangla(text) ? ["bn-BD", "bn-IN"] : ["en-GB", "en-US", "en-AU", "en-IN"], onDone: onEnd, onFail: onEnd }, turn);
+  const line = { text: text.slice(0, Speech.maxSpeechInputLength - 1), languages: isBangla(text) ? ["bn-BD", "bn-IN"] : ["en-GB", "en-US", "en-AU", "en-IN"], quiet, rate, onDone: onEnd, onFail: onEnd };
+  const recording = banglaRecording(text);
+  void (recording ? play(recording, line, turn) : speak(line, turn));
+}
+
+/** Reads an English text and then its Bangla. Nothing else may have started in between. */
+export function sayBoth(text: string, bangla: string, quiet = false, rate?: number) {
+  say(text, () => mine === turn && bangla && say(bangla, undefined, true), quiet, rate);
+  const mine = turn;
 }
 
 export function buzz(kind: "tap" | "right" | "wrong") {

@@ -11,6 +11,7 @@ import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
 import { PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans/800ExtraBold";
+import BarlowCondensed_600SemiBold from "../../assets/fonts/BarlowCondensed_600SemiBold.ttf";
 import { Logo } from "@/components/logo";
 import { Button, Empty } from "@/components/ui";
 import { SiteAddress } from "@/components/site-address";
@@ -21,7 +22,7 @@ import { useColors } from "@/lib/theme";
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, failed] = useFonts({ HindSiliguri_400Regular, HindSiliguri_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
+  const [loaded, failed] = useFonts({ HindSiliguri_400Regular, HindSiliguri_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, BarlowCondensed_600SemiBold });
   if (!loaded && !failed) return null;
   return (
     <SessionProvider>
@@ -66,6 +67,14 @@ function Screens() {
           <Stack.Screen name="schedule" />
           <Stack.Screen name="work/[id]" />
           <Stack.Screen name="lesson/[id]" options={{ animation: "slide_from_bottom" }} />
+          <Stack.Screen name="games" />
+          <Stack.Screen name="typing" />
+          <Stack.Screen name="typing-round" />
+          {/* No swipe back while playing: some games are played by pulling. */}
+          {(["word-guess", "vocabulary-match", "sentence-builder"] as const).flatMap((game) => [
+            <Stack.Screen key={game} name={`${game}/index`} />,
+            <Stack.Screen key={`${game}-play`} name={`${game}/[level]`} options={{ gestureEnabled: false }} />,
+          ])}
           <Stack.Screen name="web" />
         </Stack.Protected>
         <Stack.Protected guard={ready && user?.role === "student"}>
@@ -74,8 +83,6 @@ function Screens() {
           {/* No swipe back during a test. */}
           <Stack.Screen name="mock/[id]" options={{ gestureEnabled: false }} />
           <Stack.Screen name="vocabulary" />
-          <Stack.Screen name="typing" />
-          <Stack.Screen name="typing-round" />
           <Stack.Screen name="tutor" />
           <Stack.Screen name="progress" />
           <Stack.Screen name="feedback" />
