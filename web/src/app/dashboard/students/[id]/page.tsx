@@ -15,7 +15,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   if (!student) notFound();
   return (
     <Page>
-      <Heading title={student.name} text={[student.email, student.phone, student.institution].filter(Boolean).join(" · ")} back={{ href: "/dashboard/students", label: "Students" }} />
+      <Heading title={student.name} text={[student.email, student.phone, student.institution].filter(Boolean).join(" · ")} back={user.role === "admin" ? { href: "/dashboard/users?role=student", label: "Users" } : { href: "/dashboard/students", label: "Students" }} />
       <StudentReport userId={student.id} workHref="/dashboard/submissions" />
     </Page>
   );

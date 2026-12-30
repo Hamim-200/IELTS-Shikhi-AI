@@ -31,9 +31,9 @@ function itemStyle(collapsed: boolean) {
   );
 }
 
-function isActive(pathname: string, slug: string) {
-  const href = dashboardHref(slug);
-  return slug === "" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, item: DashboardNavItem) {
+  if (item.slug === "") return pathname === dashboardHref("");
+  return [item.slug, ...(item.also ?? [])].map(dashboardHref).some((href) => pathname === href || pathname.startsWith(`${href}/`));
 }
 
 type NavLinkProps = {
@@ -133,7 +133,7 @@ export function DashboardSidebar({ role, locked, collapsed = false, onNavigate }
             <li key={item.slug}>
               <NavLink
                 item={item}
-                active={isActive(pathname, item.slug)}
+                active={isActive(pathname, item)}
                 locked={locked && !ALWAYS_OPEN.has(item.slug)}
                 collapsed={collapsed}
                 onNavigate={onNavigate}
@@ -147,7 +147,7 @@ export function DashboardSidebar({ role, locked, collapsed = false, onNavigate }
             <li key={item.slug}>
               <NavLink
                 item={item}
-                active={isActive(pathname, item.slug)}
+                active={isActive(pathname, item)}
                 locked={false}
                 collapsed={collapsed}
                 onNavigate={onNavigate}

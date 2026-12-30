@@ -2,6 +2,7 @@ import "server-only";
 import { Binary, ObjectId } from "mongodb";
 import { db } from "@/lib/db/mongodb";
 import { newId } from "@/lib/db/platform";
+import type { PublicRole } from "@/lib/auth/roles";
 import type { SpeakingWritingReview } from "@/lib/ai/task-review";
 import type { EventKind } from "@/lib/learning/types";
 
@@ -32,18 +33,22 @@ export async function deleteCourse(id: string) {
   return (await coursesCol().deleteOne({ _id: id })).deletedCount === 1;
 }
 
-export type Member = { id: string; name: string; email: string; image: string | null; phone: string; institution: string; status: string; createdAt: Date };
-export async function listMembers(role: "student" | "teacher", options: { ids?: string[]; search?: string; approved?: boolean } = {}): Promise<Member[]> {
-  const filter: Record<string, unknown> = { role };
+export type Member = { id: string; role: PublicRole; name: string; email: string; image: string | null; phone: string; institution: string; status: string; createdAt: Date };
+function searchFilter(search?: string) {
+  if (!search) return {};
+  const text = search.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return { $or: [{ name: { $regex: text, $options: "i" } }, { email: { $regex: text, $options: "i" } }] };
+}
+/** Newest first, at most 500. `everyone` lifts that limit, for the admin's download. */
+export async function listMembers(role: PublicRole | "all", options: { ids?: string[]; search?: string; approved?: boolean; everyone?: boolean } = {}): Promise<Member[]> {
+  const filter: Record<string, unknown> = { role: role === "all" ? { $in: ["student", "teacher"] } : role };
   if (options.ids) filter._id = { $in: options.ids.filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id)) };
   if (options.approved) filter.status = "approved";
-  if (options.search) {
-    const text = options.search.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    filter.$or = [{ name: { $regex: text, $options: "i" } }, { email: { $regex: text, $options: "i" } }];
-  }
-  const docs = await db.collection("user").find(filter).sort({ createdAt: -1 }).limit(500).toArray();
+  Object.assign(filter, searchFilter(options.search));
+  const docs = await db.collection("user").find(filter).sort({ createdAt: -1 }).limit(options.everyone ? 0 : 500).toArray();
   return docs.map((doc) => ({
     id: doc._id.toHexString(),
+    role: doc.role,
     name: doc.name ?? "",
     email: doc.email ?? "",
     image: doc.image ?? null,
@@ -52,6 +57,11 @@ export async function listMembers(role: "student" | "teacher", options: { ids?: 
     status: doc.status ?? "pending",
     createdAt: doc.createdAt,
   }));
+}
+/** How many students and teachers match a search. */
+export async function countMembers(search: string): Promise<Record<PublicRole, number>> {
+  const [student, teacher] = await Promise.all((["student", "teacher"] as const).map((role) => db.collection("user").countDocuments({ role, ...searchFilter(search) })));
+  return { student, teacher };
 }
 /** The students a teacher may see: everyone in their courses. */
 export async function teacherStudentIds(teacherId: string) {

@@ -39,6 +39,8 @@ export type DashboardNavItem = {
   label: string;
   /** The page lives at /dashboard/<slug>. An empty slug is the dashboard home. */
   slug: string;
+  /** Other sections that belong to this item, for example a student's report under "Users". */
+  also?: string[];
   icon: LucideIcon;
   /** Shown under the page title and on the coming soon page. */
   description: string;
@@ -91,8 +93,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
     home,
     { label: "Approvals", slug: "approvals", icon: ShieldCheck, description: "Approve or reject new students and teachers.", ready: true },
     { label: "Notifications", slug: "notifications", icon: Bell, description: "Send a message to students, teachers or both.", ready: true },
-    { label: "Students", slug: "students", icon: GraduationCap, description: "Manage student accounts.", ready: true },
-    { label: "Teachers", slug: "teachers", icon: Users, description: "Manage teacher accounts and assignments.", ready: true },
+    { label: "Users", slug: "users", also: ["students"], icon: Users, description: "All students and teachers in one place. Search, approve and download the list.", ready: true },
     { label: "Courses", slug: "courses", icon: BookOpen, description: "Courses, categories, lessons and materials.", ready: true },
     { label: "Lessons & materials", slug: "materials", icon: FolderOpen, description: "All lessons, built-in and from teachers.", ready: true },
     { label: "Question bank", slug: "questions", icon: FileQuestion, description: "All practice questions.", ready: true },
@@ -132,5 +133,5 @@ export function dashboardPagesFor(role: Role) {
 /** The page for a path like /dashboard/lessons, or undefined. */
 export function findDashboardPage(role: Role, pathname: string) {
   const slug = pathname.replace(/^\/dashboard\/?/, "").split("/")[0] ?? "";
-  return dashboardPagesFor(role).find((item) => item.slug === slug);
+  return dashboardPagesFor(role).find((item) => item.slug === slug || item.also?.includes(slug));
 }
