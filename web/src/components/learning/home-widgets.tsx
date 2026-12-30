@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarClock, FileCheck2, Megaphone, Mic, Table2 } from "lucide-react";
 import { Bar, Card, Stats, Tag, button, formatDateTime } from "@/components/learning/ui";
 import { ReviewPrompt } from "@/components/learning/review-prompt";
+import { LiveBanner } from "@/components/live-classes/live-signs";
 import { LevelCard } from "@/components/level-check/level-card";
 import type { Role } from "@/lib/auth/roles";
 import { getAnalytics } from "@/lib/db/analytics";
@@ -115,10 +116,11 @@ async function AdminHome() {
 }
 
 export async function HomeWidgets({ user }: { user: User }) {
-  if (user.role === "admin") return <AdminHome />;
+  if (user.role === "admin") return <><LiveBanner role="admin" /><AdminHome /></>;
   const ask = await shouldAskReview(user.id, "home");
   return (
     <>
+      <LiveBanner role={user.role} />
       {ask && <ReviewPrompt role={user.role} />}
       {user.role === "teacher" ? <TeacherHome user={user} /> : <StudentHome user={user} />}
     </>

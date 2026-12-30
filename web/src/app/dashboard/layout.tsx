@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { needsProfile, requireUser } from "@/lib/auth/session";
 import type { Role } from "@/lib/auth/roles";
-import { getDashboardNotifications } from "@/lib/dashboard-notifications";
+import { getDashboardNotifications, getDashboardClasses } from "@/lib/dashboard-notifications";
 import {
   DASHBOARD_SIDEBAR_COOKIE,
   DASHBOARD_THEME_COOKIE,
@@ -20,7 +20,7 @@ async function DashboardFrame({ children }: { children: ReactNode }) {
   if (needsProfile(user)) redirect("/complete-profile");
 
   const role = user.role as Role;
-  const [cookieStore, notifications] = await Promise.all([cookies(), getDashboardNotifications(user)]);
+  const [cookieStore, notifications, liveClasses] = await Promise.all([cookies(), getDashboardNotifications(user), getDashboardClasses(user)]);
   const theme = parseDashboardTheme(cookieStore.get(DASHBOARD_THEME_COOKIE)?.value);
   const collapsed = parseSidebarCollapsed(cookieStore.get(DASHBOARD_SIDEBAR_COOKIE)?.value);
   // Students and teachers can only use Dashboard, Profile and Help until the admin approves them.
@@ -34,6 +34,8 @@ async function DashboardFrame({ children }: { children: ReactNode }) {
       initialTheme={theme}
       initialCollapsed={collapsed}
       notifications={notifications}
+      liveClasses={liveClasses}
+      serverNow={new Date().getTime()}
     >
       {children}
     </DashboardShell>

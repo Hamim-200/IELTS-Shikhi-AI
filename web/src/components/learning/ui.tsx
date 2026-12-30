@@ -148,5 +148,11 @@ export function LockedNotice({ what }: { what: string }) {
 
 const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Dhaka" });
 const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
+const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" });
+const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" });
+/** "Wednesday 30 December" */
+export const formatDay = (value: Date) => day.format(value);
+/** "8:30 PM" */
+export const formatTime = (value: Date) => time.format(value);
 export const formatDate = (value: Date) => date.format(value);
 export const formatDateTime = (value: Date) => dateTime.format(value);

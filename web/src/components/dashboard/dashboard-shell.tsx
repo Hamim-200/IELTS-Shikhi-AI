@@ -7,12 +7,16 @@ import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { DashboardNotifications } from "@/components/dashboard/dashboard-notifications";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { DashboardUserMenu } from "@/components/dashboard/dashboard-user-menu";
+import { useLatest } from "@/components/dashboard/use-latest";
+import { LiveProvider } from "@/components/live-classes/live-provider";
+import { LivePill } from "@/components/live-classes/live-signs";
 import { ThemeToggle } from "@/components/dashboard/theme-toggle";
 import { Tooltip, TooltipProvider } from "@/components/ui/tooltip";
 import type { MenuUser } from "@/components/layout/user-menu";
 import { findDashboardPage } from "@/config/dashboard-nav";
 import type { Role } from "@/lib/auth/roles";
 import type { DashboardNotification } from "@/lib/dashboard-notifications";
+import type { LiveClass } from "@/lib/live-classes/types";
 import {
   DASHBOARD_SIDEBAR_COOKIE,
   DASHBOARD_THEME_COOKIE,
@@ -27,6 +31,9 @@ type Props = {
   initialTheme: DashboardTheme;
   initialCollapsed: boolean;
   notifications: DashboardNotification[];
+  /** Live classes that are on now or start within a day. */
+  liveClasses: LiveClass[];
+  serverNow: number;
   children: ReactNode;
 };
 
@@ -41,6 +48,8 @@ export function DashboardShell({
   initialTheme,
   initialCollapsed,
   notifications,
+  liveClasses,
+  serverNow,
   children,
 }: Props) {
   const pathname = usePathname();
@@ -48,6 +57,7 @@ export function DashboardShell({
   const [theme, setTheme] = useState<DashboardTheme>(initialTheme);
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const latest = useLatest(notifications, liveClasses);
   const page = findDashboardPage(role, pathname);
   const isHome = pathname === "/dashboard";
 
@@ -94,6 +104,7 @@ export function DashboardShell({
   }, [drawerOpen]);
 
   return (
+    <LiveProvider classes={latest.classes} serverNow={serverNow} role={role}>
     <TooltipProvider>
       <div className={cn(theme === "dark" && "dark", "flex-1")}>
         <div className="min-h-dvh bg-background text-foreground transition-colors">
@@ -201,8 +212,9 @@ export function DashboardShell({
                     {isHome ? "Welcome to your dashboard" : page?.description}
                   </p>
                 </div>
+                <LivePill />
                 <ThemeToggle theme={theme} onToggle={toggleTheme} />
-                <DashboardNotifications key={user.email} items={notifications} />
+                <DashboardNotifications key={user.email} items={latest.items} />
                 <DashboardUserMenu user={user} />
               </div>
             </header>
@@ -217,5 +229,6 @@ export function DashboardShell({
         </div>
       </div>
     </TooltipProvider>
+    </LiveProvider>
   );
 }

@@ -6,11 +6,14 @@ import { useState } from "react";
 import { Lock, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { DashboardBrand } from "@/components/dashboard/dashboard-brand";
+import { useLive } from "@/components/live-classes/live-provider";
+import { LiveDot } from "@/components/live-classes/live-signs";
 import { useSignOut } from "@/components/layout/user-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { dashboardFooterNav, dashboardHref, dashboardNav, type DashboardNavItem } from "@/config/dashboard-nav";
 import type { Role } from "@/lib/auth/roles";
+import { LIVE_CLASSES_PATH } from "@/lib/live-classes/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -46,6 +49,8 @@ type NavLinkProps = {
 
 function NavLink({ item, active, locked, collapsed, onNavigate }: NavLinkProps) {
   const Icon = item.icon;
+  // A class is on right now.
+  const live = useLive().live.length > 0 && dashboardHref(item.slug) === LIVE_CLASSES_PATH;
   const content = (
     <>
       <Icon
@@ -53,6 +58,12 @@ function NavLink({ item, active, locked, collapsed, onNavigate }: NavLinkProps) 
         className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground")}
       />
       <span className={cn("flex-1 truncate", collapsed && "sr-only")}>{item.label}</span>
+      {live &&
+        (collapsed ? (
+          <LiveDot className="absolute right-2 top-2 text-red-600 dark:text-red-500" />
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white"><LiveDot className="size-1.5" />Live</span>
+        ))}
       {item.badge &&
         (collapsed ? (
           // Folded: a small coloured dot on the icon, like the reference.

@@ -1,9 +1,12 @@
 import "server-only";
 import type { AuthUser } from "@/lib/auth/auth";
+import { formatTime } from "@/components/learning/ui";
+import { listSoonClasses } from "@/lib/db/live-classes";
 import { waitingMaterials } from "@/lib/db/material-review";
 import { listNotifications, markNotificationsRead, readNotificationIds } from "@/lib/db/platform";
 import { countUsersByStatus, newestWaitingUser } from "@/lib/db/users";
 import { countOf, materialHref, MATERIALS_HOME } from "@/lib/games/materials";
+import { LIVE_CLASSES_PATH, REMIND_MINUTES, classState } from "@/lib/live-classes/types";
 
 // What the bell in the dashboard top bar shows.
 // Account notices are built from the account itself. The rest (feedback, courses, schedule, messages)
@@ -23,6 +26,11 @@ export type DashboardNotification = {
   /** ISO date, shown as "17 Dec". */
   date?: string;
 };
+
+/** Live classes that are on now or start within a day. Waiting accounts see none. */
+export async function getDashboardClasses(user: AuthUser) {
+  return user.role === "admin" || (user.role && user.status === "approved") ? listSoonClasses({ id: user.id, role: user.role }) : [];
+}
 
 /** Everything in the bell, with what this person already read. */
 export async function getDashboardNotifications(user: AuthUser): Promise<DashboardNotification[]> {
@@ -65,6 +73,21 @@ async function collect(user: AuthUser) {
   }
 
   if (user.status === "approved") {
+    // Made from the clock, so they come and go by themselves. A new time makes a new id, so it's unread again.
+    const now = Date.now();
+    for (const item of await getDashboardClasses(user)) {
+      const start = Date.parse(item.startsAt);
+      const live = classState(item, now) === "live";
+      if (!live && start - now > REMIND_MINUTES * 60_000) continue;
+      list.push({
+        id: `${live ? "live" : "soon"}-${item.id}-${start}`,
+        title: live ? `Live now: ${item.title}` : `Starting soon: ${item.title}`,
+        body: `${user.role === "teacher" ? "You teach this class" : `With ${item.teacher.name}`}, ${formatTime(new Date(item.startsAt))} to ${formatTime(new Date(item.endsAt))}. Open Live classes to ${user.role === "teacher" ? "start" : "join"}.`,
+        href: LIVE_CLASSES_PATH,
+        tone: live ? "danger" : "warning",
+        date: item.startsAt,
+      });
+    }
     for (const item of await listNotifications(user.id)) {
       list.push({ id: item._id, title: item.title, body: item.body, href: item.href || undefined, from: item.from, tone: "info", date: item.createdAt.toISOString() });
     }

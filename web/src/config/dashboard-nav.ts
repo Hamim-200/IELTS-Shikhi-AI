@@ -28,6 +28,7 @@ import {
   TrendingUp,
   UserRound,
   Users,
+  Video,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/auth/roles";
@@ -61,6 +62,7 @@ const home: DashboardNavItem = {
 export const dashboardNav: Record<Role, DashboardNavItem[]> = {
   student: [
     home,
+    { label: "Live classes", slug: "live-classes", icon: Video, description: "Classes with a teacher, live online. Join from here.", ready: true },
     { label: "Learning path", slug: "learning-path", icon: Route, description: "Your 12 stages or Path to IELTS, step by step.", ready: true },
     { label: "Lessons", slug: "lessons", icon: BookOpen, description: "Grammar, vocabulary and skills lessons with Bangla and English explanations.", ready: true },
     { label: "Practice", slug: "practice", icon: Target, description: "Listening, Reading, Writing and Speaking practice.", ready: true },
@@ -77,6 +79,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
   ],
   teacher: [
     home,
+    { label: "Live classes", slug: "live-classes", icon: Video, description: "The live classes you teach, with the time, topics and link.", ready: true },
     { label: "AI assistant", slug: "assistant", icon: Sparkles, badge: "AI", description: "Check homework, plan exams and fill in sheets. You confirm everything.", ready: true },
     { label: "My students", slug: "students", icon: Users, description: "The students assigned to you and how they're doing.", ready: true },
     { label: "Notifications", slug: "notifications", icon: Bell, description: "Send a message to your students.", ready: true },
@@ -94,6 +97,7 @@ export const dashboardNav: Record<Role, DashboardNavItem[]> = {
     { label: "Approvals", slug: "approvals", icon: ShieldCheck, description: "Approve or reject new students and teachers.", ready: true },
     { label: "Notifications", slug: "notifications", icon: Bell, description: "Send a message to students, teachers or both.", ready: true },
     { label: "Users", slug: "users", also: ["students"], icon: Users, description: "All students and teachers in one place. Search, approve and download the list.", ready: true },
+    { label: "Live classes", slug: "live-classes", icon: Video, description: "Plan live classes: the teacher, time, topics and link.", ready: true },
     { label: "Courses", slug: "courses", icon: BookOpen, description: "Courses, categories, lessons and materials.", ready: true },
     { label: "Lessons & materials", slug: "materials", icon: FolderOpen, description: "All lessons, built-in and from teachers.", ready: true },
     { label: "Question bank", slug: "questions", icon: FileQuestion, description: "All practice questions.", ready: true },

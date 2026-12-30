@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Dialog, Popover } from "radix-ui";
-import { Bell, BellOff, CheckCheck, CircleAlert, CircleCheck, Clock, Info, Megaphone, X, type LucideIcon } from "lucide-react";
+import { Bell, BellOff, CheckCheck, CircleAlert, CircleCheck, Clock, Info, Megaphone, Video, X, type LucideIcon } from "lucide-react";
 import type { DashboardNotification } from "@/lib/dashboard-notifications";
+import { LIVE_CLASSES_PATH } from "@/lib/live-classes/types";
 import { cn } from "@/lib/utils";
 
 // The bell in the top bar. Opens a small panel under it. Clicking a message opens it in a pop-up.
@@ -23,7 +24,7 @@ const dateTimeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", t
 
 function NotificationIcon({ item }: { item: DashboardNotification }) {
   const { icon, className } = toneStyle[item.tone];
-  const Icon = item.from ? Megaphone : icon;
+  const Icon = item.from ? Megaphone : item.href === LIVE_CLASSES_PATH ? Video : icon;
   return (
     <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", className)}>
       <Icon aria-hidden="true" className="size-[18px]" />
@@ -31,38 +32,7 @@ function NotificationIcon({ item }: { item: DashboardNotification }) {
   );
 }
 
-const CHECK_EVERY = 60_000;
-
-/** The page brings the first list. After that we look for new messages every minute, and when the tab is opened again. */
-function useLatest(fromPage: DashboardNotification[]) {
-  const [latest, setLatest] = useState({ fromPage, items: fromPage });
-  useEffect(() => {
-    let active = true;
-    const check = async () => {
-      if (document.hidden) return;
-      try {
-        const response = await fetch("/api/notifications");
-        if (!response.ok) return;
-        const { items } = (await response.json()) as { items: DashboardNotification[] };
-        if (active) setLatest({ fromPage, items });
-      } catch {
-        // Offline: keep the old list and try again later.
-      }
-    };
-    const timer = setInterval(check, CHECK_EVERY);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      active = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, [fromPage]);
-  // A newer list from the page wins.
-  return latest.fromPage === fromPage ? latest.items : fromPage;
-}
-
-export function DashboardNotifications({ items: fromPage }: { items: DashboardNotification[] }) {
-  const items = useLatest(fromPage);
+export function DashboardNotifications({ items }: { items: DashboardNotification[] }) {
   /** Read just now. The list from the server doesn't know these yet. */
   const [justRead, setJustRead] = useState<string[]>([]);
   const isRead = (item: DashboardNotification) => item.read || justRead.includes(item.id);

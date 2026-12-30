@@ -4,6 +4,7 @@ import { QuestionEditor } from "@/components/learning/question-editor";
 import { Card, inputBox } from "@/components/learning/ui";
 import { steps } from "@/content/learning/steps";
 import type { Course, Member } from "@/lib/db/classroom";
+import { localValue } from "@/lib/learning/dhaka-time";
 import { SKILLS, skillLabels, type Lesson, type MockExam, type PracticeSet } from "@/lib/learning/types";
 
 // The forms teachers and the admin use to add and edit content.
@@ -59,9 +60,6 @@ export function SetForm({ set }: { set?: PracticeSet }) {
     </Card>
   );
 }
-
-/** A date for a datetime-local field, in Bangladesh time. */
-const localValue = (date: Date | null | undefined) => (date ? new Date(date.getTime() + 6 * 3_600_000).toISOString().slice(0, 16) : "");
 
 export function MockForm({ mock, sets }: { mock?: MockExam; sets: PracticeSet[] }) {
   return (

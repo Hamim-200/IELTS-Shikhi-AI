@@ -1,15 +1,16 @@
 import { connection } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
-import { getDashboardNotifications, readDashboardNotifications } from "@/lib/dashboard-notifications";
+import { getDashboardClasses, getDashboardNotifications, readDashboardNotifications } from "@/lib/dashboard-notifications";
 
-// GET /api/notifications: the bell asks this now and then, so new messages appear without reloading the page.
+// GET /api/notifications: the dashboard asks this now and then, so new messages and live classes appear without reloading the page.
 
 export async function GET() {
   await connection();
   const user = (await getSession())?.user;
   if (!user) return Response.json({ error: "Please log in." }, { status: 401 });
-  return Response.json({ items: await getDashboardNotifications(user) }, { headers: { "Cache-Control": "no-store" } });
+  const [items, classes] = await Promise.all([getDashboardNotifications(user), getDashboardClasses(user)]);
+  return Response.json({ items, classes }, { headers: { "Cache-Control": "no-store" } });
 }
 
 const readSchema = z.object({ ids: z.array(z.string().max(80)).max(50) });

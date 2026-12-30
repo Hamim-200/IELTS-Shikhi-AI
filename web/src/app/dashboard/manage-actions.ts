@@ -9,6 +9,7 @@ import { deleteLesson, deleteMock, deleteSet, getMock, listSets, saveLesson, sav
 import { grantPlan, removePlan } from "@/lib/db/payments";
 import { notify, replyTicket, saveSettings, setReviewStatus, type ReviewStatus } from "@/lib/db/platform";
 import { actionUser } from "@/lib/learning/access";
+import { dhakaDate } from "@/lib/learning/dhaka-time";
 import { EVENT_KINDS, SKILLS, TFNG, eventKinds, type ActionResult } from "@/lib/learning/types";
 import { normalizeAnswer } from "@/lib/learning/grading";
 
@@ -22,13 +23,6 @@ const bad = (error: z.ZodError): ActionResult => ({ ok: false, error: error.issu
 const stepIds = new Set(outlineTracks.flatMap((track) => track.phases.flatMap((phase) => phase.steps.map((step) => step.id))));
 const on = z.preprocess((value) => value === "on", z.boolean());
 const text = (max: number) => z.string().trim().max(max, `Use at most ${max} characters.`).default("");
-
-/** A date-time field is typed in Bangladesh time. */
-function dhakaDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
-  const date = new Date(`${value}:00+06:00`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
 
 const questionSchema = z
   .object({

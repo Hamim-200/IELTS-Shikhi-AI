@@ -34,10 +34,12 @@ export async function deleteCourse(id: string) {
 }
 
 export type Member = { id: string; role: PublicRole; name: string; email: string; image: string | null; phone: string; institution: string; status: string; createdAt: Date };
+/** Matches from the first letter: "n" finds names that start with N. From two letters on, also a later name or the start of the email. */
 function searchFilter(search?: string) {
   if (!search) return {};
   const text = search.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return { $or: [{ name: { $regex: text, $options: "i" } }, { email: { $regex: text, $options: "i" } }] };
+  if (search.length === 1) return { name: { $regex: `^${text}`, $options: "i" } };
+  return { $or: [{ name: { $regex: `(^|\\s)${text}`, $options: "i" } }, { email: { $regex: `^${text}`, $options: "i" } }] };
 }
 /** Newest first, at most 500. `everyone` lifts that limit, for the admin's download. */
 export async function listMembers(role: PublicRole | "all", options: { ids?: string[]; search?: string; approved?: boolean; everyone?: boolean } = {}): Promise<Member[]> {
