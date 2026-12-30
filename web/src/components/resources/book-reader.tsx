@@ -27,6 +27,12 @@ export function BookReader({ slug, title, pages, ratio }: Props) {
     return () => observer.disconnect();
   }, [pages]);
 
+  // A link like /free-resources/my-book#page-43 opens the book there.
+  useEffect(() => {
+    const page = /^#page-(\d+)$/.exec(window.location.hash)?.[1];
+    if (page) document.getElementById(`page-${page}`)?.scrollIntoView({ block: "start" });
+  }, []);
+
   const go = (page: number) => list.current?.children[Math.min(pages, Math.max(1, page)) - 1]?.scrollIntoView({ block: "start" });
 
   return (
@@ -62,7 +68,7 @@ export function BookReader({ slug, title, pages, ratio }: Props) {
 
       <ol ref={list} className="mx-auto max-w-3xl space-y-4 px-2 py-6 sm:px-4">
         {Array.from({ length: pages }, (_, index) => (
-          <li key={index} data-page={index + 1} className="scroll-mt-32 overflow-hidden rounded-lg border border-border bg-white shadow-soft" style={{ aspectRatio: ratio }}>
+          <li key={index} id={`page-${index + 1}`} data-page={index + 1} className="scroll-mt-32 overflow-hidden rounded-lg border border-border bg-white shadow-soft" style={{ aspectRatio: ratio }}>
             {/* Drawn by our own server (app/api/books), already in the right size. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/api/books/${slug}/pages/${index + 1}`} alt={`Page ${index + 1}`} loading={index ? "lazy" : "eager"} decoding="async" className="size-full object-contain" />

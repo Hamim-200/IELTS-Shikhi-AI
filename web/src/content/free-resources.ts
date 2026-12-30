@@ -16,6 +16,10 @@ export type FreeBook = {
   pdf: string;
   /** File name in web/public/books/ */
   cover: string;
+  /** The colour behind the book. Take one the cover stands out on. The first book should be navy, like the menu above it. */
+  stage: "navy" | "yellow" | "blue";
+  /** Up to six good-looking pages. They fan out behind the cover, and each gets a link that opens the book there. */
+  parts: { label: string; page: number }[];
 };
 
 export const resourcesPage = {
@@ -30,6 +34,15 @@ export const freeBooks: FreeBook[] = [
     description: "English from the alphabet to advanced grammar, explained in simple Bangla. 80 lessons, with a test and answers for every level.",
     pdf: "basic-to-advanced-english.pdf",
     cover: "basic-to-advanced-english.jpg",
+    stage: "navy",
+    parts: [
+      { label: "Pre-A1", page: 13 },
+      { label: "A1", page: 43 },
+      { label: "A2", page: 83 },
+      { label: "B1", page: 118 },
+      { label: "B2", page: 158 },
+      { label: "C1", page: 192 },
+    ],
   },
   {
     slug: "english-learning-journey",
@@ -37,6 +50,15 @@ export const freeBooks: FreeBook[] = [
     description: "A beginner's handbook in English with Bangla support: first words, everyday conversation, and a first look at IELTS and studying abroad.",
     pdf: "english-learning-journey.pdf",
     cover: "english-learning-journey.jpg",
+    stage: "yellow",
+    parts: [
+      { label: "Letters", page: 7 },
+      { label: "500 words", page: 20 },
+      { label: "Sentences", page: 71 },
+      { label: "Speaking", page: 89 },
+      { label: "IELTS", page: 101 },
+      { label: "Your route", page: 111 },
+    ],
   },
 ];
 
