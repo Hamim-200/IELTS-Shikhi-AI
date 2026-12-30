@@ -2,6 +2,7 @@ import "server-only";
 import { siteConfig } from "@/config/site";
 import { plans, ACCESS_MONTHS, formatTaka } from "@/content/pricing";
 import { outlineTracks } from "@/content/outline";
+import { freeBooks } from "@/content/free-resources";
 import { games } from "@/content/games";
 import { faq } from "@/content/home";
 
@@ -66,7 +67,7 @@ ${siteConfig.name} is an independent online platform for Bangla speakers. ${site
 Tagline: ${siteConfig.tagline}
 Roles: Student, Teacher, Admin. New student and teacher accounts are checked and approved by the admin before full access.
 Status: the platform is new and still being built. Accounts, the Outline page, the level check, Pricing and payments work. Lessons and the games are being added step by step, so some pages still say "opens soon". If asked whether a lesson or feature is ready, say it may still be on the way and suggest checking that page.
-Main pages: ${pages}. Also: Log in (/login), Register (/register), Dashboard (/dashboard), Level check (/level-check: free, 12 to 24 questions, about 10 minutes, estimates a CEFR level from A1 to C1 and suggests a starting stage), Free resources (/free-resources: books, movies, YouTube channels and websites for learning alone), Terms (/terms), Privacy (/privacy), Refund policy (/refund).
+Main pages: ${pages}. Also: Log in (/login), Register (/register), Dashboard (/dashboard), Level check (/level-check: free, 12 to 24 questions, about 10 minutes, estimates a CEFR level from A1 to C1 and suggests a starting stage), Free resources (/free-resources: ${freeBooks.map((book) => book.title).join(" and ")}, free books anyone can read on the site; downloading the PDF needs a login), Terms (/terms), Privacy (/privacy), Refund policy (/refund).
 
 LEARNING TRACKS (from the Outline page)
 ${outlineFacts()}

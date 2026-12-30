@@ -35,6 +35,12 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   cacheComponents: true,
+  // The free books: their PDFs are drawn on the server, so the hosting must get these files too.
+  serverExternalPackages: ["pdfjs-dist", "@napi-rs/canvas"],
+  outputFileTracingIncludes: {
+    "/api/books/**": ["./books/**", "./node_modules/pdfjs-dist/{legacy/build,standard_fonts,cmaps,wasm}/**"],
+    "/free-resources/**": ["./books/**", "./node_modules/pdfjs-dist/legacy/build/**"],
+  },
   // While developing: phones on the same Wi-Fi may open the site too (needed by the mobile app).
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   // Approvals and Edit profile now live inside the dashboard. Old links still work.
