@@ -18,7 +18,7 @@ export type FreeBook = {
   cover: string;
   /** The colour behind the book. Take one the cover stands out on. The first book should be navy, like the menu above it. */
   stage: "navy" | "yellow" | "blue";
-  /** Up to six good-looking pages. They fan out behind the cover, and each gets a link that opens the book there. */
+  /** Up to eight good-looking pages. They fan out behind the cover, and each gets a link that opens the book there. */
   parts: { label: string; page: number }[];
 };
 
@@ -58,6 +58,24 @@ export const freeBooks: FreeBook[] = [
       { label: "Speaking", page: 89 },
       { label: "IELTS", page: 101 },
       { label: "Your route", page: 111 },
+    ],
+  },
+  {
+    slug: "complete-ielts-guide",
+    title: "Complete IELTS Guide",
+    description: "All four parts of IELTS, Academic and General, explained from the start in simple Bangla. 66 lessons and a full practice test with answers.",
+    pdf: "complete-ielts-guide.pdf",
+    cover: "complete-ielts-guide.jpg",
+    stage: "blue",
+    parts: [
+      { label: "Before you start", page: 4 },
+      { label: "Listening", page: 25 },
+      { label: "Reading", page: 49 },
+      { label: "Writing", page: 73 },
+      { label: "Speaking", page: 127 },
+      { label: "Words", page: 153 },
+      { label: "Practice test", page: 169 },
+      { label: "Study plan", page: 202 },
     ],
   },
 ];
